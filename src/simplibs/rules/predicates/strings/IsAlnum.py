@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsAlnum(Rule):
@@ -64,14 +65,14 @@ class IsAlnum(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_ALNUM_ERROR",
+            error_name="RULES_IS_ALNUM_ERROR",
             label=value_name,
             expected="a non-empty, purely alphanumeric string",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -110,7 +111,7 @@ rationale for keeping these as independent, one-rule-per-file classes.
 ## 3. Exception Card Design
 
 * **Dual Diagnostic Path:** `TypeError` when the value isn't a string at
-  all; `ValueError` (`IS_ALNUM_ERROR`) when it is a string but fails the
+  all; `ValueError` (`RULES_IS_ALNUM_ERROR`) when it is a string but fails the
   character-class check (including the empty-string case).
 
 ---

@@ -14,4 +14,5 @@ contract.
 | Component | Type  | Description                                                                                          |
 | :-------- | :---- | :--------------------------------------------------------------------------------------------------- |
 | `Rule`    | Class | Abstract base class defining `is_valid`, `build_exception`, `__call__`, `validate` and `describe`.    |
+| `_NotARule` | Protocol | Structural stand-in for non-rule callables carrying the `__not_rule__` marker (see `Rule`'s opt-out hook). |
 """

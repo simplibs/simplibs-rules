@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import assert_exception_function
@@ -16,7 +17,7 @@ from simplibs.rules.containers._init_validators import (
         "NoneOf",
     ],
 )
-def test_raise_requires_at_least_one_rule_error_contract(subtests, rule_name) -> None:
+def test_raise_requires_at_least_one_rule_error_contract(subtests: Any, rule_name: Any) -> None:
     """Verify that raise_requires_at_least_one_rule_error raises ParamError for empty composite containers."""
 
     assert_exception_function(
@@ -24,7 +25,7 @@ def test_raise_requires_at_least_one_rule_error_contract(subtests, rule_name) ->
         raise_requires_at_least_one_rule_error,
         invalid_params=(rule_name,),
         exception_type=ParamError,
-        error_name="REQUIRES_AT_LEAST_ONE_RULE_ERROR",
+        error_name="RULES_REQUIRES_AT_LEAST_ONE_RULE_ERROR",
         label=f"{rule_name}.*rules",
         expected="at least one rule or predicate argument",
         value=None,

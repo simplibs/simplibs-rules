@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class GreaterOrEqual(Rule):
@@ -71,14 +72,14 @@ class GreaterOrEqual(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="GREATER_OR_EQUAL_ERROR",
+            error_name="RULES_GREATER_OR_EQUAL_ERROR",
             label=value_name,
             expected=f"value greater than or equal to {self.threshold!r}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -100,7 +101,7 @@ order-wise greater than or equal to (`>=`) a given threshold.
   Directly tests boundary comparison to differentiate:
   * A `TypeError` when types are not mutually comparable (e.g. comparing
     string to integer).
-  * A `ValueError` (`GREATER_OR_EQUAL_ERROR`) when the value is comparable
+  * A `ValueError` (`RULES_GREATER_OR_EQUAL_ERROR`) when the value is comparable
     but less than the threshold.
 
 ---
@@ -110,7 +111,7 @@ order-wise greater than or equal to (`>=`) a given threshold.
 * **Type Failures:** Incompatible type comparisons format problem/fix
   strings as `TypeError`.
 * **Value Failures:** Out-of-bounds inputs format problem/fix strings as
-  `ValueError` (`GREATER_OR_EQUAL_ERROR`).
+  `ValueError` (`RULES_GREATER_OR_EQUAL_ERROR`).
 
 ---
 

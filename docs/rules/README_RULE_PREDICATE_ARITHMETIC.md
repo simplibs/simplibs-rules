@@ -46,6 +46,10 @@ pitfalls (`0.1 + 0.2 != 0.3`). Built directly on Python's own `math.isclose`.
 * `abs_tol` (*float*, keyword-only, default `0.0`): Absolute tolerance, passed straight
   through to `math.isclose`.
 
+**Raises:**
+* `ValidationError` (`RULES_CLOSE_TO_ERROR`): The value fails the check — numeric value must be close to target within relative/absolute tolerance.
+* `ParamError` (`RULES_PARAM_NOT_TYPE_ERROR`): A parameter is not an `int` or `float` (a `bool` does not count).
+
 **Example usage:**
 ```python
 validate(value, CloseTo(math.pi, rel_tol=0.001))
@@ -79,6 +83,11 @@ Value must be evenly divisible by a given divisor — a plain `int`-only counter
 **Parameters:**
 * `divisor` (*int*): The divisor to check against. Must be a non-zero integer
   (validated at construction).
+
+**Raises:**
+* `ValidationError` (`RULES_DIVISIBLE_BY_ERROR`): The value fails the check — value must be evenly divisible by the given divisor.
+* `ParamError` (`RULES_PARAM_NOT_TYPE_ERROR`): A parameter is not an `int` (a `bool` does not count).
+* `ParamError` (`RULES_PARAM_CANNOT_BE_ZERO_ERROR`): The divisor is zero.
 
 **Example usage:**
 ```python
@@ -118,6 +127,12 @@ or "odd/even" style constraints (`HasRemainder(2, 1)` for odd numbers).
   `0 <= remainder < abs(divisor)` — a remainder outside that range could never be
   produced by `%` for the given divisor, and is rejected at construction rather than
   silently accepted as an always-failing rule.
+
+**Raises:**
+* `ValidationError` (`RULES_HAS_REMAINDER_ERROR`): The value fails the check — value must give the specified remainder when divided by divisor.
+* `ParamError` (`RULES_PARAM_NOT_TYPE_ERROR`): A parameter is not an `int` (a `bool` does not count).
+* `ParamError` (`RULES_PARAM_CANNOT_BE_ZERO_ERROR`): The divisor is zero.
+* `ParamError` (`RULES_REMAINDER_OUT_OF_RANGE_ERROR`): The remainder is outside `0 <= remainder < abs(divisor)`.
 
 **Example usage:**
 ```python

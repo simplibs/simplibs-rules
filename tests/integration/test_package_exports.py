@@ -1,5 +1,6 @@
 """Tests for the public surface of simplibs.rules: __all__, the shortcuts and the two namespaces."""
 
+from typing import Any
 import pytest
 
 import simplibs.rules as package
@@ -17,7 +18,7 @@ from simplibs.rules import (
 )
 
 
-def test_every_name_in_all_exists(subtests) -> None:
+def test_every_name_in_all_exists(subtests: Any) -> None:
     """Verify nothing is promised in __all__ that the package does not provide."""
     for name in package.__all__:
         with subtests.test(name):
@@ -32,7 +33,7 @@ def test_all_has_no_duplicates() -> None:
     assert duplicates == []
 
 
-def test_rule_class_namespace_matches_the_package(subtests) -> None:
+def test_rule_class_namespace_matches_the_package(subtests: Any) -> None:
     """Verify every class in `rule_class` is the same object as the one exported by name."""
     for name, value in vars(package.rule_class).items():
         with subtests.test(name):
@@ -40,7 +41,7 @@ def test_rule_class_namespace_matches_the_package(subtests) -> None:
             assert getattr(package, name) is value
 
 
-def test_rules_namespace_matches_the_package(subtests) -> None:
+def test_rules_namespace_matches_the_package(subtests: Any) -> None:
     """Verify every shortcut in `rules` is the same object as the one exported by name."""
     for name, value in vars(package.rules).items():
         with subtests.test(name):
@@ -62,7 +63,7 @@ def test_rules_namespace_matches_the_package(subtests) -> None:
         ("described", Described),
     ],
 )
-def test_container_shortcuts_are_the_classes(shortcut, rule_class) -> None:
+def test_container_shortcuts_are_the_classes(shortcut: Any, rule_class: Any) -> None:
     """Verify each container shortcut is its class, from the package and from the `rules` namespace."""
     assert getattr(package, shortcut) is rule_class
     assert getattr(package.rules, shortcut) is rule_class

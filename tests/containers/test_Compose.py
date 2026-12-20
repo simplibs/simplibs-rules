@@ -13,13 +13,14 @@ from simplibs.exception import ValidationError
 # Rules
 from simplibs.rules.containers import AnyOf, Compose
 from simplibs.rules.predicates.comparisons import GreaterThan
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 # ==============================================================================
 # 1. MASTER CONTRACT TEST
 # ==============================================================================
 
-def test_compose_contract(subtests):
+def test_compose_contract(subtests: Any) -> None:
     """Verify the complete contract of Compose using the master orchestrator."""
     # Transforms string to int (int("10")) and then verifies that int is > 0
     rule = Compose(int, GreaterThan(0))
@@ -44,7 +45,7 @@ def test_compose_contract(subtests):
 # 2. DIAGNOSTIC CARD TEST (Transformation vs Validation)
 # ==============================================================================
 
-def test_compose_transformation_failure_exception(subtests):
+def test_compose_transformation_failure_exception(subtests: Any) -> None:
     """Verify diagnostic card details when the transformer itself fails (e.g., int('abc'))."""
     rule = Compose(int, GreaterThan(0))
 
@@ -54,17 +55,17 @@ def test_compose_transformation_failure_exception(subtests):
         func=rule.validate,
         invalid_params=("abc", Kwargs(value_name="raw_input")),
         exception_type=ValidationError,
-        error_name="COMPOSE_TRANSFORM_FAILED_ERROR",
+        error_name="RULES_COMPOSE_TRANSFORM_FAILED_ERROR",
         label="raw_input",
         expected="value compatible with transformer",
         problem="Transformation by",
         how_to_fix="Provide a value that can be transformed",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_compose_delegates_validator_exception(subtests):
+def test_compose_delegates_validator_exception(subtests: Any) -> None:
     """Verify that Compose delegates diagnostics to validator after successful transformation."""
     rule = Compose(int, GreaterThan(0))
 
@@ -84,7 +85,7 @@ def test_compose_delegates_validator_exception(subtests):
 # 3. EDGE CASES & TRANSFORMATION BEHAVIOR
 # ==============================================================================
 
-def test_compose_custom_lambda_transformer():
+def test_compose_custom_lambda_transformer() -> None:
     """Verify functionality with anonymous lambda transformer and data extraction."""
     rule = Compose(len, GreaterThan(2))
 
@@ -109,7 +110,7 @@ def is_c(value: Any) -> bool:
     return True
 
 
-def test_compose_describe(subtests):
+def test_compose_describe(subtests: Any) -> None:
     """Verify that Compose describes itself as 'after <transformer>: <validator>'."""
 
     with subtests.test("named function transformer"):
@@ -130,15 +131,15 @@ def test_compose_describe(subtests):
 # ==============================================================================
 
 def test_compose_unreachable_fallback() -> None:
-    """Verify fallback exception (COMPOSE_UNREACHABLE_ERROR) when transformation and validation both pass."""
+    """Verify fallback exception (RULES_COMPOSE_UNREACHABLE_ERROR) when transformation and validation both pass."""
     rule = Compose(len, GreaterThan(0))
 
     # Manually calling build_exception with a value that passes both steps:
     exc = rule.build_exception("abc", value_name="valid_value", context="checking")
 
     assert isinstance(exc, ValidationError)
-    assert exc.error_name == "COMPOSE_UNREACHABLE_ERROR"
+    assert exc.error_name == "RULES_COMPOSE_UNREACHABLE_ERROR"
     assert exc.label == "valid_value"
     assert exc.value == "abc"
     assert exc.context == "checking"
-    assert exc.exception is RuntimeError
+    assert exc.exception == (SimplibsRulesError, RuntimeError)

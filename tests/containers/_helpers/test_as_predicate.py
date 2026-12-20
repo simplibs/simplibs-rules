@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 from simplibs.exception import ParamError
 from simplibs.exception.testing import assert_exception_function
@@ -58,7 +59,7 @@ def test_as_predicate_with_lambda() -> None:
     ["text", 5, None, [1, 2]],
     ids=["str", "int", "None", "list"],
 )
-def test_as_predicate_rejects_what_is_neither_a_rule_nor_callable(subtests, value) -> None:
+def test_as_predicate_rejects_what_is_neither_a_rule_nor_callable(subtests: Any, value: Any) -> None:
     """Verify the safeguard: anything that cannot be evaluated raises ParamError instead of passing on."""
     assert_exception_function(
         subtests,

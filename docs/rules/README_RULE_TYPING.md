@@ -117,7 +117,8 @@ handle a nested annotation slot calls it again from inside its own function body
 reference this dispatches into.
 
 **Parameters:**
-* `annotation` (*Any*): A plain class, a `Rule` instance, `typing.Any`, a `NewType`, or
+* `annotation` (*Any*): A plain class, `None` (read as `NoneType`, see below), a `Rule`
+  instance, `typing.Any`, a `NewType`, or
   any supported typing construct — `Annotated`, `Union`/`|`, `Literal`, `Type`,
   `Callable`, or a `list`/`set`/`dict`/`tuple`/`Iterable`/`Sequence`/`Mapping`/...
   generic (see `get_supported_origins()` for the exhaustive list of recognized
@@ -130,8 +131,10 @@ reference this dispatches into.
   they compose their own description.
 
 **Raises:**
-* `ParamError`: If the annotation (or any nested fragment of it, at any recursion
-  depth) is not a recognized type or typing construct.
+* `ParamError` (`RULES_UNSUPPORTED_TYPING_ANNOTATION_ERROR`): If the annotation (or any
+  nested fragment of it, at any recursion depth) is not a recognized type or typing
+  construct, or has the wrong number of type arguments (`dict[str]`, `list[int, str]`,
+  `type[int, str]` — `typing` itself does not reject these at runtime).
 
 **Example usage:**
 ```python
@@ -147,9 +150,13 @@ def build_typing_rule(annotation: Any) -> Rule:
     if annotation is Any:
         return _IS_ANY
 
+    # 2. None — typing spells NoneType as None; read it as type(None)
+    if annotation is None:
+        annotation = type(None)
+
     origin = get_origin(annotation)
 
-    # 2. No origin — a direct Rule, a plain class, a NewType, or unsupported
+    # 3. No origin — a direct Rule, a plain class, a NewType, or unsupported
     if origin is None:
         if isinstance(annotation, Rule):
             return annotation
@@ -159,18 +166,18 @@ def build_typing_rule(annotation: Any) -> Rule:
             return build_typing_rule(annotation.__supertype__)
         raise_unsupported_annotation_error(annotation)
 
-    # 3. Origin present — look up the process that handles it
+    # 4. Origin present — look up the process that handles it
     builder = ORIGIN_TABLE.get(origin)
     if builder is None:
         raise_unsupported_annotation_error(annotation)
 
     rule = builder(annotation)
 
-    # 4. Union / Annotated already compose their own description
+    # 5. Union / Annotated already compose their own description
     if origin in (Union, types.UnionType, Annotated):
         return rule
 
-    # 5. Everything else is decomposed into a structure that no longer
+    # 6. Everything else is decomposed into a structure that no longer
     #    reads like the annotation — attach the annotation's own spelling
     return Described(rule, format_annotation(annotation))
 ```
@@ -182,6 +189,14 @@ a `Rule` instance is checked before `isinstance(annotation, type)` since a `Rule
 instance is never itself a class; `NewType` unwrapping (`hasattr(annotation,
 "__supertype__")`) must come before the final "unsupported" fallback, or every
 `NewType` would be rejected outright instead of resolved to its underlying type.
+
+**A note on `None`.** In an annotation, `None` is only the spelling of `NoneType`:
+`-> None`, `x: None`, `list[None]` and `int | None` all mean the same thing (`typing`
+itself turns the `None` inside a Union into `NoneType`). A bare `None` — or one nested in
+a generic, which re-enters this function — is therefore normalized to `type(None)` once,
+right after `Any`, and from there it is an ordinary class: `IsInstance(NoneType)`,
+described as `"None"` and failing with `instance of (None)`, never `NoneType`. The same
+holds for `type[None]` and `Annotated[None, ...]`.
 
 **A note on a `Rule` instance used directly as an annotation.** This is what lets `x:
 is_integer` work identically to `x: int` when passed through `validate_call` or any

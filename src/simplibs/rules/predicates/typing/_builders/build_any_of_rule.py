@@ -19,16 +19,16 @@ def build_any_of_rule(annotation: Any) -> Rule:
         An AnyOf combining one recursively-built Rule per union member.
     """
 
-    # 1. Recursive build_typing_rule import — deferred, see elements_builder's notes
+    # Local import of build_typing_rule — circle: build_typing_rule -> build_any_of_rule -> build_typing_rule
     from ..build_typing_rule import build_typing_rule
 
-    # 2. Build one rule per member and combine
+    # 1. Build one rule per member and combine
     members = get_args(annotation)
     return AnyOf(*(build_typing_rule(member) for member in members))
 
 
 _DESIGN_NOTES = """
-# any_of_builder — ANY_OF Process
+# build_any_of_rule — ANY_OF Process
 
 ## Purpose
 The "value must match at least one alternative" process, covering both
@@ -77,4 +77,15 @@ difference, not a correctness issue.
 `build_typing_rule` does not wrap a Union in `Described`: `AnyOf` already
 describes itself from its members ("int | None"), and every member that is a
 generic is itself described by its own annotation ("list[int] | set[int] | str").
+
+---
+
+## 5. Local Import
+
+`build_typing_rule` is imported inside the function. The circle is
+`build_typing_rule` -> `build_any_of_rule` -> `build_typing_rule`: every nested
+annotation is built by the dispatcher again, and the dispatcher imports every
+builder (through the origin table) when the module loads. A top-level import
+here would be a genuine circular import; inside the function body it resolves
+the first time the builder actually runs.
 """

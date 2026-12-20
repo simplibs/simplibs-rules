@@ -4,9 +4,10 @@ from decimal import Decimal
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from .._helpers import is_non_negative_integer
 from .._init_validators import raise_param_not_non_negative_integer_error
+from ...exceptions import SimplibsRulesError
 # Inners
-from .IsInteger import is_non_negative_integer
 from .IsNumber import is_number
 
 
@@ -96,14 +97,14 @@ class IsPi(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_PI_ERROR",
+            error_name="RULES_IS_PI_ERROR",
             label=value_name,
             expected=expected,
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -132,14 +133,14 @@ user-specified precision (`decimal_places`).
   for high performance.
 * **Dual Diagnostic Path (`build_exception`):**
   * `TypeError` when evaluated input is not a valid numeric type.
-  * `ValueError` (`IS_PI_ERROR`) when numeric input does not round to the
+  * `ValueError` (`RULES_IS_PI_ERROR`) when numeric input does not round to the
     expected pi representation.
 
 ---
 
 ## 2. Exception Card Design
 
-* **Error Classification:** Uses `IS_PI_ERROR` wrapping a `ValueError`
+* **Error Classification:** Uses `RULES_IS_PI_ERROR` wrapping a `ValueError`
   for numeric mismatch.
 * **Fix Guidance:** Displays rounded target expectation and actual
   rounded value for transparent debugging.

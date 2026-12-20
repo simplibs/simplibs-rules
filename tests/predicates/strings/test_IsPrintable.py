@@ -1,14 +1,16 @@
 """Tests for the IsPrintable rule."""
 
+from typing import Any
 import pytest
 
 from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.strings import IsPrintable, is_printable
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_is_printable_contract(subtests):
+def test_is_printable_contract(subtests: Any) -> None:
     """Verify the complete contract of the IsPrintable rule."""
     rule = IsPrintable()
 
@@ -24,7 +26,7 @@ def test_is_printable_contract(subtests):
     )
 
 
-def test_is_printable_exception_type_error(subtests):
+def test_is_printable_exception_type_error(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when input value is not a string."""
     rule = IsPrintable()
 
@@ -35,16 +37,16 @@ def test_is_printable_exception_type_error(subtests):
         exception_type=ValidationError,
         label="text",
         value=None,
-        error_name="IS_PRINTABLE_ERROR",
+        error_name="RULES_IS_PRINTABLE_ERROR",
         expected="a printable string (no control characters)",
         problem="Value None of type 'NoneType' is not a string.",
         how_to_fix="Provide a string value.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_is_printable_exception_value_error(subtests):
+def test_is_printable_exception_value_error(subtests: Any) -> None:
     """Verify diagnosis (ValueError) when string contains unprintable characters."""
     rule = IsPrintable()
 
@@ -55,16 +57,16 @@ def test_is_printable_exception_value_error(subtests):
         exception_type=ValidationError,
         label="text",
         value="hello\x00world",
-        error_name="IS_PRINTABLE_ERROR",
+        error_name="RULES_IS_PRINTABLE_ERROR",
         expected="a printable string (no control characters)",
         problem="Value 'hello\\x00world' contains unprintable or control characters.",
         how_to_fix="Provide a string containing only printable characters.",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_is_printable_helper(subtests):
+def test_is_printable_helper(subtests: Any) -> None:
     """Verify helper predicate function is_printable."""
     with subtests.test("is_printable_helper"):
         assert is_printable("Clean text") is True
@@ -72,6 +74,6 @@ def test_is_printable_helper(subtests):
         assert is_printable(123) is False
 
 
-def test_is_printable_describe():
+def test_is_printable_describe() -> None:
     """Verify the description phrase."""
     assert IsPrintable().describe() == "printable string"

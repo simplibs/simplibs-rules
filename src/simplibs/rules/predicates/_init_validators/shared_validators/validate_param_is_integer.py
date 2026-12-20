@@ -1,5 +1,7 @@
 from typing import Any
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRulesError
 
 _PARAM_CONFIG: dict[str, dict[str, str]] = {
     "DivisibleBy.divisor": {
@@ -40,7 +42,7 @@ def validate_param_is_integer(
 
     # 3. Build and raise the exception
     raise ParamError(
-        error_name="PARAM_NOT_TYPE_ERROR",
+        error_name="RULES_PARAM_NOT_TYPE_ERROR",
         label=lookup_key,
         expected="non-zero integer",
         value=value,
@@ -49,7 +51,7 @@ def validate_param_is_integer(
             config["fix"],
             f"Example: {config['example']}",
         ),
-        exception=TypeError
+        exception=(SimplibsRulesError, TypeError)
     )
 
 

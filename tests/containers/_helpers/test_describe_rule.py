@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 from simplibs.rules.base_class import Rule
 from simplibs.rules.containers._helpers.describe_rule import describe_rule
@@ -134,7 +135,7 @@ def test_describe_rule_with_unnamed_callable_fallback() -> None:
 # parenthesize
 # ----------------------------------------------------------------------
 
-def test_describe_rule_parenthesize(subtests) -> None:
+def test_describe_rule_parenthesize(subtests: Any) -> None:
     """Verify that only instances of the listed types are wrapped in parentheses."""
 
     with subtests.test("listed type is wrapped"):
@@ -163,7 +164,7 @@ def test_describe_rule_parenthesize(subtests) -> None:
 # Defensive boundary: a faulty describe() must not mask the real error
 # ----------------------------------------------------------------------
 
-def test_describe_rule_faulty_describe_falls_back_to_class_name(subtests) -> None:
+def test_describe_rule_faulty_describe_falls_back_to_class_name(subtests: Any) -> None:
     """Verify that a raising, empty or non-str describe() is replaced by the class name."""
 
     with subtests.test("describe raises"):

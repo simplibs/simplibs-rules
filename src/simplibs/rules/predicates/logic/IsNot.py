@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsNot(Rule):
@@ -55,14 +56,14 @@ class IsNot(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_NOT_ERROR",
+            error_name="RULES_IS_NOT_ERROR",
             label=value_name,
             expected=f"value not identical to {self.forbidden!r}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -91,7 +92,7 @@ syntactic sugar over `Not(Is(...))` and delivers tailored diagnostic cards.
 
 ## 2. Exception Card Design
 
-* **Error Classification:** Uses `IS_NOT_ERROR` wrapping a `ValueError`.
+* **Error Classification:** Uses `RULES_IS_NOT_ERROR` wrapping a `ValueError`.
 * **Fix Guidance:** Explicitly directs the caller to supply any object
   reference other than `forbidden`.
 

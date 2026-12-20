@@ -46,7 +46,7 @@ def is_even(value: Any) -> bool:
     return value % 2 == 0
 
 
-def test_format_annotation_constants_and_plain_classes(subtests) -> None:
+def test_format_annotation_constants_and_plain_classes(subtests: Any) -> None:
     """Verify Any, None, Ellipsis, plain classes and NewType."""
     cases = {
         "Any": (Any, "Any"),
@@ -63,7 +63,7 @@ def test_format_annotation_constants_and_plain_classes(subtests) -> None:
             assert format_annotation(annotation) == text
 
 
-def test_format_annotation_generics(subtests) -> None:
+def test_format_annotation_generics(subtests: Any) -> None:
     """Verify subscripted generics, including legacy typing aliases and nesting."""
     cases = {
         "list": (list[int], "list[int]"),
@@ -86,7 +86,7 @@ def test_format_annotation_generics(subtests) -> None:
             assert format_annotation(annotation) == text
 
 
-def test_format_annotation_bare_generics(subtests) -> None:
+def test_format_annotation_bare_generics(subtests: Any) -> None:
     """Verify unsubscripted generics read as their plain name."""
 
     with subtests.test("bare list"):
@@ -96,7 +96,7 @@ def test_format_annotation_bare_generics(subtests) -> None:
         assert format_annotation(typing.Callable) == "Callable"
 
 
-def test_format_annotation_unions(subtests) -> None:
+def test_format_annotation_unions(subtests: Any) -> None:
     """Verify Union, Optional and the | spelling all read as 'A | B'."""
     cases = {
         "Union": (Union[int, str], "int | str"),
@@ -110,7 +110,7 @@ def test_format_annotation_unions(subtests) -> None:
             assert format_annotation(annotation) == text
 
 
-def test_format_annotation_literal(subtests) -> None:
+def test_format_annotation_literal(subtests: Any) -> None:
     """Verify Literal shows its values, not nested annotations."""
 
     with subtests.test("strings"):
@@ -120,7 +120,7 @@ def test_format_annotation_literal(subtests) -> None:
         assert format_annotation(Literal["a", 1, True, None]) == "Literal['a', 1, True, None]"
 
 
-def test_format_annotation_callable(subtests) -> None:
+def test_format_annotation_callable(subtests: Any) -> None:
     """Verify Callable shows its argument list."""
 
     with subtests.test("with signature"):
@@ -133,7 +133,7 @@ def test_format_annotation_callable(subtests) -> None:
         assert format_annotation(Callable[[], int]) == "Callable[[], int]"
 
 
-def test_format_annotation_annotated(subtests) -> None:
+def test_format_annotation_annotated(subtests: Any) -> None:
     """Verify Annotated shows only the metadata that takes part in validation."""
 
     with subtests.test("Rule metadata"):
@@ -162,3 +162,17 @@ def test_format_annotation_unknown_objects_fall_back_to_repr() -> None:
     """Verify an unrecognized object never raises and is shown via repr()."""
     assert format_annotation("UnparsedForwardRef") == "'UnparsedForwardRef'"
     assert format_annotation(42) == "42"
+
+
+def test_format_annotation_ignores_callable_metadata_with_another_signature() -> None:
+    """Verify metadata build_annotated_rule ignores does not show up in the text either."""
+    assert format_annotation(Annotated[int, lambda: True]) == "int"
+    assert format_annotation(Annotated[int, lambda value: value > 0]) == "Annotated[int, <lambda>]"
+
+
+def test_format_annotation_empty_tuple_is_not_the_bare_tuple() -> None:
+    """Verify `tuple[()]` keeps its subscript while bare `Tuple` reads plain tuple."""
+    assert format_annotation(tuple[()]) == "tuple[()]"
+    assert format_annotation(Tuple[()]) == "tuple[()]"
+    assert format_annotation(Tuple) == "tuple"
+    assert format_annotation(tuple[int, ...]) == "tuple[int, ...]"

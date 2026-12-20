@@ -1,14 +1,16 @@
 """Tests for the IsNan rule."""
 
+from typing import Any
 import math
 import pytest
 
 from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.numeric import IsNan
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_is_nan_contract(subtests):
+def test_is_nan_contract(subtests: Any) -> None:
     """Verify contract for IsNan without relying on generic assert_rule_contract (handles IEEE 754 nan != nan)."""
     rule = IsNan()
 
@@ -31,7 +33,7 @@ def test_is_nan_contract(subtests):
                 rule.validate(invalid_val)
 
 
-def test_is_nan_exception_type_error(subtests):
+def test_is_nan_exception_type_error(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when value is not a float."""
     rule = IsNan()
 
@@ -42,16 +44,16 @@ def test_is_nan_exception_type_error(subtests):
         exception_type=ValidationError,
         label="val",
         value="nan",
-        error_name="IS_NAN_ERROR",
+        error_name="RULES_IS_NAN_ERROR",
         expected="float('nan')",
         problem="Value 'nan' is of type 'str', expected float.",
         how_to_fix="Provide float('nan').",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_is_nan_exception_value_error(subtests):
+def test_is_nan_exception_value_error(subtests: Any) -> None:
     """Verify diagnosis (ValueError) when value is a non-NaN float."""
     rule = IsNan()
 
@@ -62,15 +64,15 @@ def test_is_nan_exception_value_error(subtests):
         exception_type=ValidationError,
         label="val",
         value=1.23,
-        error_name="IS_NAN_ERROR",
+        error_name="RULES_IS_NAN_ERROR",
         expected="float('nan')",
         problem="Value 1.23 is a regular (non-NaN) float.",
         how_to_fix="Provide float('nan').",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_is_nan_describe():
+def test_is_nan_describe() -> None:
     """Verify the description phrase."""
     assert IsNan().describe() == "NaN"

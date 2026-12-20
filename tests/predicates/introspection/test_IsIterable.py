@@ -7,9 +7,10 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.introspection import IsIterable
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_is_iterable_contract(subtests):
+def test_is_iterable_contract(subtests: Any) -> None:
     """Verify the complete contract of the IsIterable rule."""
     rule = IsIterable()
 
@@ -25,7 +26,7 @@ def test_is_iterable_contract(subtests):
     )
 
 
-def test_is_iterable_exception(subtests):
+def test_is_iterable_exception(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when value is not iterable."""
     rule = IsIterable()
 
@@ -36,15 +37,15 @@ def test_is_iterable_exception(subtests):
         exception_type=ValidationError,
         label="items",
         value=123,
-        error_name="IS_ITERABLE_ERROR",
+        error_name="RULES_IS_ITERABLE_ERROR",
         expected="iterable value",
         problem="Value 123 of type 'int' is not iterable.",
         how_to_fix="Provide an iterable object (e.g. list, tuple, set, dict, generator, or string).",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_is_iterable_describe():
+def test_is_iterable_describe() -> None:
     """Verify the description phrase."""
     assert IsIterable().describe() == "iterable"

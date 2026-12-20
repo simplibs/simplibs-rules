@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import assert_exception_function
@@ -6,6 +7,7 @@ from simplibs.exception import ParamError
 from simplibs.rules.predicates._init_validators.shared_errors import (
     raise_param_min_max_bounds_inverted_error,
 )
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 @pytest.mark.parametrize(
@@ -44,15 +46,15 @@ from simplibs.rules.predicates._init_validators.shared_errors import (
     ],
 )
 def test_raise_param_min_max_bounds_inverted_error_contract(
-    subtests,
-    rule_name,
-    min_val,
-    max_val,
-    label,
-    expected,
-    problem,
-    fix,
-    example,
+    subtests: Any,
+    rule_name: Any,
+    min_val: Any,
+    max_val: Any,
+    label: Any,
+    expected: Any,
+    problem: Any,
+    fix: Any,
+    example: Any,
 ) -> None:
     """Verify that raise_param_min_max_bounds_inverted_error raises ParamError wrapping ValueError."""
 
@@ -61,7 +63,7 @@ def test_raise_param_min_max_bounds_inverted_error_contract(
         raise_param_min_max_bounds_inverted_error,
         invalid_params=(rule_name, min_val, max_val),
         exception_type=ParamError,
-        error_name="BOUNDS_INVERTED_ERROR",
+        error_name="RULES_BOUNDS_INVERTED_ERROR",
         label=label,
         expected=expected,
         value=(min_val, max_val),
@@ -70,6 +72,6 @@ def test_raise_param_min_max_bounds_inverted_error_contract(
             fix,
             f"Example: {example}",
         ),
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )

@@ -89,7 +89,7 @@ assert_rule_contract(
     rule=IsInteger(),
     valid_values=[1, -5, 0],
     invalid_values=["1", 1.0, True],
-    expected_error_name="IS_INTEGER_ERROR",
+    expected_error_name="RULES_IS_INTEGER_ERROR",
     expected_exception_type=TypeError,
 )
 
@@ -142,6 +142,9 @@ assert_rule_contract(subtests, rule=IsString(), valid_values=["a"], invalid_valu
 * **`expected_exception_type`** (`type[Exception] | Sequence[type[Exception] | None] | None`):
   Default: `None`.
   If given, asserted against every raised exception's wrapped `exception` attribute.
+  Every card of `simplibs-rules` carries the library marker `SimplibsRulesError` next to
+  the builtin (`exception == (SimplibsRulesError, TypeError)`), so the helper adds the
+  marker itself: pass the bare builtin (`TypeError`), as before.
   Same scalar-or-sequence behavior as `expected_error_name`.
 * **`expected_description`** (`str | None`):
   Default: `None`.

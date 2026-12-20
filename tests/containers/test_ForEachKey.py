@@ -18,6 +18,7 @@ from simplibs.rules.containers import AllOf, AnyOf, Compose, ForEach, ForEachKey
 from simplibs.rules.predicates.numeric import IsInteger
 from simplibs.rules.predicates.strings import IsString
 from simplibs.rules.predicates.comparisons import GreaterThan
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 class _CustomMapping(Mapping):
@@ -40,7 +41,7 @@ class _CustomMapping(Mapping):
 # 1. MASTER CONTRACT TEST
 # ==============================================================================
 
-def test_for_each_key_contract(subtests):
+def test_for_each_key_contract(subtests: Any) -> None:
     """Verify the complete contract of ForEachKey using the master orchestrator."""
     # All keys of a mapping must be integers > 0
     rule = ForEachKey(GreaterThan(0))
@@ -77,7 +78,7 @@ def test_for_each_key_contract(subtests):
 # 2. DIAGNOSTIC CARD TEST & LABELS
 # ==============================================================================
 
-def test_for_each_key_names_the_failing_key_in_the_label(subtests):
+def test_for_each_key_names_the_failing_key_in_the_label(subtests: Any) -> None:
     """Verify the label carries the key itself, marked as a key, not a position."""
     rule = ForEachKey(IsInteger())
 
@@ -105,7 +106,7 @@ def test_for_each_key_names_the_failing_key_in_the_label(subtests):
     ],
     ids=["int", "None", "tuple", "float", "bool"],
 )
-def test_for_each_key_label_spells_the_key_by_its_repr(key, expected_label) -> None:
+def test_for_each_key_label_spells_the_key_by_its_repr(key: Any, expected_label: Any) -> None:
     """Verify keys of any hashable type appear in the label as their repr."""
     rule = ForEachKey(IsString())
 
@@ -164,7 +165,7 @@ def test_for_each_key_shortens_a_long_key_in_the_label() -> None:
     assert exc.value == key
 
 
-def test_for_each_key_non_mapping_delegates_to_is_instance(subtests) -> None:
+def test_for_each_key_non_mapping_delegates_to_is_instance(subtests: Any) -> None:
     """Verify a value that is not a mapping fails on the mapping check, not on an invented key."""
     rule = ForEachKey(IsInteger())
 
@@ -173,10 +174,10 @@ def test_for_each_key_non_mapping_delegates_to_is_instance(subtests) -> None:
             exc = rule.build_exception(value, value_name="payload")
 
             assert isinstance(exc, ValidationError)
-            assert exc.error_name == "IS_INSTANCE_ERROR"
+            assert exc.error_name == "RULES_IS_INSTANCE_ERROR"
             assert exc.label == "payload"
             assert exc.value == value
-            assert exc.exception is TypeError
+            assert exc.exception == (SimplibsRulesError, TypeError)
 
 
 # ==============================================================================
@@ -194,7 +195,7 @@ def test_for_each_key_non_mapping_delegates_to_is_instance(subtests) -> None:
     ],
     ids=["dict", "OrderedDict", "MappingProxyType", "custom Mapping", "empty"],
 )
-def test_for_each_key_accepts_any_mapping(value) -> None:
+def test_for_each_key_accepts_any_mapping(value: Any) -> None:
     """Verify every collections.abc.Mapping is walked, not only dict."""
     assert ForEachKey(IsString()).is_valid(value) is True
 
@@ -204,7 +205,7 @@ def test_for_each_key_accepts_any_mapping(value) -> None:
     [["a"], ("a",), {"a"}, frozenset({"a"}), "abc", 123, None, iter(["a"])],
     ids=["list", "tuple", "set", "frozenset", "str", "int", "None", "iterator"],
 )
-def test_for_each_key_rejects_what_is_not_a_mapping(value) -> None:
+def test_for_each_key_rejects_what_is_not_a_mapping(value: Any) -> None:
     """Verify an iterable of would-be keys is not enough: the value has to be a mapping."""
     assert ForEachKey(IsString()).is_valid(value) is False
 
@@ -242,16 +243,16 @@ def test_for_each_key_does_not_change_the_mapping() -> None:
 
 
 def test_for_each_key_unreachable_fallback() -> None:
-    """Verify fallback exception (FOR_EACH_KEY_UNREACHABLE_ERROR) when no key fails during error construction."""
+    """Verify fallback exception (RULES_FOR_EACH_KEY_UNREACHABLE_ERROR) when no key fails during error construction."""
     rule = ForEachKey(IsString())
 
     # Manually calling build_exception with a mapping where no key fails:
     exc = rule.build_exception({"a": 1}, value_name="valid_mapping")
 
     assert isinstance(exc, ValidationError)
-    assert exc.error_name == "FOR_EACH_KEY_UNREACHABLE_ERROR"
+    assert exc.error_name == "RULES_FOR_EACH_KEY_UNREACHABLE_ERROR"
     assert exc.label == "valid_mapping"
-    assert exc.exception is RuntimeError
+    assert exc.exception == (SimplibsRulesError, RuntimeError)
 
 
 def test_for_each_key_constructor_names_the_rule_in_the_param_error() -> None:
@@ -275,7 +276,7 @@ def is_b(value: Any) -> bool:
     return True
 
 
-def test_for_each_key_describe(subtests):
+def test_for_each_key_describe(subtests: Any) -> None:
     """Verify that ForEachKey describes itself as 'each key: <rule>', parenthesizing compound operands."""
 
     with subtests.test("simple operand"):

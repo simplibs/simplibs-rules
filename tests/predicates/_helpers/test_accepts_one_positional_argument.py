@@ -1,3 +1,4 @@
+from typing import Any
 import inspect
 
 import pytest
@@ -73,7 +74,7 @@ def test_accepts_one_positional_argument_uninspectable_builtin() -> None:
 
 
 @pytest.mark.parametrize("error", [TypeError, ValueError], ids=["TypeError", "ValueError"])
-def test_accepts_one_positional_argument_signature_failure_defaults_to_true(monkeypatch, error) -> None:
+def test_accepts_one_positional_argument_signature_failure_defaults_to_true(monkeypatch, error: Any) -> None:
     """Verify a callable whose signature cannot be read is given the benefit of the doubt (True)."""
 
     def failing_signature(rule):

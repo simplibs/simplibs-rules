@@ -1,9 +1,9 @@
 from typing import Any, Container
-
+from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
-from simplibs.exception import ValidationError
-from ..collections.IsContainer import is_container
+from ...exceptions import SimplibsRulesError
+from ..collections import is_container
 from .._init_validators import raise_param_not_container_error
 from .._helpers import format_container
 
@@ -107,14 +107,14 @@ class NotIn(Rule):
 
         # 3. Build the exception
         return ValidationError(
-            error_name="NOT_IN_ERROR",
+            error_name="RULES_NOT_IN_ERROR",
             label=value_name,
             expected=f"value not in {opts_repr}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -155,7 +155,7 @@ within a collection of forbidden options.
 
 ## 2. Exception Card Design
 
-* **Error Classification:** Uses `NOT_IN_ERROR` wrapping a `ValueError`.
+* **Error Classification:** Uses `RULES_NOT_IN_ERROR` wrapping a `ValueError`.
 * **Fix Guidance:** Clear instruction to supply a value absent from the
   specified forbidden list.
 

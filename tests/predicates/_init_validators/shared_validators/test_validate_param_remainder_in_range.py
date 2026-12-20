@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import (
@@ -9,6 +10,7 @@ from simplibs.exception import ParamError
 from simplibs.rules.predicates._init_validators.shared_validators import (
     validate_param_remainder_in_range,
 )
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 # ---------------------------------------------------------
@@ -23,7 +25,7 @@ from simplibs.rules.predicates._init_validators.shared_validators import (
         ("HasRemainder", -5, 2),  # abs(-5) == 5, so 0 <= 2 < 5 is valid
     ],
 )
-def test_valid_values(subtests, rule_name, divisor, remainder) -> None:
+def test_valid_values(subtests: Any, rule_name: Any, divisor: Any, remainder: Any) -> None:
     """Test happy path when remainder is within 0 <= remainder < |divisor|."""
 
     assert_function_valid_input(
@@ -61,7 +63,7 @@ def test_valid_values(subtests, rule_name, divisor, remainder) -> None:
         ),
     ],
 )
-def test_invalid_values(subtests, rule_name, divisor, remainder, problem_msg) -> None:
+def test_invalid_values(subtests: Any, rule_name: Any, divisor: Any, remainder: Any, problem_msg: Any) -> None:
     """Test that remainders out of range raise ParamError wrapping ValueError."""
 
     assert_exception_function(
@@ -69,7 +71,7 @@ def test_invalid_values(subtests, rule_name, divisor, remainder, problem_msg) ->
         validate_param_remainder_in_range,
         invalid_params=(rule_name, divisor, remainder),
         exception_type=ParamError,
-        error_name="REMAINDER_OUT_OF_RANGE_ERROR",
+        error_name="RULES_REMAINDER_OUT_OF_RANGE_ERROR",
         label=f"{rule_name}.remainder",
         expected=f"0 <= remainder < {abs(divisor)}",
         value=remainder,
@@ -78,6 +80,6 @@ def test_invalid_values(subtests, rule_name, divisor, remainder, problem_msg) ->
             "Ensure remainder is non-negative and strictly less than the absolute value of divisor.",
             "Example: HasRemainder(divisor=5, remainder=2)",
         ),
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )

@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from .._init_validators import raise_param_not_string_error
+from ...exceptions import SimplibsRulesError
 
 
 class StartsWith(Rule):
@@ -77,14 +78,14 @@ class StartsWith(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="STARTS_WITH_ERROR",
+            error_name="RULES_STARTS_WITH_ERROR",
             label=value_name,
             expected=f"string starting with {self.prefix!r}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -108,7 +109,7 @@ specified prefix using Python's native `str.startswith()` method.
 * **Dual Diagnostic Path (`build_exception`):**
   Uses internal `if/else` branching to assemble:
   * A `TypeError` when the evaluated input is not a string.
-  * A `ValueError` (`STARTS_WITH_ERROR`) when the string does not start
+  * A `ValueError` (`RULES_STARTS_WITH_ERROR`) when the string does not start
     with the required prefix.
 
 ---
@@ -118,7 +119,7 @@ specified prefix using Python's native `str.startswith()` method.
 * **Type Failures:** Non-string inputs format problem/fix strings as
   `TypeError`.
 * **Value Failures:** Strings missing the target prefix format problem/fix
-  strings as `ValueError` (`STARTS_WITH_ERROR`).
+  strings as `ValueError` (`RULES_STARTS_WITH_ERROR`).
 
 ---
 

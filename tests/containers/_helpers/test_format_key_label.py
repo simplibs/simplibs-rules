@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 from simplibs.rules.containers._helpers.format_key_label import format_key_label
 
@@ -14,7 +15,7 @@ from simplibs.rules.containers._helpers.format_key_label import format_key_label
     ],
     ids=["str key", "int key", "tuple key", "None key", "float key", "nested name"],
 )
-def test_format_key_label_marks_the_key_as_a_key(key, value_name, expected) -> None:
+def test_format_key_label_marks_the_key_as_a_key(key: Any, value_name: Any, expected: Any) -> None:
     """Verify the label is the name followed by a bracket with the word 'key' and the repr of the key."""
     assert format_key_label(key, value_name) == expected
 
@@ -27,7 +28,7 @@ def test_format_key_label_marks_the_key_as_a_key(key, value_name, expected) -> N
         (("x", 1), "[key ('x', 1)]"),
     ],
 )
-def test_format_key_label_without_a_name_keeps_only_the_bracket(key, expected) -> None:
+def test_format_key_label_without_a_name_keeps_only_the_bracket(key: Any, expected: Any) -> None:
     """Verify the bracket part stands alone when there is no name."""
     assert format_key_label(key) == expected
     assert format_key_label(key, None) == expected

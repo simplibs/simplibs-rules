@@ -2,6 +2,7 @@ from typing import Any, Container
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsContainer(Rule):
@@ -21,12 +22,12 @@ class IsContainer(Rule):
     # ----------------------------------------------------------------------
     def is_valid(self, value: Any) -> bool:
 
-        # Exclude str and bytes, which do have __contains__ but are not
-        # considered element collections here
+        # 1. Exclude str and bytes, which do have __contains__ but are not
+        #    considered element collections here
         if isinstance(value, (str, bytes)):
             return False
 
-        # Check for standard collections or an implementation of the Container protocol
+        # 2. Check for standard collections or an implementation of the Container protocol
         return isinstance(value, (list, tuple, set, frozenset, dict)) or isinstance(value, Container)
 
     # ----------------------------------------------------------------------
@@ -47,15 +48,16 @@ class IsContainer(Rule):
         context: str | None = None,
     ) -> Exception:
 
+        # 1. Build the card
         return ValidationError(
-            error_name="IS_CONTAINER_ERROR",
+            error_name="RULES_IS_CONTAINER_ERROR",
             label=value_name,
             expected="a container collection (list, tuple, set, dict)",
             value=value,
             problem=f"Value {value!r} of type '{type(value).__name__}' is not a container.",
             context=context,
             how_to_fix="Provide a valid container collection.",
-            exception=TypeError,
+            exception=(SimplibsRulesError, TypeError),
         )
 
 
@@ -101,7 +103,7 @@ any custom type implementing the `Container` protocol).
 
 ## 3. Exception Card Design
 
-* **Error Classification:** Uses `IS_CONTAINER_ERROR` wrapping a
+* **Error Classification:** Uses `RULES_IS_CONTAINER_ERROR` wrapping a
   `TypeError`, since failing this rule always reflects a fundamental type
   mismatch rather than a value-range problem.
 

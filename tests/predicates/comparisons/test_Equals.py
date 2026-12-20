@@ -7,9 +7,10 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.comparisons import Equals
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_equals_contract(subtests):
+def test_equals_contract(subtests: Any) -> None:
     """Verify the contract of the Equals rule."""
     rule = Equals("active")
 
@@ -25,7 +26,7 @@ def test_equals_contract(subtests):
     )
 
 
-def test_equals_exception(subtests):
+def test_equals_exception(subtests: Any) -> None:
     """Verify the exception card diagnosis upon value inequality."""
     rule = Equals("active")
 
@@ -36,14 +37,15 @@ def test_equals_exception(subtests):
         exception_type=ValidationError,
         label="status",
         value="pending",
-        error_name="EQUALS_ERROR",
+        error_name="RULES_EQUALS_ERROR",
         expected="'active'",
         problem="Value 'pending' is not equal to expected 'active'.",
         how_to_fix="Provide a value equal to 'active'.",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
+        verbose=False,
     )
 
 
-def test_equals_describe():
+def test_equals_describe() -> None:
     """Verify the description phrase."""
     assert Equals("active").describe() == "equal to 'active'"

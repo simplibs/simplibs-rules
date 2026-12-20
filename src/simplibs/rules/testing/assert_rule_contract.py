@@ -2,12 +2,14 @@ from typing import Any, Callable, Sequence
 # Outers
 from ..base_class import Rule
 # Inners
-from .asserts.assert_rule_build_exception import assert_rule_build_exception
-from .asserts.assert_rule_describe import assert_rule_describe
-from .asserts.assert_rule_is_valid import assert_rule_is_valid
-from .asserts.assert_rule_param_error import assert_rule_param_error
-from .asserts.assert_rule_slots import assert_rule_slots
-from .asserts.assert_rule_validate import assert_rule_validate
+from .asserts import (
+    assert_rule_build_exception,
+    assert_rule_describe,
+    assert_rule_is_valid,
+    assert_rule_param_error,
+    assert_rule_slots,
+    assert_rule_validate,
+)
 
 
 def assert_rule_contract(

@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsPrimitiveNumber(Rule):
@@ -52,14 +53,14 @@ class IsPrimitiveNumber(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_PRIMITIVE_NUMBER_ERROR",
+            error_name="RULES_IS_PRIMITIVE_NUMBER_ERROR",
             label=value_name,
             expected="a primitive number (int or float)",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -90,7 +91,7 @@ excluding booleans).
 
 ## 2. Exception Card Design
 
-* **Error Classification:** Uses `IS_PRIMITIVE_NUMBER_ERROR` wrapping a
+* **Error Classification:** Uses `RULES_IS_PRIMITIVE_NUMBER_ERROR` wrapping a
   `TypeError`.
 
 ---

@@ -3,6 +3,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class AllUnique(Rule):
@@ -98,14 +99,14 @@ class AllUnique(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="ALL_UNIQUE_ERROR",
+            error_name="RULES_ALL_UNIQUE_ERROR",
             label=value_name,
             expected="all-unique items",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -133,7 +134,7 @@ duplicate elements.
   Uses internal `if/else` branching to assemble:
   * A `TypeError` when the input is not iterable.
   * A `TypeError` when the input is a one-shot iterator (the check would consume it).
-  * A `ValueError` (`ALL_UNIQUE_ERROR`) when the input contains duplicates,
+  * A `ValueError` (`RULES_ALL_UNIQUE_ERROR`) when the input contains duplicates,
     explicitly listing all duplicate items.
 
 ---
@@ -143,7 +144,7 @@ duplicate elements.
 * **Type Failures:** Evaluated inputs without `__iter__` support format
   problem/fix strings as `TypeError`.
 * **Duplicate Failures:** Evaluated iterables with duplicate items format
-  problem/fix strings as `ValueError` (`ALL_UNIQUE_ERROR`), listing exact
+  problem/fix strings as `ValueError` (`RULES_ALL_UNIQUE_ERROR`), listing exact
   duplicate values.
 
 ---

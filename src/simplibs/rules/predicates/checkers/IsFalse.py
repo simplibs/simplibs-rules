@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsFalse(Rule):
@@ -49,14 +50,14 @@ class IsFalse(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_FALSE_ERROR",
+            error_name="RULES_IS_FALSE_ERROR",
             label=value_name,
             expected="False",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -83,7 +84,7 @@ boolean object `False`.
 
 ## 2. Exception Card Design
 
-* **Error Classification:** Uses `IS_FALSE_ERROR` wrapping a `ValueError`.
+* **Error Classification:** Uses `RULES_IS_FALSE_ERROR` wrapping a `ValueError`.
 * **Fix Guidance:** Clear instruction specifying the boolean literal
   `False`.
 

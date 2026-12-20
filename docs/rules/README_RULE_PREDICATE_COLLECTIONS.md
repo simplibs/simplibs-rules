@@ -62,6 +62,9 @@ collection.
 **Parameters:**
 * *(none — takes only `self`)*
 
+**Raises:**
+* `ValidationError` (`RULES_ALL_UNIQUE_ERROR`): The value fails the check — every item in an iterable value must be unique (no duplicates).
+
 **Example usage:**
 ```python
 validate(value, AllUnique())
@@ -107,6 +110,9 @@ to `HasKey`, for containers where "membership" isn't specifically about mapping 
 **Parameters:**
 * `item` (*Any*): The item that must be present.
 
+**Raises:**
+* `ValidationError` (`RULES_HAS_ITEM_ERROR`): The value fails the check — container value must contain the given item.
+
 **Example usage:**
 ```python
 validate(value, HasItem("admin"))
@@ -133,6 +139,9 @@ A mapping value must contain a single given key.
 
 **Parameters:**
 * `key` (*Any*): The key that must be present.
+
+**Raises:**
+* `ValidationError` (`RULES_HAS_KEY_ERROR`): The value fails the check — mapping value must contain the given key.
 
 **Example usage:**
 ```python
@@ -167,6 +176,10 @@ as "no constraint."
 
 **Parameters:**
 * `*keys` (*Any*): One or more keys, all of which must be present.
+
+**Raises:**
+* `ValidationError` (`RULES_HAS_KEYS_ERROR`): The value fails the check — mapping value must contain all of the given keys.
+* `ParamError` (`RULES_PARAM_MISSING_ERROR`): None of the required parameters was provided.
 
 **Example usage:**
 ```python
@@ -203,6 +216,9 @@ sense this rule (and the rest of this package) cares about.
 **Parameters:**
 * *(none — takes only `self`)*
 
+**Raises:**
+* `ValidationError` (`RULES_IS_CONTAINER_ERROR`): The value fails the check — value must be a valid non-string collection/container (e.g. list, tuple, set, dict).
+
 **Example usage:**
 ```python
 validate(value, IsContainer())
@@ -233,6 +249,10 @@ for `O(1)` membership checks on every subsequent validation.
 **Parameters:**
 * `reference` (*Collection[Any]*): The collection every element of the value must
   belong to.
+
+**Raises:**
+* `ValidationError` (`RULES_IS_SUBSET_OF_ERROR`): The value fails the check — value (as a set) must be a subset of the given reference collection.
+* `ParamError` (`RULES_PARAM_NOT_CONTAINER_ERROR`): A parameter is not a container (a collection that is not a string).
 
 **Example usage:**
 ```python
@@ -275,6 +295,10 @@ strategy.
 **Parameters:**
 * `reference` (*Collection[Any]*): The collection every element of which must appear in
   the value.
+
+**Raises:**
+* `ValidationError` (`RULES_IS_SUPERSET_OF_ERROR`): The value fails the check — value (as a set) must be a superset of the given reference collection.
+* `ParamError` (`RULES_PARAM_NOT_CONTAINER_ERROR`): A parameter is not a container (a collection that is not a string).
 
 **Example usage:**
 ```python

@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsEven(Rule):
@@ -61,14 +62,14 @@ class IsEven(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_EVEN_ERROR",
+            error_name="RULES_IS_EVEN_ERROR",
             label=value_name,
             expected="an even integer",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -111,7 +112,7 @@ Not(IsOdd())"), rather than deriving one from the other's negation.
 
 * **Dual Diagnostic Path:** `TypeError` when the value isn't an integer
   at all (mirrors `IsInteger`'s own message); `ValueError`
-  (`IS_EVEN_ERROR`) when it is an integer, just an odd one.
+  (`RULES_IS_EVEN_ERROR`) when it is an integer, just an odd one.
 
 ---
 

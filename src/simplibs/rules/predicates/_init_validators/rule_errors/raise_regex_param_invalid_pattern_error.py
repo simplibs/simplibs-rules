@@ -1,16 +1,19 @@
+from typing import NoReturn
 import re
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRulesError
 
 
 def raise_regex_param_invalid_pattern_error(
     pattern: str,
     err: re.error,
-) -> None:
+) -> NoReturn:
     """Raise a ParamError (ValueError) tailored to an invalid regex pattern in the Regex rule."""
 
     # 1. Build and raise the exception
     raise ParamError(
-        error_name="INVALID_REGEX_PATTERN_ERROR",
+        error_name="RULES_INVALID_REGEX_PATTERN_ERROR",
         label="Regex.pattern",
         expected="valid regular expression syntax",
         value=pattern,
@@ -19,7 +22,7 @@ def raise_regex_param_invalid_pattern_error(
             "Provide a syntactically correct regular expression pattern.",
             "Example: Regex(r'^[a-z]+$')",
         ),
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
     )
 
 

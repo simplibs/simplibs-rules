@@ -26,4 +26,5 @@ failing entry of a mapping.
 | `format_key_label`        | Function | Builds the label of a failing mapping key (`opts[key 'zz']`).                   |
 | `format_value_label`      | Function | Builds the label of a failing mapping value, named by its key (`opts['b']`).    |
 | `shorten_repr`            | Function | Returns `repr(value)` cut to a fixed length, so a long key cannot swamp a label. |
+| `_validations`            | Sub-Package | Internal guards of the helpers (`raise_invalid_predicate`).                   |
 """

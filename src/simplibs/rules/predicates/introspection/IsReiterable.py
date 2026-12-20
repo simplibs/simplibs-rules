@@ -3,6 +3,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsReiterable(Rule):
@@ -65,14 +66,14 @@ class IsReiterable(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_REITERABLE_ERROR",
+            error_name="RULES_IS_REITERABLE_ERROR",
             label=value_name,
             expected="re-iterable value (e.g. list, tuple, set), not a one-shot iterator",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=TypeError,
+            exception=(SimplibsRulesError, TypeError),
         )
 
 
@@ -110,7 +111,7 @@ front of such a check.
   used by the typing layer. Objects iterable only through the legacy
   `__getitem__` protocol are not recognized as iterable.
 * **Dual Diagnostic Path (`build_exception`):**
-  Both failures are a `TypeError` (`IS_REITERABLE_ERROR`) with a different
+  Both failures are a `TypeError` (`RULES_IS_REITERABLE_ERROR`) with a different
   `problem`: "not iterable", or "one-shot iterator" with the fix
   (pass a list/tuple/set, or annotate plain `Iterable`).
 

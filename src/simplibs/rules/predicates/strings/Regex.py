@@ -7,6 +7,7 @@ from .._init_validators import (
     raise_param_not_string_error,
     raise_regex_param_invalid_pattern_error
 )
+from ...exceptions import SimplibsRulesError
 
 
 class Regex(Rule):
@@ -87,14 +88,14 @@ class Regex(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="REGEX_ERROR",
+            error_name="RULES_REGEX_ERROR",
             label=value_name,
             expected=f"string matching pattern /{self.pattern}/",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -119,7 +120,7 @@ given regular expression pattern.
 * **Dual Diagnostic Path (`build_exception`):**
   Uses internal `if/else` branching to assemble:
   * A `TypeError` when the evaluated input is not a string.
-  * A `ValueError` (`REGEX_ERROR`) when the string does not match the
+  * A `ValueError` (`RULES_REGEX_ERROR`) when the string does not match the
     compiled regex pattern.
 
 ---
@@ -129,7 +130,7 @@ given regular expression pattern.
 * **Type Failures:** Non-string inputs format problem/fix strings as
   `TypeError`.
 * **Value Failures:** Non-matching strings format problem/fix strings as
-  `ValueError` (`REGEX_ERROR`), enclosing pattern in forward slashes e.g.
+  `ValueError` (`RULES_REGEX_ERROR`), enclosing pattern in forward slashes e.g.
   `/pattern/`.
 
 ---

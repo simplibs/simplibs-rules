@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsUppercase(Rule):
@@ -66,14 +67,14 @@ class IsUppercase(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_UPPERCASE_ERROR",
+            error_name="RULES_IS_UPPERCASE_ERROR",
             label=value_name,
             expected="an entirely uppercase string",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -99,7 +100,7 @@ rationale this rule follows.
 ## 2. Exception Card Design
 
 * **Dual Diagnostic Path:** `TypeError` when the value isn't a string at
-  all; `ValueError` (`IS_UPPERCASE_ERROR`) when it is a string but has a
+  all; `ValueError` (`RULES_IS_UPPERCASE_ERROR`) when it is a string but has a
   lowercase character or no cased characters at all.
 
 ---

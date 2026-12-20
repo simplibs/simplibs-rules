@@ -2,7 +2,7 @@ from .AllUnique import AllUnique
 from .HasItem import HasItem
 from .HasKey import HasKey
 from .HasKeys import HasKeys
-from .IsContainer import IsContainer
+from .IsContainer import IsContainer, is_container
 from .IsSubsetOf import IsSubsetOf
 from .IsSupersetOf import IsSupersetOf
 
@@ -24,6 +24,7 @@ set-relationship checks (subset/superset) against a reference collection.
 | `HasKey`           | Class | Mapping value must contain a single given key.                          |
 | `HasKeys`          | Class | Mapping value must contain all of the given keys.                       |
 | `IsContainer`      | Class | Value must be a non-string collection/container.                        |
+| `is_container`     | Function | Predicate form of `IsContainer`, shared with other domains.          |
 | `IsSubsetOf`       | Class | Value (as a set) must be a subset of a reference collection.            |
 | `IsSupersetOf`     | Class | Value (as a set) must be a superset of a reference collection.          |
 """

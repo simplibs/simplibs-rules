@@ -53,6 +53,9 @@ Value must be `None`, checked via identity (`is`).
 **Parameters:**
 * *(none — takes only `self`)*
 
+**Raises:**
+* `ValidationError` (`RULES_IS_NONE_ERROR`): The value fails the check — value must be None.
+
 **Example usage:**
 ```python
 validate(value, IsNone())
@@ -78,6 +81,9 @@ are all truthy in Python but all fail this rule; only `True` itself passes.
 
 **Parameters:**
 * *(none — takes only `self`)*
+
+**Raises:**
+* `ValidationError` (`RULES_IS_TRUE_ERROR`): The value fails the check — value must be the literal boolean True (not just truthy).
 
 **Example usage:**
 ```python
@@ -105,6 +111,9 @@ all falsy in Python but all fail this rule; only `False` itself passes.
 **Parameters:**
 * *(none — takes only `self`)*
 
+**Raises:**
+* `ValidationError` (`RULES_IS_FALSE_ERROR`): The value fails the check — value must be the literal boolean False (not just falsy).
+
 **Example usage:**
 ```python
 validate(value, IsFalse())
@@ -130,6 +139,9 @@ pass; a value that doesn't support `len()` at all simply fails, rather than rais
 
 **Parameters:**
 * *(none — takes only `self`)*
+
+**Raises:**
+* `ValidationError` (`RULES_IS_EMPTY_ERROR`): The value fails the check — value must be empty (falsy length via len()).
 
 **Example usage:**
 ```python
@@ -164,6 +176,9 @@ diagnostic message.
 
 **Parameters:**
 * *(none — takes only `self`)*
+
+**Raises:**
+* `ValidationError` (`RULES_NOT_EMPTY_ERROR`): The value fails the check — value must not be empty (truthy length via len()).
 
 **Example usage:**
 ```python

@@ -2,10 +2,12 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from .._helpers import format_type_name
 from .._init_validators import (
     raise_param_missing_error,
     raise_param_not_type_error
 )
+from ...exceptions import SimplibsRulesError
 
 
 class IsSubclass(Rule):
@@ -55,7 +57,7 @@ class IsSubclass(Rule):
     def describe(self) -> str:
 
         # 1. Base class names joined with "|"
-        return "subclass of " + " | ".join(type_.__name__ for type_ in self.types)
+        return "subclass of " + " | ".join(format_type_name(type_) for type_ in self.types)
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -67,7 +69,7 @@ class IsSubclass(Rule):
         context: str | None = None,
     ) -> Exception:
 
-        names = ", ".join(t.__name__ for t in self.types)
+        names = ", ".join(format_type_name(t) for t in self.types)
 
         # 1. Prepare data
         # 1.1 When value is not a class at all (it's an instance)
@@ -85,14 +87,14 @@ class IsSubclass(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_SUBCLASS_ERROR",
+            error_name="RULES_IS_SUBCLASS_ERROR",
             label=value_name,
             expected=expected,
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -125,7 +127,7 @@ The `IsSubclass` rule verifies that a target value is a Python class
     and provides tailored resolution instructions.
   - **Hierarchy Failure:** Formats the target class name and expected base
     class hierarchy.
-* **Error Classification:** Uses `IS_SUBCLASS_ERROR` wrapping a
+* **Error Classification:** Uses `RULES_IS_SUBCLASS_ERROR` wrapping a
   `TypeError`.
 
 ---
@@ -133,6 +135,8 @@ The `IsSubclass` rule verifies that a target value is a Python class
 ## 3. Description
 
 `describe()` returns "subclass of Base" (several bases: "subclass of A | B"),
-a short fragment for composition. The failure card keeps its own, longer
+a short fragment for composition. The base names come from `format_type_name`
+(shared with `IsInstance`), so `NoneType` reads "None" in the description and
+in the failure card alike. The failure card keeps its own, longer
 `expected` ("subclass of (Base)" or "a class (subclass of (Base))").
 """

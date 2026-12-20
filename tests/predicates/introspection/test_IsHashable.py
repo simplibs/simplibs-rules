@@ -7,13 +7,14 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.introspection import IsHashable
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 class UnhashableClass:
     __hash__ = None  # type: ignore
 
 
-def test_is_hashable_contract(subtests):
+def test_is_hashable_contract(subtests: Any) -> None:
     """Verify the complete contract of the IsHashable rule."""
     rule = IsHashable()
 
@@ -29,7 +30,7 @@ def test_is_hashable_contract(subtests):
     )
 
 
-def test_is_hashable_exception(subtests):
+def test_is_hashable_exception(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when value is not hashable."""
     rule = IsHashable()
 
@@ -40,15 +41,15 @@ def test_is_hashable_exception(subtests):
         exception_type=ValidationError,
         label="key",
         value=[1, 2, 3],
-        error_name="IS_HASHABLE_ERROR",
+        error_name="RULES_IS_HASHABLE_ERROR",
         expected="hashable value",
         problem="Value [1, 2, 3] of type 'list' is not hashable.",
         how_to_fix="Provide a hashable value (e.g. immutable types like int, str, tuple; avoid list, dict, set).",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_is_hashable_describe():
+def test_is_hashable_describe() -> None:
     """Verify the description phrase."""
     assert IsHashable().describe() == "hashable"

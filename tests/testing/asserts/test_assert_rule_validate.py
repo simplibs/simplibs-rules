@@ -64,7 +64,7 @@ class DummyBadReturnBoolRule(Rule):
 
 # --- Tests ---
 
-def test_assert_rule_validate_success(subtests):
+def test_assert_rule_validate_success(subtests: Any) -> None:
     """Verify that a fully valid rule passes all validate() matrices."""
     rule = DummyValidRule()
     assert_rule_validate(
@@ -72,10 +72,11 @@ def test_assert_rule_validate_success(subtests):
         rule=rule,
         valid_values=["valid"],
         invalid_values=["invalid", 123, None],
+        verbose=False,
     )
 
 
-def test_assert_rule_validate_fails_on_bad_return_value(subtests):
+def test_assert_rule_validate_fails_on_bad_return_value(subtests: Any) -> None:
     """Verify failure when rule.validate(val, return_value=True) does not return val."""
     rule = DummyBadReturnValueRule()
     with pytest.raises(AssertionError):
@@ -88,7 +89,7 @@ def test_assert_rule_validate_fails_on_bad_return_value(subtests):
         )
 
 
-def test_assert_rule_validate_fails_on_missing_exception(subtests):
+def test_assert_rule_validate_fails_on_missing_exception(subtests: Any) -> None:
     """Verify failure when an invalid value does not trigger ValidationError in standard mode."""
     rule = DummyNoRaiseOnInvalidRule()
     with pytest.raises((AssertionError, Failed)):
@@ -101,7 +102,7 @@ def test_assert_rule_validate_fails_on_missing_exception(subtests):
         )
 
 
-def test_assert_rule_validate_fails_on_bad_return_bool(subtests):
+def test_assert_rule_validate_fails_on_bad_return_bool(subtests: Any) -> None:
     """Verify failure when rule.validate(val, return_bool=True) does not return False for an invalid value."""
     rule = DummyBadReturnBoolRule()
     with pytest.raises(AssertionError):

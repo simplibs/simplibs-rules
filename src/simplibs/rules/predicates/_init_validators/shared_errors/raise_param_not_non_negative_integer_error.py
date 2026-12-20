@@ -1,5 +1,7 @@
-from typing import Any
+from typing import Any, NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRulesError
 
 _PARAM_CONFIG: dict[str, dict[str, str]] = {
     "HasLength.length": {
@@ -29,7 +31,7 @@ def raise_param_not_non_negative_integer_error(
     rule_name: str,
     param_name: str,
     value: Any,
-) -> None:
+) -> NoReturn:
     """Raise a ParamError when a parameter is not a non-negative integer (int >= 0)."""
 
     # 1. Look up the specific config with a fallback to generic text
@@ -54,7 +56,7 @@ def raise_param_not_non_negative_integer_error(
 
     # 3. Raise the exception
     raise ParamError(
-        error_name="PARAM_NOT_NON_NEGATIVE_INT_ERROR",
+        error_name="RULES_PARAM_NOT_NON_NEGATIVE_INT_ERROR",
         label=lookup_key,
         expected=expected_desc,
         value=value,
@@ -63,7 +65,7 @@ def raise_param_not_non_negative_integer_error(
             config["fix"],
             f"Example: {config['example']}",
         ),
-        exception=exc_type,
+        exception=(SimplibsRulesError, exc_type),
     )
 
 

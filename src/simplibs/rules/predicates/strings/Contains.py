@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from .._init_validators import raise_param_not_string_error
+from ...exceptions import SimplibsRulesError
 
 
 class Contains(Rule):
@@ -77,14 +78,14 @@ class Contains(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="CONTAINS_ERROR",
+            error_name="RULES_CONTAINS_ERROR",
             label=value_name,
             expected=f"string containing {self.substring!r}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -108,7 +109,7 @@ substring using Python's native `in` operator.
 * **Dual Diagnostic Path (`build_exception`):**
   Uses internal `if/else` branching to assemble:
   * A `TypeError` when the evaluated input is not a string.
-  * A `ValueError` (`CONTAINS_ERROR`) when the string does not contain the
+  * A `ValueError` (`RULES_CONTAINS_ERROR`) when the string does not contain the
     required substring.
 
 ---
@@ -118,7 +119,7 @@ substring using Python's native `in` operator.
 * **Type Failures:** Non-string inputs format problem/fix strings as
   `TypeError`.
 * **Value Failures:** Strings missing the target substring format
-  problem/fix strings as `ValueError` (`CONTAINS_ERROR`).
+  problem/fix strings as `ValueError` (`RULES_CONTAINS_ERROR`).
 
 ---
 

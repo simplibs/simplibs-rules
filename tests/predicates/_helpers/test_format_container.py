@@ -20,7 +20,7 @@ class UnsortableItem:
 # 1. SET TESTS (Deterministic Sorting)
 # ==============================================================================
 
-def test_format_container_sorted_set(subtests):
+def test_format_container_sorted_set(subtests: Any) -> None:
     """Verify that a standard set of strings or numbers is sorted deterministically."""
     with subtests.test("strings"):
         # Output must be alphabetically sorted regardless of original element order
@@ -36,13 +36,13 @@ def test_format_container_sorted_set(subtests):
         assert format_container(set()) == "{}"
 
 
-def test_format_container_frozenset(subtests):
+def test_format_container_frozenset(subtests: Any) -> None:
     """Verify that frozenset formats deterministically just like a set."""
     fs = frozenset(["write", "execute", "read"])
     assert format_container(fs) == "{'execute', 'read', 'write'}"
 
 
-def test_format_container_unsortable_set(subtests):
+def test_format_container_unsortable_set(subtests: Any) -> None:
     """Verify fallback to list conversion when a set element does not support sorting (TypeError)."""
     with subtests.test("mixed_types"):
         # In Python 3, int and str cannot be compared (sorted() raises TypeError)
@@ -67,7 +67,7 @@ def test_format_container_unsortable_set(subtests):
 # 2. OTHER CONTAINERS TESTS (Passthrough for repr)
 # ==============================================================================
 
-def test_format_container_passthrough_types(subtests):
+def test_format_container_passthrough_types(subtests: Any) -> None:
     """Verify that sequence containers and dictionaries preserve their standard repr()."""
     with subtests.test("list"):
         lst = ["c", "a", "b"]

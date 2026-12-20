@@ -68,7 +68,23 @@ def test_build_annotated_rule_callable_exception_means_failure() -> None:
     assert rule.is_valid(0) is False  # ZeroDivisionError inside the callable -> False
 
 
-def test_build_annotated_rule_callable_with_wrong_arity_raises() -> None:
-    """Verify a callable that cannot take exactly one argument is rejected when the rule is built."""
-    with pytest.raises(ParamError):
-        build_annotated_rule(Annotated[int, lambda: True])
+def test_build_annotated_rule_callable_with_wrong_arity_is_ignored() -> None:
+    """Verify a callable that cannot take exactly one argument is foreign metadata, not an error."""
+    rule = build_annotated_rule(Annotated[int, lambda: True])
+
+    assert isinstance(rule, IsInstance)
+    assert rule.is_valid(1) is True
+    assert rule.is_valid("1") is False
+
+
+def test_build_annotated_rule_wrong_arity_callable_does_not_hide_the_valid_metadata() -> None:
+    """Verify an ignored callable next to a real predicate leaves only the predicate."""
+
+    class TwoArguments:
+        def __call__(self, first, second) -> bool:
+            return True
+
+    rule = build_annotated_rule(Annotated[int, TwoArguments(), lambda value: value > 0])
+
+    assert rule.is_valid(5) is True
+    assert rule.is_valid(-5) is False

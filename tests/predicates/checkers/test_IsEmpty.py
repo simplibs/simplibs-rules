@@ -7,9 +7,10 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.checkers import IsEmpty
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_is_empty_contract(subtests):
+def test_is_empty_contract(subtests: Any) -> None:
     """Verify the complete contract of IsEmpty rule using master orchestrator."""
     rule = IsEmpty()
 
@@ -25,7 +26,7 @@ def test_is_empty_contract(subtests):
     )
 
 
-def test_is_empty_non_zero_length_exception(subtests):
+def test_is_empty_non_zero_length_exception(subtests: Any) -> None:
     """Verify diagnosis (ValueError) when the object supports len() but is not empty."""
     rule = IsEmpty()
 
@@ -36,16 +37,16 @@ def test_is_empty_non_zero_length_exception(subtests):
         exception_type=ValidationError,
         label="items",
         value=[1, 2],
-        error_name="IS_EMPTY_ERROR",
+        error_name="RULES_IS_EMPTY_ERROR",
         expected="empty container/collection",
         problem="Value [1, 2] has length 2, but expected length 0.",
         how_to_fix="Provide an empty container (e.g., [], {}, '', set()).",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_is_empty_no_len_support_exception(subtests):
+def test_is_empty_no_len_support_exception(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when the object does not support the len() interface."""
     rule = IsEmpty()
 
@@ -56,15 +57,15 @@ def test_is_empty_no_len_support_exception(subtests):
         exception_type=ValidationError,
         label="number",
         value=123,
-        error_name="IS_EMPTY_ERROR",
+        error_name="RULES_IS_EMPTY_ERROR",
         expected="empty container/collection",
         problem="Value 123 of type 'int' does not support len().",
         how_to_fix="Provide a sized container or collection (e.g., list, dict, str, set).",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_is_empty_describe():
+def test_is_empty_describe() -> None:
     """Verify the description phrase."""
     assert IsEmpty().describe() == "empty"

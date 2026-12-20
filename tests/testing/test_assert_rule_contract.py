@@ -191,7 +191,7 @@ class DummyBrokenConstructorRule(Rule):
 
 # --- Tests ---
 
-def test_assert_rule_contract_fails_on_non_rule_instance(subtests):
+def test_assert_rule_contract_fails_on_non_rule_instance(subtests: Any) -> None:
     """Verify fail-fast type guard when a non-Rule instance is passed."""
     with pytest.raises(AssertionError, match="expects a Rule instance"):
         assert_rule_contract(
@@ -203,7 +203,7 @@ def test_assert_rule_contract_fails_on_non_rule_instance(subtests):
         )
 
 
-def test_assert_rule_contract_full_success(subtests):
+def test_assert_rule_contract_full_success(subtests: Any) -> None:
     """Verify complete successful run through all 6 orchestrator stages."""
     rule = DummyValidRule(limit=10)
     assert_rule_contract(
@@ -222,7 +222,7 @@ def test_assert_rule_contract_full_success(subtests):
     )
 
 
-def test_assert_rule_contract_sequence_expected_error_name_success(subtests):
+def test_assert_rule_contract_sequence_expected_error_name_success(subtests: Any) -> None:
     """Verify orchestrator passing sequences of expected_error_name through to build_exception."""
     rule = DummyCompoundRule()
     assert_rule_contract(
@@ -236,7 +236,7 @@ def test_assert_rule_contract_sequence_expected_error_name_success(subtests):
     )
 
 
-def test_assert_rule_contract_transforming_rule_fails_by_default(subtests):
+def test_assert_rule_contract_transforming_rule_fails_by_default(subtests: Any) -> None:
     """Verify that a transforming rule fails under default check_value=True."""
     rule = DummyTransformingRule()
     with pytest.raises((AssertionError, Failed)):
@@ -250,7 +250,7 @@ def test_assert_rule_contract_transforming_rule_fails_by_default(subtests):
         )
 
 
-def test_assert_rule_contract_transforming_rule_passes_when_check_value_disabled(subtests):
+def test_assert_rule_contract_transforming_rule_passes_when_check_value_disabled(subtests: Any) -> None:
     """Verify that a transforming rule passes through orchestrator with check_value=False."""
     rule = DummyTransformingRule()
     assert_rule_contract(
@@ -263,7 +263,7 @@ def test_assert_rule_contract_transforming_rule_passes_when_check_value_disabled
     )
 
 
-def test_assert_rule_contract_fails_on_is_valid_stage(subtests):
+def test_assert_rule_contract_fails_on_is_valid_stage(subtests: Any) -> None:
     """Verify error catching in Stage 1 (is_valid)."""
     rule = DummyBrokenIsValidRule()
     with pytest.raises((AssertionError, Failed)):
@@ -276,7 +276,7 @@ def test_assert_rule_contract_fails_on_is_valid_stage(subtests):
         )
 
 
-def test_assert_rule_contract_fails_on_validate_stage(subtests):
+def test_assert_rule_contract_fails_on_validate_stage(subtests: Any) -> None:
     """Verify error catching in Stage 2 (validate)."""
     rule = DummyBrokenValidateRule()
     with pytest.raises((AssertionError, Failed)):
@@ -289,7 +289,7 @@ def test_assert_rule_contract_fails_on_validate_stage(subtests):
         )
 
 
-def test_assert_rule_contract_fails_on_build_exception_stage(subtests):
+def test_assert_rule_contract_fails_on_build_exception_stage(subtests: Any) -> None:
     """Verify error catching in Stage 3 (build_exception - e.g. error_name mismatch)."""
     rule = DummyBrokenBuildExceptionRule()
     with pytest.raises((AssertionError, Failed)):
@@ -303,7 +303,7 @@ def test_assert_rule_contract_fails_on_build_exception_stage(subtests):
         )
 
 
-def test_assert_rule_contract_fails_on_describe_stage(subtests):
+def test_assert_rule_contract_fails_on_describe_stage(subtests: Any) -> None:
     """Verify error catching in Stage 4 (describe returning an empty string)."""
     rule = DummyBrokenDescribeRule()
     with pytest.raises((AssertionError, Failed), match="describe"):
@@ -316,7 +316,7 @@ def test_assert_rule_contract_fails_on_describe_stage(subtests):
         )
 
 
-def test_assert_rule_contract_fails_on_expected_description_mismatch(subtests):
+def test_assert_rule_contract_fails_on_expected_description_mismatch(subtests: Any) -> None:
     """Verify Stage 4 also fails when describe() differs from expected_description."""
     rule = DummyValidRule(limit=10)
     with pytest.raises((AssertionError, Failed), match="describe"):
@@ -330,7 +330,7 @@ def test_assert_rule_contract_fails_on_expected_description_mismatch(subtests):
         )
 
 
-def test_assert_rule_contract_fails_on_slots_stage(subtests):
+def test_assert_rule_contract_fails_on_slots_stage(subtests: Any) -> None:
     """Verify error catching in Stage 5 (rule instance carries a __dict__)."""
     rule = DummyNoSlotsRule()
     with pytest.raises((AssertionError, Failed), match="__dict__"):
@@ -343,7 +343,7 @@ def test_assert_rule_contract_fails_on_slots_stage(subtests):
         )
 
 
-def test_assert_rule_contract_slots_check_can_be_disabled(subtests):
+def test_assert_rule_contract_slots_check_can_be_disabled(subtests: Any) -> None:
     """Verify that check_slots=False lets a rule with a __dict__ pass the contract."""
     rule = DummyNoSlotsRule()
     assert_rule_contract(
@@ -356,7 +356,7 @@ def test_assert_rule_contract_slots_check_can_be_disabled(subtests):
     )
 
 
-def test_assert_rule_contract_fails_on_param_error_stage(subtests):
+def test_assert_rule_contract_fails_on_param_error_stage(subtests: Any) -> None:
     """Verify error catching in Stage 6 (constructor requiring ParamError)."""
     rule = DummyBrokenConstructorRule()
     with pytest.raises((AssertionError, Failed)):
@@ -371,7 +371,7 @@ def test_assert_rule_contract_fails_on_param_error_stage(subtests):
         )
 
 
-def test_assert_rule_contract_fails_on_init_params_without_factory(subtests):
+def test_assert_rule_contract_fails_on_init_params_without_factory(subtests: Any) -> None:
     """Verify the ParamError check is never silently skipped for a missing rule_factory."""
     with pytest.raises(AssertionError, match="rule_factory"):
         assert_rule_contract(
@@ -382,3 +382,60 @@ def test_assert_rule_contract_fails_on_init_params_without_factory(subtests):
             invalid_init_params=[((-5,), {})],  # No rule_factory -> would never run
             verbose=False,
         )
+
+
+# --- invalid_init_params must never be skipped silently by deep_check=False ---
+
+class LimitRule(Rule):
+    """Rule used by the deep_check tests: an integer not above `limit`."""
+
+    __slots__ = ("limit",)
+
+    def __init__(self, limit: int = 10):
+        if limit <= 0:
+            raise ParamError("limit must be positive")
+        self.limit = limit
+
+    def is_valid(self, value: Any) -> bool:
+        return isinstance(value, int) and value <= self.limit
+
+    def build_exception(self, value: Any, value_name: str = "value", context: str = "") -> ValidationError:
+        return ValidationError(
+            problem="Value exceeds limit or is not int.",
+            expected=f"Integer <= {self.limit}",
+            how_to_fix="Provide a smaller integer.",
+            label=value_name,
+            value=value,
+            context=context,
+            error_name="LIMIT_ERROR",
+        )
+
+    def describe(self) -> str:
+        return f"integer <= {self.limit}"
+
+
+def test_assert_rule_contract_fails_on_init_params_with_deep_check_false(subtests: Any) -> None:
+    """Verify the ParamError sweep is never silently skipped by deep_check=False."""
+    with pytest.raises(AssertionError, match="deep_check=False"):
+        assert_rule_contract(
+            subtests,
+            rule=LimitRule(limit=10),
+            valid_values=[1],
+            invalid_values=[11],
+            rule_factory=LimitRule,
+            invalid_init_params=[((-5,), {})],
+            deep_check=False,
+            verbose=False,
+        )
+
+
+def test_assert_rule_contract_deep_check_false_without_init_params_still_passes(subtests: Any) -> None:
+    """Verify that deep_check=False alone stays valid: only the combination with init params is a mistake."""
+    assert_rule_contract(
+        subtests,
+        rule=LimitRule(limit=10),
+        valid_values=[1],
+        invalid_values=[11],
+        deep_check=False,
+        verbose=False,
+    )

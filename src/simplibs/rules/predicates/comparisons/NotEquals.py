@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class NotEquals(Rule):
@@ -55,14 +56,14 @@ class NotEquals(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="NOT_EQUALS_ERROR",
+            error_name="RULES_NOT_EQUALS_ERROR",
             label=value_name,
             expected=f"value not equal to {self.forbidden!r}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -89,7 +90,7 @@ specific forbidden object or value.
 
 ## 2. Exception Card Design
 
-* **Error Classification:** Uses `NOT_EQUALS_ERROR` wrapping a
+* **Error Classification:** Uses `RULES_NOT_EQUALS_ERROR` wrapping a
   `ValueError`.
 * **Fix Guidance:** Provides immediate actionable advice to substitute the
   forbidden value.

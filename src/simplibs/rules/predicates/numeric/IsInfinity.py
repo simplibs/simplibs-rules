@@ -3,6 +3,7 @@ import math
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsInfinity(Rule):
@@ -66,14 +67,14 @@ class IsInfinity(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_INFINITY_ERROR",
+            error_name="RULES_IS_INFINITY_ERROR",
             label=value_name,
             expected=expected,
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -92,7 +93,7 @@ representing positive or negative infinity.
   Requires `isinstance(value, float)` followed by `math.isinf(value)`.
 * **Dual Diagnostic Path (`build_exception`):**
   * `TypeError` when the evaluated input is not a `float`.
-  * `ValueError` (`IS_INFINITY_ERROR`) when the float input is finite.
+  * `ValueError` (`RULES_IS_INFINITY_ERROR`) when the float input is finite.
 
 ---
 
@@ -101,7 +102,7 @@ representing positive or negative infinity.
 * **Type Failures:** Non-float inputs format problem/fix strings as
   `TypeError`.
 * **Value Failures:** Finite float inputs format problem/fix strings as
-  `ValueError` (`IS_INFINITY_ERROR`).
+  `ValueError` (`RULES_IS_INFINITY_ERROR`).
 
 ---
 

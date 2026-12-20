@@ -7,13 +7,14 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.numeric import IsBool
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 # ==============================================================================
 # 1. CONTRACT TEST (Master Contract)
 # ==============================================================================
 
-def test_is_bool_contract(subtests):
+def test_is_bool_contract(subtests: Any) -> None:
     """Verify the complete contract of the IsBool rule using the master orchestrator."""
     rule = IsBool()
 
@@ -43,7 +44,7 @@ def test_is_bool_contract(subtests):
 # 2. DETAILED DIAGNOSTIC CARD TEST
 # ==============================================================================
 
-def test_is_bool_exception_details(subtests):
+def test_is_bool_exception_details(subtests: Any) -> None:
     """Verify exact diagnostic card details upon validation failure."""
     rule = IsBool()
 
@@ -53,13 +54,14 @@ def test_is_bool_exception_details(subtests):
         func=rule.validate,
         invalid_params=(1, Kwargs(value_name="is_active", context="user_profile")),
         exception_type=ValidationError,
-        error_name="IS_BOOL_ERROR",
+        error_name="RULES_IS_BOOL_ERROR",
         label="is_active",
         expected="a boolean (True or False)",
         problem="Value 1 of type 'int' is not a boolean.",
         context="user_profile",
         how_to_fix="Provide a boolean value (True or False).",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
+        verbose=False,
     )
 
     # Test 2: String input ("True")
@@ -68,15 +70,16 @@ def test_is_bool_exception_details(subtests):
         func=rule.validate,
         invalid_params=("True", Kwargs(value_name="flag")),
         exception_type=ValidationError,
-        error_name="IS_BOOL_ERROR",
+        error_name="RULES_IS_BOOL_ERROR",
         label="flag",
         expected="a boolean (True or False)",
         problem="Value 'True' of type 'str' is not a boolean.",
         how_to_fix="Provide a boolean value (True or False).",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
+        verbose=False,
     )
 
 
-def test_is_bool_describe():
+def test_is_bool_describe() -> None:
     """Verify the description phrase."""
     assert IsBool().describe() == "bool"

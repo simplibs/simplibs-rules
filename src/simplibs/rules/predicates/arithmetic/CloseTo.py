@@ -3,8 +3,9 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
-from ..numeric.IsPrimitiveNumber import is_primitive_number
+from ..numeric import is_primitive_number
 from .._init_validators import validate_param_is_primitive_number
+from ...exceptions import SimplibsRulesError
 
 
 class CloseTo(Rule):
@@ -104,14 +105,14 @@ class CloseTo(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="CLOSE_TO_ERROR",
+            error_name="RULES_CLOSE_TO_ERROR",
             label=value_name,
             expected=f"value close to {self.target!r}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -152,7 +153,7 @@ equal to a target float/int using Python's standard `math.isclose()`.
 * **Type Failures:** Evaluated non-numeric inputs format problem/fix
   strings as `TypeError`.
 * **Tolerance Failures:** Evaluated inputs that fail proximity checks
-  format problem/fix strings as `ValueError` (`CLOSE_TO_ERROR`) with exact
+  format problem/fix strings as `ValueError` (`RULES_CLOSE_TO_ERROR`) with exact
   tolerance settings (`rel_tol`, `abs_tol`).
 
 ---

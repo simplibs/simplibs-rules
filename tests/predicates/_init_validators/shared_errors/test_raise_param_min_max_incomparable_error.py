@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import assert_exception_function
@@ -6,6 +7,7 @@ from simplibs.exception import ParamError
 from simplibs.rules.predicates._init_validators.shared_errors import (
     raise_param_min_max_incomparable_error,
 )
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 @pytest.mark.parametrize(
@@ -32,14 +34,14 @@ from simplibs.rules.predicates._init_validators.shared_errors import (
     ],
 )
 def test_raise_param_min_max_incomparable_error_contract(
-    subtests,
-    rule_name,
-    min_val,
-    max_val,
-    label,
-    min_label,
-    max_label,
-    example,
+    subtests: Any,
+    rule_name: Any,
+    min_val: Any,
+    max_val: Any,
+    label: Any,
+    min_label: Any,
+    max_label: Any,
+    example: Any,
 ) -> None:
     """Verify that raise_param_min_max_incomparable_error raises ParamError wrapping TypeError."""
 
@@ -48,7 +50,7 @@ def test_raise_param_min_max_incomparable_error_contract(
         raise_param_min_max_incomparable_error,
         invalid_params=(rule_name, min_val, max_val),
         exception_type=ParamError,
-        error_name="INCOMPARABLE_RANGE_BOUNDS_ERROR",
+        error_name="RULES_INCOMPARABLE_RANGE_BOUNDS_ERROR",
         label=label,
         expected="comparable boundary types",
         value=(min_val, max_val),
@@ -57,6 +59,6 @@ def test_raise_param_min_max_incomparable_error_contract(
             f"Provide '{min_label}' and '{max_label}' of comparable types.",
             f"Example: {example}",
         ),
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )

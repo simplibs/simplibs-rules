@@ -8,6 +8,7 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.introspection import IsDataclass
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 @dataclasses.dataclass
@@ -19,7 +20,7 @@ class RegularClass:
     pass
 
 
-def test_is_dataclass_contract(subtests):
+def test_is_dataclass_contract(subtests: Any) -> None:
     """Verify the complete contract of the IsDataclass rule."""
     rule = IsDataclass()
     instance = SampleDataclass(name="test")
@@ -36,7 +37,7 @@ def test_is_dataclass_contract(subtests):
     )
 
 
-def test_is_dataclass_exception(subtests):
+def test_is_dataclass_exception(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when value is not a dataclass."""
     rule = IsDataclass()
 
@@ -47,15 +48,15 @@ def test_is_dataclass_exception(subtests):
         exception_type=ValidationError,
         label="config",
         value=123,
-        error_name="IS_DATACLASS_ERROR",
+        error_name="RULES_IS_DATACLASS_ERROR",
         expected="dataclass instance or type",
         problem="Value 123 of type 'int' is not a dataclass.",
         how_to_fix="Provide an instance of, or a class decorated with, @dataclass.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_is_dataclass_describe():
+def test_is_dataclass_describe() -> None:
     """Verify the description phrase."""
     assert IsDataclass().describe() == "dataclass"

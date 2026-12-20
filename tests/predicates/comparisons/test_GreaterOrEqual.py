@@ -7,9 +7,10 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.comparisons import GreaterOrEqual
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_greater_or_equal_contract(subtests):
+def test_greater_or_equal_contract(subtests: Any) -> None:
     """Verify the contract of the GreaterOrEqual rule."""
     rule = GreaterOrEqual(10)
 
@@ -25,7 +26,7 @@ def test_greater_or_equal_contract(subtests):
     )
 
 
-def test_greater_or_equal_out_of_bounds_exception(subtests):
+def test_greater_or_equal_out_of_bounds_exception(subtests: Any) -> None:
     """Verify diagnosis (ValueError) when value is strictly less than the threshold."""
     rule = GreaterOrEqual(10)
 
@@ -36,16 +37,16 @@ def test_greater_or_equal_out_of_bounds_exception(subtests):
         exception_type=ValidationError,
         label="age",
         value=5,
-        error_name="GREATER_OR_EQUAL_ERROR",
+        error_name="RULES_GREATER_OR_EQUAL_ERROR",
         expected="value greater than or equal to 10",
         problem="Value 5 is less than 10.",
         how_to_fix="Provide a value greater than or equal to 10.",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_greater_or_equal_incomparable_type_exception(subtests):
+def test_greater_or_equal_incomparable_type_exception(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when input type cannot be compared to the threshold."""
     rule = GreaterOrEqual(10)
 
@@ -56,14 +57,15 @@ def test_greater_or_equal_incomparable_type_exception(subtests):
         exception_type=ValidationError,
         label="age",
         value="text",
-        error_name="GREATER_OR_EQUAL_ERROR",
+        error_name="RULES_GREATER_OR_EQUAL_ERROR",
         expected="value greater than or equal to 10",
         problem="Cannot compare 'str' ('text') with 'int' (10).",
         how_to_fix="Provide a value of a type comparable with 'int'.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
+        verbose=False,
     )
 
 
-def test_greater_or_equal_describe():
+def test_greater_or_equal_describe() -> None:
     """Verify the description phrase."""
     assert GreaterOrEqual(10).describe() == ">= 10"

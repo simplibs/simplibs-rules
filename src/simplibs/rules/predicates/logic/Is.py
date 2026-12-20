@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class Is(Rule):
@@ -55,14 +56,14 @@ class Is(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_ERROR",
+            error_name="RULES_IS_ERROR",
             label=value_name,
             expected=f"value identical to {self.expected!r}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -90,7 +91,7 @@ sentinel values, singletons, or exact object references (such as `None`,
 
 ## 2. Exception Card Design
 
-* **Error Classification:** Uses `IS_ERROR` wrapping a `ValueError`.
+* **Error Classification:** Uses `RULES_IS_ERROR` wrapping a `ValueError`.
 * **Fix Guidance:** Explicitly instructs providing the exact object
   instance rather than an equal-value copy.
 

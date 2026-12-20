@@ -1,5 +1,7 @@
 from typing import Any, NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRulesError
 
 
 def raise_unsupported_annotation_error(annotation: Any) -> NoReturn:
@@ -8,12 +10,11 @@ def raise_unsupported_annotation_error(annotation: Any) -> NoReturn:
     Args:
         annotation: The unrecognized annotation (or annotation fragment,
             for nested/recursive failures) that triggered this error.
-
-    Raises:
-        ParamError: Always.
     """
+
+    # 1. Build and raise the exception
     raise ParamError(
-        error_name="UNSUPPORTED_TYPING_ANNOTATION_ERROR",
+        error_name="RULES_UNSUPPORTED_TYPING_ANNOTATION_ERROR",
         label="annotation",
         expected="A supported type or typing annotation",
         value=annotation,
@@ -25,6 +26,7 @@ def raise_unsupported_annotation_error(annotation: Any) -> NoReturn:
             "Use Callable, Type, NewType, or Any.",
             "If using ForwardRef or complex type aliases, resolve them to concrete types first.",
         ),
+        exception=(SimplibsRulesError, TypeError),
     )
 
 

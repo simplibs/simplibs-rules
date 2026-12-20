@@ -1,6 +1,6 @@
 """Tests for the IsTyping rule."""
 
-from typing import Annotated, TypeVar
+from typing import Annotated, Any, TypeVar
 from collections.abc import Iterable
 import pytest
 
@@ -14,6 +14,7 @@ from simplibs.exception import ValidationError, ParamError
 # Rules & Metadata
 from simplibs.rules.predicates.comparisons import GreaterThan
 from simplibs.rules.predicates.typing.IsTyping import IsTyping
+from simplibs.rules.exceptions import SimplibsRulesError
 
 T = TypeVar("T")
 
@@ -22,7 +23,7 @@ T = TypeVar("T")
 # 1. MASTER CONTRACT TESTS
 # ==============================================================================
 
-def test_is_typing_contract_primitive(subtests):
+def test_is_typing_contract_primitive(subtests: Any) -> None:
     """Verify IsTyping contract for a simple primitive annotation like int."""
     rule = IsTyping(int)
 
@@ -38,7 +39,7 @@ def test_is_typing_contract_primitive(subtests):
     )
 
 
-def test_is_typing_contract_complex_generic(subtests):
+def test_is_typing_contract_complex_generic(subtests: Any) -> None:
     """Verify IsTyping contract for complex composed typing constructs like list[int] | None."""
     rule = IsTyping(list[int] | None)
 
@@ -58,7 +59,7 @@ def test_is_typing_contract_complex_generic(subtests):
 # 2. DIAGNOSTIC CARD TEST (Delegation to composed rule)
 # ==============================================================================
 
-def test_is_typing_delegates_child_exception_details(subtests):
+def test_is_typing_delegates_child_exception_details(subtests: Any) -> None:
     """Verify that IsTyping transparently delegates exception generation to the internal rule."""
     rule = IsTyping(Annotated[int, GreaterThan(0)])
 
@@ -89,7 +90,7 @@ def test_is_typing_delegates_child_exception_details(subtests):
 # 3. CONSTRUCTOR & INITIALIZATION ERRORS
 # ==============================================================================
 
-def test_is_typing_invalid_annotation_raises_param_error():
+def test_is_typing_invalid_annotation_raises_param_error() -> None:
     """Verify that constructing IsTyping with an unsupported annotation raises ParamError up-front."""
     # Unsupported unresolved string / forward reference
     with pytest.raises(ParamError):
@@ -108,7 +109,7 @@ def test_is_typing_invalid_annotation_raises_param_error():
 # 4. DESCRIPTION TEST
 # ==============================================================================
 
-def test_is_typing_describe_uses_the_annotation_spelling(subtests):
+def test_is_typing_describe_uses_the_annotation_spelling(subtests: Any) -> None:
     """Verify that IsTyping describes itself with the annotation's own spelling."""
 
     with subtests.test("list[int]"):
@@ -125,7 +126,7 @@ def _generator(*items):
     yield from items
 
 
-def test_is_typing_contract_iterable(subtests):
+def test_is_typing_contract_iterable(subtests: Any) -> None:
     """Verify IsTyping contract for Iterable[int]: re-iterable containers pass, iterators are rejected."""
     rule = IsTyping(Iterable[int])
 
@@ -142,7 +143,7 @@ def test_is_typing_contract_iterable(subtests):
     )
 
 
-def test_is_typing_iterable_rejection_card_and_untouched_iterator(subtests):
+def test_is_typing_iterable_rejection_card_and_untouched_iterator(subtests: Any) -> None:
     """Verify the card of a rejected generator, and that the generator is not consumed."""
     rule = IsTyping(Iterable[int])
     generator = _generator(1, 2, 3)
@@ -153,15 +154,15 @@ def test_is_typing_iterable_rejection_card_and_untouched_iterator(subtests):
         invalid_params=(generator, Kwargs(value_name="items")),
         exception_type=ValidationError,
         label="items",
-        error_name="IS_REITERABLE_ERROR",
-        exception=TypeError,
+        error_name="RULES_IS_REITERABLE_ERROR",
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
     assert list(generator) == [1, 2, 3]
 
 
-def test_is_typing_bare_iterable_accepts_iterator_untouched():
+def test_is_typing_bare_iterable_accepts_iterator_untouched() -> None:
     """Verify plain Iterable accepts a generator without consuming it."""
     rule = IsTyping(Iterable)
     generator = _generator(1, 2)

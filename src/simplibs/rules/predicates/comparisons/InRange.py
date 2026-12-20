@@ -6,6 +6,7 @@ from .._init_validators import (
     raise_param_min_max_bounds_inverted_error,
     raise_param_min_max_incomparable_error
 )
+from ...exceptions import SimplibsRulesError
 
 
 class InRange(Rule):
@@ -133,14 +134,14 @@ class InRange(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IN_RANGE_ERROR",
+            error_name="RULES_IN_RANGE_ERROR",
             label=value_name,
             expected=f"value in range {self.min_val!r} to {self.max_val!r}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -166,7 +167,7 @@ inclusivity via `include_min` and `include_max`.
   Directly tests boundary comparisons to differentiate:
   * A `TypeError` when the input type cannot be compared with the boundary
     types.
-  * A `ValueError` (`IN_RANGE_ERROR`) when the value is comparable but
+  * A `ValueError` (`RULES_IN_RANGE_ERROR`) when the value is comparable but
     falls outside the inclusive/exclusive mathematical bounds.
 
 ---
@@ -176,7 +177,7 @@ inclusivity via `include_min` and `include_max`.
 * **Type Failures:** Incompatible type comparisons format problem/fix
   strings as `TypeError`.
 * **Value Failures:** Out-of-bounds inputs format problem/fix strings as
-  `ValueError` (`IN_RANGE_ERROR`), clearly indicating boundary mathematical
+  `ValueError` (`RULES_IN_RANGE_ERROR`), clearly indicating boundary mathematical
   notation e.g., `[min, max]`.
 
 ---

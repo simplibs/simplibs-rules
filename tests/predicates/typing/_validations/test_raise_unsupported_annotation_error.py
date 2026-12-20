@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import assert_exception_function
@@ -20,7 +21,7 @@ class CustomUnsupportedClass:
         12345,
     ],
 )
-def test_raise_unsupported_annotation_error_contract(subtests, annotation) -> None:
+def test_raise_unsupported_annotation_error_contract(subtests: Any, annotation: Any) -> None:
     """Verify raise_unsupported_annotation_error produces a well-formed ParamError card."""
 
     def raising_wrapper(unsupported_annotation):
@@ -31,7 +32,7 @@ def test_raise_unsupported_annotation_error_contract(subtests, annotation) -> No
         raising_wrapper,
         invalid_params=(annotation,),
         exception_type=ParamError,
-        error_name="UNSUPPORTED_TYPING_ANNOTATION_ERROR",
+        error_name="RULES_UNSUPPORTED_TYPING_ANNOTATION_ERROR",
         label="annotation",
         expected="A supported type or typing annotation",
         value=annotation,

@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import assert_exception_function
@@ -20,10 +21,10 @@ from simplibs.rules.containers._init_validators import (
     ids=["ForEach", "ForEachKey", "ForEachValue", "Not", "unknown rule name"],
 )
 def test_raise_rule_param_not_callable_contract(
-    subtests,
-    rule_name,
-    rule_param,
-    example,
+    subtests: Any,
+    rule_name: Any,
+    rule_param: Any,
+    example: Any,
 ) -> None:
     """Verify that raise_rule_param_not_callable raises ParamError with appropriate contextual fixes."""
 
@@ -32,7 +33,7 @@ def test_raise_rule_param_not_callable_contract(
         raise_rule_param_not_callable,
         invalid_params=(rule_name, rule_param),
         exception_type=ParamError,
-        error_name="SINGLE_RULE_PARAM_NOT_CALLABLE_ERROR",
+        error_name="RULES_SINGLE_RULE_PARAM_NOT_CALLABLE_ERROR",
         label=f"{rule_name}.rule",
         expected="Rule instance or callable predicate",
         value=rule_param,

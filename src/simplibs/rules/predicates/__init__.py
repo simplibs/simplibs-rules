@@ -18,6 +18,7 @@ input value or its structural properties.
 | `logic`            | Core identity (`is`) and collection membership (`in`) assertions with strict flags. |
 | `numeric`          | Specific numeric domain type checks, non-finite values (`NaN`, `inf`), and `bool`.  |
 | `strings`          | Textual contents, pattern matching, prefix/suffix checks, and whitespace states.    |
+| `typing`           | Rules and builders that turn `typing` annotations into rule trees (`IsTyping`).     |
 | `_helpers`         | Internal shared utilities for diagnostic rendering and predicate calculation logic. |
 | `_init_validators` | Internal constructor assertion routines ensuring valid parameter boundaries.        |
 

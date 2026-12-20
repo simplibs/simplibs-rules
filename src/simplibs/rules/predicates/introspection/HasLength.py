@@ -2,13 +2,14 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
-from ..numeric.IsInteger import is_non_negative_integer
+from .._helpers import is_non_negative_integer
 from .._init_validators import (
     raise_param_not_non_negative_integer_error,
     raise_param_min_max_bounds_inverted_error,
     raise_param_missing_error,
     raise_has_length_param_conflict_error,
 )
+from ...exceptions import SimplibsRulesError
 
 
 class HasLength(Rule):
@@ -140,14 +141,14 @@ class HasLength(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="HAS_LENGTH_ERROR",
+            error_name="RULES_HAS_LENGTH_ERROR",
             label=value_name,
             expected=expected,
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -174,7 +175,7 @@ meets target conditions: an exact target (`length`) or boundary conditions
 * **Dual Diagnostic Path (`build_exception`):**
   Uses `try/except TypeError` on `len(value)` to assemble:
   * A `TypeError` when the evaluated input is not sized (lacks `__len__`).
-  * A `ValueError` (`HAS_LENGTH_ERROR`) when the collection length falls
+  * A `ValueError` (`RULES_HAS_LENGTH_ERROR`) when the collection length falls
     outside target bounds.
 
 ---
@@ -184,7 +185,7 @@ meets target conditions: an exact target (`length`) or boundary conditions
 * **Type Failures:** Non-sized inputs format problem/fix strings as
   `TypeError`.
 * **Value Failures:** Invalid length collections format problem/fix
-  strings as `ValueError` (`HAS_LENGTH_ERROR`).
+  strings as `ValueError` (`RULES_HAS_LENGTH_ERROR`).
 
 ---
 

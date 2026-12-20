@@ -1,5 +1,7 @@
 from typing import Any, NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRulesError
 
 
 def raise_param_not_callable_error(
@@ -13,12 +15,11 @@ def raise_param_not_callable_error(
         rule_name: Name of the rule class (e.g. "UserRule").
         param_name: Name of the parameter (e.g. "rule").
         value: The invalid non-callable value received.
-
-    Raises:
-        ParamError: Always.
     """
+
+    # 1. Build and raise the exception
     raise ParamError(
-        error_name="PARAM_NOT_CALLABLE_ERROR",
+        error_name="RULES_PARAM_NOT_CALLABLE_ERROR",
         label=f"{rule_name}.{param_name}",
         expected="a callable object (function, lambda, or predicate)",
         value=value,
@@ -30,7 +31,7 @@ def raise_param_not_callable_error(
             f"Provide a valid function or lambda to '{rule_name}'.",
             f"Example: {rule_name}(lambda v: v > 0)",
         ),
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
     )
 
 

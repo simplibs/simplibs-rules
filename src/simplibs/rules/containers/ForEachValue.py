@@ -4,6 +4,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ..base_class import Rule
 from ..predicates.introspection import IsInstance
+from ..exceptions import SimplibsRulesError
 # Inners
 from ._helpers import as_predicate, build_child_exception, describe_rule, format_value_label
 from .AllOf import AllOf
@@ -84,14 +85,14 @@ class ForEachValue(Rule):
 
         # 3. Fallback (build exception if all values unexpectedly passed)
         return ValidationError(
-            error_name="FOR_EACH_VALUE_UNREACHABLE_ERROR",
+            error_name="RULES_FOR_EACH_VALUE_UNREACHABLE_ERROR",
             label=value_name,
             expected="mapping with all values passing the rule",
             value=value,
             problem="All values unexpectedly passed during error construction.",
             context=context,
             how_to_fix=("Check mapping values state.",),
-            exception=RuntimeError,
+            exception=(SimplibsRulesError, RuntimeError),
         )
 
 
@@ -146,7 +147,7 @@ to every value of a mapping, and names a failing value by its KEY.
   `value` is that value, not the whole mapping. A nested rule builds on the
   label (`opts['a'][1]`).
 * **Unreachable Fallback:**
-  `FOR_EACH_VALUE_UNREACHABLE_ERROR` when no value fails during error construction.
+  `RULES_FOR_EACH_VALUE_UNREACHABLE_ERROR` when no value fails during error construction.
 
 ---
 

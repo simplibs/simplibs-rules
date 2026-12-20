@@ -7,6 +7,88 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.0.0] - 2026-12-20
+
+### ⚠️ Breaking Changes
+
+* **Every `error_name` now starts with `RULES_`** (96 names), e.g. `IS_INSTANCE_ERROR` →
+  `RULES_IS_INSTANCE_ERROR`. The headline of a card now says which library raised it. Two names that
+  did not end with `_ERROR` were completed: `INVALID_PREDICATE_TARGET` →
+  `RULES_INVALID_PREDICATE_TARGET_ERROR`.
+* **Every card carries the library marker.** `exception=` is now `(SimplibsRulesError, <builtin>)`, so
+  `card.exception` is that tuple instead of the bare builtin. `except TypeError` / `except ValueError`
+  keep working. Four guards that raised a plain `ParamError` (`raise_requires_at_least_one_rule_error`,
+  `raise_rule_param_not_callable`, `validate_compose_param_is_callable`,
+  `raise_unsupported_annotation_error`) are now also a `TypeError`.
+* **Requires `simplibs-exception>=1.3.0`** (tuple form of `exception=`). The unused dependency
+  `simplibs-sentinels` was dropped.
+* **`Annotated` metadata that is a callable with an unusable signature is ignored** (a zero-argument
+  lambda, an object whose `__call__` needs two arguments) instead of making the whole annotation
+  unsupported with a `ParamError`.
+* **`ForEach` on an already consumed iterator** reports `RULES_FOR_EACH_CONSUMED_ITERATOR_ERROR`
+  (`TypeError`) instead of the misleading `FOR_EACH_UNREACHABLE_ERROR` (`RuntimeError`).
+* **Internal (not exported):** `is_non_empty_string` was removed (unused), `is_non_negative_integer`
+  moved to `predicates/_helpers`, `raise_container_param_not_type_error` was removed (unused),
+  `containers/_helpers/validations/` became `_validations/`.
+
+### ✨ Added
+
+* **`SimplibsRulesError`** (`simplibs.rules.exceptions`, also exported from `simplibs.rules`): an empty
+  marker inheriting only from `Exception`, mixed into every card. `except SimplibsRulesError` catches
+  everything the library raises; the card kind (`ParamError` / `ValidationError`) and the builtin keep
+  working beside it.
+* **`None` as an annotation.** `build_typing_rule(None)` (and so `IsTyping(None)`) is read as
+  `type(None)`, the same annotation `int | None` already contained: `-> None` with a return check,
+  `x: None`, `list[None]`, `dict[str, None]`, `tuple[None, int]`, `Annotated[None, ...]` and `type[None]`
+  all work. Before, only `type(None)` and `int | None` worked, so the result depended on how the
+  annotation was spelled.
+* **More supported origins**: `collections.abc.Set`, `MutableSet`, `MutableSequence` and
+  `collections.deque` (container + rule per item); `collections.OrderedDict` and `collections.defaultdict`
+  (key and value rules); `Iterator`, `Generator`, `AsyncIterator` and `AsyncGenerator` through the new
+  `build_iterator_rule`, which checks only the kind of iterator and never its items.
+
+### 🐛 Fixed
+
+* **`tuple[()]` accepted any tuple.** The empty tuple is now `IsInstance(tuple)` + `HasLength(length=0)`;
+  the bare `typing.Tuple` still accepts any tuple, and `tuple[()]` keeps its spelling in descriptions.
+* **Malformed generics leaked a bare `ValueError` or were silently shortened.** `dict[str]` raised
+  `ValueError: not enough values to unpack`, and `list[int, str]` ignored `str`. A wrong number of type
+  arguments (`dict`/`Mapping` need two, `list`/`set`/`Iterable`/... one, `type[...]` one) is now an
+  unsupported annotation (`ParamError`).
+* **Failure card of a `None` annotation said `NoneType`.** `IsInstance` and `IsSubclass` now name `NoneType`
+  "None" in the failure card as well as in `describe()` (new shared helper `format_type_name`).
+* **`raise_invalid_predicate`** had a Czech docstring and card text and pointed to a non-existing
+  `IsGreaterThan`; it is in English now and names `GreaterThan`.
+
+### 🔄 Changed
+
+* **`Described` checks that `text` is a string** (`ParamError`); before it was trusted.
+* **`raise_…` functions are typed `NoReturn`** (12 of them were `None`), so type checkers know the code
+  after them is unreachable.
+
+### 📋 Improved
+
+* **Aligned with simplibs-guide 0.3.0:** files that held several logics were split
+  (`_build_positional_rule`, `_format_plain`, `_describe_metadata`, `is_validating_metadata`);
+  cross-folder imports go through the folder; import blocks and anchors follow the guide; notes titles,
+  registries and the root notes (Purpose + Registry) are complete; every local import names its circle
+  and has a `Local Import` section in the notes; missing numbered steps were added.
+* **Tests** for every change above, including `None` at each nesting level and in the failure card,
+  and `tests/exceptions/test_SimplibsRulesError.py`. The suite follows the guide: every test function is
+  annotated, every testing-tool call passes `verbose=False`, `test_public_api.py` and
+  `test_architecture.py` are filled in, the `_NotARule` protocol has its test, and what belongs to no single
+  file lives in `tests/integration/`. `tests/test_exception_origin.py` checks, on every test run, that every
+  card carries `SimplibsRulesError` first, that the marker inherits only from `Exception`, and that every
+  `error_name` is prefixed `RULES_` and ends with `_ERROR`.
+* **Documentation:** the main README has the complete table of error names (96) and the `SimplibsRulesError`
+  paragraph, the structure tree shows `exceptions/` and `py.typed`, every rule card in `docs/` has a
+  `Raises` section with its error names, and the typing READMEs describe `None`, `tuple[()]`, the new origins
+  and `build_iterator_rule`.
+* **Packaging:** version 1.0.0, `Development Status :: 5 - Production/Stable`, Python 3.14 and
+  `Typing :: Typed` classifiers, `fail_under = 100` for coverage.
+
+---
+
 ## [0.5.1] - 2026-11-17
 
 ### 🐛 Fixed

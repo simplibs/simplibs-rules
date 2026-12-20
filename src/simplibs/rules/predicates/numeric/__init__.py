@@ -1,9 +1,9 @@
 from .IsBool import IsBool
-from .IsInteger import IsInteger
+from .IsInteger import IsInteger, is_integer
 from .IsFloat import IsFloat
 from .IsDecimal import IsDecimal
 from .IsNumber import IsNumber
-from .IsPrimitiveNumber import IsPrimitiveNumber
+from .IsPrimitiveNumber import IsPrimitiveNumber, is_primitive_number
 from .IsZero import IsZero
 from .IsNan import IsNan
 from .IsInfinity import IsInfinity
@@ -28,10 +28,12 @@ constant Pi.
 | :------------------- | :---- | :----------------------------------------------------------------------- |
 | `IsBool`             | Class | Value must be a `bool`.                                                  |
 | `IsInteger`          | Class | Value must be an `int` (booleans excluded).                              |
+| `is_integer`         | Function | Predicate form of `IsInteger`, shared with other domains.             |
 | `IsFloat`            | Class | Value must be strictly a `float`.                                        |
 | `IsDecimal`          | Class | Value must be a `decimal.Decimal`.                                       |
 | `IsNumber`           | Class | Value must be any numeric type (`int`, `float`, `Decimal`, `complex`).   |
 | `IsPrimitiveNumber`  | Class | Value must be `int` or `float` (booleans excluded).                      |
+| `is_primitive_number` | Function | Predicate form of `IsPrimitiveNumber`, shared with other domains.     |
 | `IsZero`             | Class | Numeric value must equal zero.                                           |
 | `IsNan`              | Class | Value must be a float NaN.                                               |
 | `IsInfinity`         | Class | Value must be positive or negative infinity.                             |

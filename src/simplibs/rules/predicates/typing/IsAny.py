@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsAny(Rule):
@@ -52,14 +53,14 @@ class IsAny(Rule):
         # 1. Unreachable in practice — is_valid never returns False,
         #    so this only exists to satisfy Rule's abstract contract
         return ValidationError(
-            error_name="IS_ANY_UNREACHABLE_ERROR",
+            error_name="RULES_IS_ANY_UNREACHABLE_ERROR",
             label=value_name,
             expected="any value",
             value=value,
             problem="IsAny.is_valid() unexpectedly returned False.",
             context=context,
             how_to_fix=("Check validation logic state.",),
-            exception=RuntimeError,
+            exception=(SimplibsRulesError, RuntimeError),
         )
 
 
@@ -98,7 +99,7 @@ pass".
 Since `is_valid` never returns `False`, `build_exception` can never be
 invoked through the normal `Rule.validate()` / `AllOf`/`AnyOf` execution
 paths. It exists only because `Rule` is abstract and requires it — same
-rationale as `AllOf`'s own `ALL_OF_UNREACHABLE_ERROR` fallback branch.
+rationale as `AllOf`'s own `RULES_ALL_OF_UNREACHABLE_ERROR` fallback branch.
 
 ---
 

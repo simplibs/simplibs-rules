@@ -7,6 +7,7 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.introspection import IsCallable
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 class CallableClass:
@@ -14,7 +15,7 @@ class CallableClass:
         pass
 
 
-def test_is_callable_contract(subtests):
+def test_is_callable_contract(subtests: Any) -> None:
     """Verify the complete contract of the IsCallable rule."""
     rule = IsCallable()
 
@@ -30,7 +31,7 @@ def test_is_callable_contract(subtests):
     )
 
 
-def test_is_callable_exception(subtests):
+def test_is_callable_exception(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when value is not callable."""
     rule = IsCallable()
 
@@ -41,15 +42,15 @@ def test_is_callable_exception(subtests):
         exception_type=ValidationError,
         label="callback",
         value="not_callable",
-        error_name="IS_CALLABLE_ERROR",
+        error_name="RULES_IS_CALLABLE_ERROR",
         expected="callable object",
         problem="Value 'not_callable' of type 'str' is not callable.",
         how_to_fix="Provide a callable (function, method, lambda, or object implementing __call__).",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_is_callable_describe():
+def test_is_callable_describe() -> None:
     """Verify the description phrase."""
     assert IsCallable().describe() == "callable"

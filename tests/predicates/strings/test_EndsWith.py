@@ -1,14 +1,16 @@
 """Tests for the EndsWith rule."""
 
+from typing import Any
 import pytest
 
 from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.strings import EndsWith
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_ends_with_contract(subtests):
+def test_ends_with_contract(subtests: Any) -> None:
     """Verify the complete contract of the EndsWith rule."""
     rule = EndsWith(".py")
 
@@ -30,7 +32,7 @@ def test_ends_with_contract(subtests):
     )
 
 
-def test_ends_with_exception_type_error(subtests):
+def test_ends_with_exception_type_error(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when input value is not a string."""
     rule = EndsWith(".py")
 
@@ -41,16 +43,16 @@ def test_ends_with_exception_type_error(subtests):
         exception_type=ValidationError,
         label="filename",
         value=None,
-        error_name="ENDS_WITH_ERROR",
+        error_name="RULES_ENDS_WITH_ERROR",
         expected="string ending with '.py'",
         problem="Value None of type 'NoneType' is not a string.",
         how_to_fix="Provide a string value.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_ends_with_exception_value_error(subtests):
+def test_ends_with_exception_value_error(subtests: Any) -> None:
     """Verify diagnosis (ValueError) when string does not end with the required suffix."""
     rule = EndsWith(".py")
 
@@ -61,16 +63,16 @@ def test_ends_with_exception_value_error(subtests):
         exception_type=ValidationError,
         label="filename",
         value="document.txt",
-        error_name="ENDS_WITH_ERROR",
+        error_name="RULES_ENDS_WITH_ERROR",
         expected="string ending with '.py'",
         problem="Value 'document.txt' does not end with '.py'.",
         how_to_fix="Provide a string ending with '.py'.",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_ends_with_describe():
+def test_ends_with_describe() -> None:
     """Verify the description phrase."""
     assert EndsWith(".py").describe() == "string ending with '.py'"
     assert EndsWith("txt").describe() == "string ending with 'txt'"

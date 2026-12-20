@@ -26,7 +26,7 @@ def build_literal_rule(annotation: Any) -> Rule:
 
 
 _DESIGN_NOTES = """
-# literal_builder — LITERAL Process
+# build_literal_rule — LITERAL Process
 
 ## Purpose
 The only ELEMENTS-adjacent process whose type arguments are concrete

@@ -1,5 +1,6 @@
 """Tests for the IsPrimitiveNumber rule."""
 
+from typing import Any
 from decimal import Decimal
 import pytest
 
@@ -10,9 +11,10 @@ from simplibs.rules.predicates.numeric.IsPrimitiveNumber import (
     IsPrimitiveNumber,
     is_primitive_number,
 )
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_is_primitive_number_contract(subtests):
+def test_is_primitive_number_contract(subtests: Any) -> None:
     """Verify the complete contract of the IsPrimitiveNumber rule."""
     rule = IsPrimitiveNumber()
 
@@ -28,7 +30,7 @@ def test_is_primitive_number_contract(subtests):
     )
 
 
-def test_is_primitive_number_exception(subtests):
+def test_is_primitive_number_exception(subtests: Any) -> None:
     """Verify diagnosis (TypeError) for a non-primitive numeric value."""
     rule = IsPrimitiveNumber()
 
@@ -39,22 +41,22 @@ def test_is_primitive_number_exception(subtests):
         exception_type=ValidationError,
         label="score",
         value=Decimal("10"),
-        error_name="IS_PRIMITIVE_NUMBER_ERROR",
+        error_name="RULES_IS_PRIMITIVE_NUMBER_ERROR",
         expected="a primitive number (int or float)",
         problem="Value Decimal('10') of type 'Decimal' is not a primitive number (int, float).",
         how_to_fix="Provide a primitive numeric value (int or float; booleans excluded).",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_is_primitive_number_helper():
+def test_is_primitive_number_helper() -> None:
     """Verify helper function is_primitive_number."""
     assert is_primitive_number(5) is True
     assert is_primitive_number(5.5) is True
     assert is_primitive_number(Decimal("5")) is False
 
 
-def test_is_primitive_number_describe():
+def test_is_primitive_number_describe() -> None:
     """Verify the description phrase."""
     assert IsPrimitiveNumber().describe() == "primitive number"

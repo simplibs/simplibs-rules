@@ -40,4 +40,5 @@ implementations across the library ecosystem.
 | `assert_rule_param_error`      | Function | Verifies that rule instantiation fails properly on invalid init arguments.  |
 | `assert_rule_slots`            | Function | Verifies that a rule instance carries no per-instance `__dict__`.           |
 | `assert_rule_validate`         | Function | Verifies `validate()` execution, pass-through return values, and errors.    |
+| `asserts`                      | Sub-Package | The granular assertion helpers the contract is built from.               |
 """

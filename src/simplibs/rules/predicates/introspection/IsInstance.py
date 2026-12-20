@@ -2,10 +2,12 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from .._helpers import format_type_name
 from .._init_validators import (
     raise_param_missing_error,
     raise_param_not_type_error
 )
+from ...exceptions import SimplibsRulesError
 
 class IsInstance(Rule):
     """Value must be an instance of the given type(s).
@@ -51,10 +53,7 @@ class IsInstance(Rule):
     def describe(self) -> str:
 
         # 1. Type names joined with "|" — NoneType reads as None
-        return " | ".join(
-            "None" if type_ is type(None) else type_.__name__
-            for type_ in self.types
-        )
+        return " | ".join(format_type_name(type_) for type_ in self.types)
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -67,21 +66,21 @@ class IsInstance(Rule):
     ) -> Exception:
 
         # 1. Prepare data
-        names = ", ".join(t.__name__ for t in self.types)
+        names = ", ".join(format_type_name(t) for t in self.types)
         problem = f"Value {value!r} is of type '{type(value).__name__}', expected instance of ({names})."
         how_to_fix = f"Provide an instance of ({names})."
         exception_type = TypeError
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_INSTANCE_ERROR",
+            error_name="RULES_IS_INSTANCE_ERROR",
             label=value_name,
             expected=f"instance of ({names})",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -109,10 +108,12 @@ or more specified classes/types.
 
 ## 2. Exception Card Design
 
-* **Error Classification:** Uses `IS_INSTANCE_ERROR` wrapping a
+* **Error Classification:** Uses `RULES_IS_INSTANCE_ERROR` wrapping a
   `TypeError`.
 * **Diagnostic Detail:** Explicitly formats the runtime type
-  (`type(value).__name__`) and allowed types.
+  (`type(value).__name__`) and allowed types. The allowed types are named
+  exactly as in `describe()` (`format_type_name`), so `NoneType` reads
+  "None" in the card too: "instance of (None)", not "instance of (NoneType)".
 
 ---
 

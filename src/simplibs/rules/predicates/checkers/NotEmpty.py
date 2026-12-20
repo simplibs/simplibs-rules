@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class NotEmpty(Rule):
@@ -64,14 +65,14 @@ class NotEmpty(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="NOT_EMPTY_ERROR",
+            error_name="RULES_NOT_EMPTY_ERROR",
             label=value_name,
             expected="non-empty container/collection",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -94,7 +95,7 @@ and contains at least one item (`len(value) > 0`).
   Uses identical internal `if/else` branching on `hasattr(value, "__len__")`
   to assemble:
   * A `TypeError` when the input lacks `__len__`.
-  * A `ValueError` (`NOT_EMPTY_ERROR`) when the input is a valid sized
+  * A `ValueError` (`RULES_NOT_EMPTY_ERROR`) when the input is a valid sized
     container with `len == 0`.
 
 ---
@@ -104,7 +105,7 @@ and contains at least one item (`len(value) > 0`).
 * **Type Failures:** Evaluated inputs without `__len__` support format
   problem/fix strings as `TypeError`.
 * **Empty Failures:** Evaluated containers that are empty format
-  problem/fix strings as `ValueError` (`NOT_EMPTY_ERROR`).
+  problem/fix strings as `ValueError` (`RULES_NOT_EMPTY_ERROR`).
 
 ---
 

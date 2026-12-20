@@ -7,13 +7,14 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.collections import HasItem
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 # ==============================================================================
 # 1. CONTRACT TEST (Master Contract)
 # ==============================================================================
 
-def test_has_item_contract(subtests):
+def test_has_item_contract(subtests: Any) -> None:
     """Verify the complete contract of HasItem rule using master orchestrator."""
     rule = HasItem("admin")
 
@@ -45,7 +46,7 @@ def test_has_item_contract(subtests):
 # 2. DETAILED DIAGNOSTIC CARD TEST
 # ==============================================================================
 
-def test_has_item_missing_item_exception(subtests):
+def test_has_item_missing_item_exception(subtests: Any) -> None:
     """Verify diagnosis (ValueError) when container is missing the required item."""
     rule = HasItem("admin")
 
@@ -56,16 +57,16 @@ def test_has_item_missing_item_exception(subtests):
         exception_type=ValidationError,
         label="roles",
         value=["user", "guest"],
-        error_name="HAS_ITEM_ERROR",
+        error_name="RULES_HAS_ITEM_ERROR",
         expected="container with item 'admin'",
         problem="Value does not contain item 'admin'.",
         how_to_fix="Provide a container that includes item 'admin'.",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_has_item_unsupported_membership_exception(subtests):
+def test_has_item_unsupported_membership_exception(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when object does not support the membership operator ('in')."""
     rule = HasItem("admin")
 
@@ -76,11 +77,11 @@ def test_has_item_unsupported_membership_exception(subtests):
         exception_type=ValidationError,
         label="user_id",
         value=123,
-        error_name="HAS_ITEM_ERROR",
+        error_name="RULES_HAS_ITEM_ERROR",
         expected="container with item 'admin'",
         problem="Value 123 of type 'int' does not support membership testing.",
         how_to_fix="Provide a container that supports the 'in' operator.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
@@ -89,7 +90,7 @@ def test_has_item_unsupported_membership_exception(subtests):
 # 3. SPECIFIC EDGE CASES & CUSTOM CONTAINERS
 # ==============================================================================
 
-def test_has_item_with_complex_and_falsy_items():
+def test_has_item_with_complex_and_falsy_items() -> None:
     """Verify functionality for falsy or complex items (None, False, 0, tuples)."""
     rule_none = HasItem(None)
     assert rule_none.is_valid([1, None, 3]) is True
@@ -103,7 +104,7 @@ def test_has_item_with_complex_and_falsy_items():
     assert rule_tuple.is_valid([(1, 2), (3, 4)]) is True
 
 
-def test_has_item_custom_container_protocol():
+def test_has_item_custom_container_protocol() -> None:
     """Verify that a custom class implementing __contains__ works properly."""
 
     class CustomContainer:
@@ -117,6 +118,6 @@ def test_has_item_custom_container_protocol():
     assert rule_missing.is_valid(CustomContainer()) is False
 
 
-def test_has_item_describe():
+def test_has_item_describe() -> None:
     """Verify the description phrase."""
     assert HasItem("admin").describe() == "container with item 'admin'"

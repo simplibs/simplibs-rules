@@ -1,4 +1,6 @@
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRulesError
 
 _PARAM_CONFIG: dict[str, dict[str, str]] = {
     "remainder": {
@@ -25,7 +27,7 @@ def validate_param_remainder_in_range(
 
     # 3. Build and raise the exception
     raise ParamError(
-        error_name="REMAINDER_OUT_OF_RANGE_ERROR",
+        error_name="RULES_REMAINDER_OUT_OF_RANGE_ERROR",
         label=f"{rule_name}.remainder",
         expected=f"0 <= remainder < {abs(divisor)}",
         value=remainder,
@@ -34,7 +36,7 @@ def validate_param_remainder_in_range(
             config["fix"],
             f"Example: {config['example']}",
         ),
-        exception=ValueError
+        exception=(SimplibsRulesError, ValueError)
     )
 
 

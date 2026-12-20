@@ -2,6 +2,7 @@ from typing import Any, Callable
 from simplibs.exception import ValidationError
 # Outers
 from ..base_class import Rule
+from ..exceptions import SimplibsRulesError
 # Inners
 from ._helpers import as_predicate, describe_rule
 from .Compose import Compose
@@ -84,7 +85,7 @@ class AnyOf(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="ANY_OF_ERROR",
+            error_name="RULES_ANY_OF_ERROR",
             label=value_name,
             expected=f"value satisfying at least one of: {descriptions}",
             value=value,
@@ -93,7 +94,7 @@ class AnyOf(Rule):
             how_to_fix=(
                 f"Provide a value that satisfies at least one of: {descriptions}.",
             ),
-            exception=ValueError,
+            exception=(SimplibsRulesError, ValueError),
         )
 
 
@@ -151,7 +152,7 @@ disjunction / OR). It is also the rule constructed under the hood by
 
 ## 3. Exception Card Design
 
-* **Error Classification:** Uses `ANY_OF_ERROR` wrapping a `ValueError`.
+* **Error Classification:** Uses `RULES_ANY_OF_ERROR` wrapping a `ValueError`.
 * **Summary Listing:** Concatenates rule descriptions to form a transparent
   overview of candidate requirements.
 

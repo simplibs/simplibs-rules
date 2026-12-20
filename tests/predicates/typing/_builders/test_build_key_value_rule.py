@@ -1,9 +1,10 @@
+import collections
 import collections.abc
-from typing import Dict, Mapping, MutableMapping
+from typing import Any, Dict, Mapping, MutableMapping
 
 import pytest
 
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError, ValidationError
 from simplibs.rules.containers import AllOf, ForEachKey, ForEachValue
 from simplibs.rules.predicates.introspection import IsInstance
 from simplibs.rules.predicates.typing._builders.build_key_value_rule import (
@@ -60,7 +61,7 @@ def test_build_key_value_rule_checks_the_mapping_type_first_then_keys_then_value
     ],
     ids=["dict", "typing.Dict", "typing.Mapping", "typing.MutableMapping", "abc.Mapping", "abc.MutableMapping"],
 )
-def test_build_key_value_rule_covers_every_mapping_spelling(annotation, valid, invalid) -> None:
+def test_build_key_value_rule_covers_every_mapping_spelling(annotation: Any, valid: Any, invalid: Any) -> None:
     """Verify every mapping-shaped generic gets the same key and value rules."""
     rule = build_key_value_rule(annotation)
 
@@ -92,7 +93,7 @@ def test_build_key_value_rule_describes_its_parts() -> None:
     ],
     ids=["value b", "value zz", "value first", "key"],
 )
-def test_build_key_value_rule_names_the_failing_entry(value, expected_label, expected_value) -> None:
+def test_build_key_value_rule_names_the_failing_entry(value: Any, expected_label: Any, expected_value: Any) -> None:
     """Verify a failing value is named by its key and a failing key is marked as a key."""
     rule = build_key_value_rule(dict[str, int])
 
@@ -111,7 +112,7 @@ def test_build_key_value_rule_names_the_failing_entry(value, expected_label, exp
     ],
     ids=["value", "key"],
 )
-def test_build_key_value_rule_labels_without_a_name(value, expected_label) -> None:
+def test_build_key_value_rule_labels_without_a_name(value: Any, expected_label: Any) -> None:
     """Verify only the bracket part remains when the value has no name."""
     rule = build_key_value_rule(dict[str, int])
 
@@ -153,7 +154,7 @@ def test_build_key_value_rule_reports_the_first_failing_value() -> None:
     ],
     ids=["dict", "typing.Dict", "typing.Mapping", "typing.MutableMapping", "abc.Mapping", "abc.MutableMapping"],
 )
-def test_build_key_value_rule_labels_are_the_same_for_every_mapping_spelling(annotation) -> None:
+def test_build_key_value_rule_labels_are_the_same_for_every_mapping_spelling(annotation: Any) -> None:
     """Verify the label does not depend on how the mapping type is spelled."""
     rule = build_key_value_rule(annotation)
 
@@ -171,7 +172,7 @@ def test_build_key_value_rule_not_a_mapping_fails_on_the_type_check() -> None:
         rule.validate([("a", 1)], value_name="opts")
 
     assert info.value.label == "opts"
-    assert info.value.error_name == "IS_INSTANCE_ERROR"
+    assert info.value.error_name == "RULES_IS_INSTANCE_ERROR"
 
 
 # ==============================================================================
@@ -233,3 +234,29 @@ def test_build_key_value_rule_long_key_is_shortened_in_the_label() -> None:
 
     assert info.value.label == f"opts[{repr(key)[:37]}...]"
     assert info.value.value == "x"
+
+
+@pytest.mark.parametrize(
+    "annotation",
+    [dict[str], collections.abc.Mapping[str], dict[str, int, bool]],
+)
+def test_build_key_value_rule_wrong_number_of_arguments_is_unsupported(annotation: Any) -> None:
+    """Verify a mapping annotation without exactly key and value raises ParamError, not a bare ValueError."""
+    with pytest.raises(ParamError):
+        build_key_value_rule(annotation)
+
+
+@pytest.mark.parametrize(
+    "annotation, valid, invalid",
+    [
+        (collections.OrderedDict[str, int], collections.OrderedDict(a=1), collections.OrderedDict(a="x")),
+        (collections.defaultdict[str, int], collections.defaultdict(int, a=1), collections.defaultdict(int, a="x")),
+    ],
+)
+def test_build_key_value_rule_covers_the_collections_mappings(annotation: Any, valid: Any, invalid: Any) -> None:
+    """Verify OrderedDict and defaultdict are checked as mappings with key and value rules."""
+    rule = build_key_value_rule(annotation)
+
+    assert rule.is_valid(valid) is True
+    assert rule.is_valid(invalid) is False
+    assert rule.is_valid({"a": 1}) is False  # a plain dict is neither of them

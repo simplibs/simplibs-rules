@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import (
@@ -9,6 +10,7 @@ from simplibs.exception import ParamError
 from simplibs.rules.predicates._init_validators.shared_validators import (
     validate_param_is_not_zero,
 )
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 # ---------------------------------------------------------
@@ -24,7 +26,7 @@ from simplibs.rules.predicates._init_validators.shared_validators import (
         ("CustomRule", "factor", -0.001),
     ],
 )
-def test_valid_values(subtests, rule_name, param_name, value) -> None:
+def test_valid_values(subtests: Any, rule_name: Any, param_name: Any, value: Any) -> None:
     """Test happy path when numeric value is non-zero."""
 
     assert_function_valid_input(
@@ -69,13 +71,13 @@ def test_valid_values(subtests, rule_name, param_name, value) -> None:
     ],
 )
 def test_invalid_values(
-    subtests,
-    rule_name,
-    param_name,
-    value,
-    expected,
-    fix,
-    example,
+    subtests: Any,
+    rule_name: Any,
+    param_name: Any,
+    value: Any,
+    expected: Any,
+    fix: Any,
+    example: Any,
 ) -> None:
     """Test that zero values raise ParamError wrapping ValueError."""
 
@@ -84,7 +86,7 @@ def test_invalid_values(
         validate_param_is_not_zero,
         invalid_params=(rule_name, param_name, value),
         exception_type=ParamError,
-        error_name="PARAM_CANNOT_BE_ZERO_ERROR",
+        error_name="RULES_PARAM_CANNOT_BE_ZERO_ERROR",
         label=f"{rule_name}.{param_name}",
         expected=expected,
         value=value,
@@ -93,6 +95,6 @@ def test_invalid_values(
             fix,
             f"Example: {example}",
         ),
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )

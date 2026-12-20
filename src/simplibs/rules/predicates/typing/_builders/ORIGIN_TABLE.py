@@ -1,3 +1,4 @@
+import collections
 from collections import abc as collections_abc
 import types
 import typing
@@ -6,6 +7,7 @@ from .build_annotated_rule import build_annotated_rule
 from .build_any_of_rule import build_any_of_rule
 from .build_callable_rule import build_callable_rule
 from .build_elements_rule import build_elements_rule
+from .build_iterator_rule import build_iterator_rule
 from .build_key_value_rule import build_key_value_rule
 from .build_literal_rule import build_literal_rule
 from .build_tuple_rule import build_tuple_rule
@@ -22,6 +24,11 @@ ORIGIN_TABLE = {
     collections_abc.Iterable: build_elements_rule,
     collections_abc.Sequence: build_elements_rule,
     collections_abc.Collection: build_elements_rule,
+    collections_abc.Set: build_elements_rule,
+    collections_abc.MutableSet: build_elements_rule,
+    collections_abc.MutableSequence: build_elements_rule,
+    # collections
+    collections.deque: build_elements_rule,
     # typing
     typing.Iterable: build_elements_rule,
     typing.Sequence: build_elements_rule,
@@ -35,9 +42,18 @@ ORIGIN_TABLE = {
     # collections.abc
     collections_abc.Mapping: build_key_value_rule,
     collections_abc.MutableMapping: build_key_value_rule,
+    # collections
+    collections.OrderedDict: build_key_value_rule,
+    collections.defaultdict: build_key_value_rule,
     # typing
     typing.Mapping: build_key_value_rule,
     typing.MutableMapping: build_key_value_rule,
+
+    # ---- ITERATOR — only the kind of iterator, never its items -------------
+    collections_abc.Iterator: build_iterator_rule,
+    collections_abc.Generator: build_iterator_rule,
+    collections_abc.AsyncIterator: build_iterator_rule,
+    collections_abc.AsyncGenerator: build_iterator_rule,
 
     # ---- ANY_OF — Union[...] / X | Y ---------------------------------------
     typing.Union: build_any_of_rule,
@@ -67,7 +83,7 @@ ORIGIN_TABLE = {
 
 
 _DESIGN_NOTES = """
-# _origin_table — Origin → Process Lookup
+# ORIGIN_TABLE — Origin → Process Lookup
 
 ## Purpose
 A static registry mapping supported `get_origin()` results to their respective
@@ -103,7 +119,35 @@ to determine whether to apply the ELEMENTS process (for unbounded homogeneous
 
 ---
 
-## 4. Native `Annotated` Dispatch
+## 4. What `get_origin` Really Returns (and the `typing.*` Keys)
+
+`get_origin` resolves the `typing` aliases to the runtime classes:
+`get_origin(typing.List[int])` is `list`, `typing.Deque[int]` is
+`collections.deque`, `typing.AbstractSet[int]` is `collections.abc.Set`,
+`typing.Iterable[int]` is `collections.abc.Iterable`. So only the runtime
+class (or ABC) ever reaches the lookup, and the `typing.Iterable`,
+`typing.List`, `typing.Dict`, `typing.Callable`, ... keys are never hit by a
+subscripted annotation. They are kept because `get_supported_origins()` is
+public and lists them; new origins are added only as the runtime class, with
+no `typing.*` twin.
+
+---
+
+## 5. Group Added for 1.0.0
+
+* **ELEMENTS:** `collections.abc.Set` / `MutableSet` / `MutableSequence` and
+  `collections.deque` — the same "right container + one item rule" shape as
+  `list[T]`.
+* **KEY_VALUE:** `collections.OrderedDict` and `collections.defaultdict`.
+* **ITERATOR:** `Iterator`, `Generator`, `AsyncIterator`, `AsyncGenerator` —
+  `build_iterator_rule` checks only the kind of iterator.
+* **Left Out On Purpose:** `Counter[K]` (one argument for keys, values are
+  implicitly `int`), `ChainMap`, `Awaitable` / `Coroutine`, and the
+  `type X = ...` alias statement (a recursive alias would loop).
+
+---
+
+## 6. Native `Annotated` Dispatch
 
 Targeting Python 3.11+ guarantees that `get_origin(Annotated[...])` consistently
 returns `typing.Annotated`. Consequently, `Annotated` is registered directly in this

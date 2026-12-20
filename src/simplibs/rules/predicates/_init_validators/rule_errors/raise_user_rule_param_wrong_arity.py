@@ -1,5 +1,7 @@
 from typing import Any, NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRulesError
 
 
 def raise_user_rule_param_wrong_arity(rule_name: str, rule: Any) -> NoReturn:
@@ -9,14 +11,14 @@ def raise_user_rule_param_wrong_arity(rule_name: str, rule: Any) -> NoReturn:
     Args:
         rule_name: The Rule class name for the diagnostic message.
         rule: The invalid callable.
-
-    Raises:
-        ParamError: Always.
     """
+
+    # 1. Prepare data
     callable_desc = getattr(rule, "__name__", repr(rule))
 
+    # 2. Build and raise the exception
     raise ParamError(
-        error_name="RULE_PARAM_WRONG_ARITY_ERROR",
+        error_name="RULES_RULE_PARAM_WRONG_ARITY_ERROR",
         label=f"{rule_name}.rule",
         expected="a callable accepting exactly one positional argument 'value'",
         value=rule,
@@ -25,11 +27,11 @@ def raise_user_rule_param_wrong_arity(rule_name: str, rule: Any) -> NoReturn:
             "It requires zero, multiple mandatory positional arguments, or mandatory keyword-only parameters.",
         ),
         how_to_fix=(
-            f"Provide a callable that accepts exactly one positional argument to receive the value being validated.",
+            "Provide a callable that accepts exactly one positional argument to receive the value being validated.",
             f"Example: {rule_name}(lambda v: v > 0)",
             f"Or with default parameters: {rule_name}(lambda v, limit=10: v < limit)",
         ),
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
     )
 
 

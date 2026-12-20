@@ -7,9 +7,10 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.introspection import HasLength
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_has_length_exact_contract(subtests):
+def test_has_length_exact_contract(subtests: Any) -> None:
     """Verify the complete contract of HasLength rule for exact length."""
     rule = HasLength(length=3)
 
@@ -31,7 +32,7 @@ def test_has_length_exact_contract(subtests):
     )
 
 
-def test_has_length_range_contract(subtests):
+def test_has_length_range_contract(subtests: Any) -> None:
     """Verify the complete contract of HasLength rule for length range."""
     rule = HasLength(min_length=2, max_length=4)
 
@@ -52,7 +53,7 @@ def test_has_length_range_contract(subtests):
     )
 
 
-def test_has_length_value_out_of_bounds_exception(subtests):
+def test_has_length_value_out_of_bounds_exception(subtests: Any) -> None:
     """Verify diagnosis (ValueError) when value has invalid length."""
     rule = HasLength(min_length=3, max_length=5)
 
@@ -63,16 +64,16 @@ def test_has_length_value_out_of_bounds_exception(subtests):
         exception_type=ValidationError,
         label="username",
         value="hi",
-        error_name="HAS_LENGTH_ERROR",
+        error_name="RULES_HAS_LENGTH_ERROR",
         expected="length between 3 and 5",
         problem="Value has length 2, expected length between 3 and 5.",
         how_to_fix="Provide a value with length between 3 and 5.",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_has_length_non_sized_type_exception(subtests):
+def test_has_length_non_sized_type_exception(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when passed object lacks len()."""
     rule = HasLength(length=10)
 
@@ -83,16 +84,16 @@ def test_has_length_non_sized_type_exception(subtests):
         exception_type=ValidationError,
         label="user_id",
         value=12345,
-        error_name="HAS_LENGTH_ERROR",
+        error_name="RULES_HAS_LENGTH_ERROR",
         expected="length 10",
         problem="Value 12345 of type 'int' has no len().",
         how_to_fix="Provide a sized collection (e.g. list, str, tuple) with length 10.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_has_length_boundary_variations():
+def test_has_length_boundary_variations() -> None:
     """Verify behavior when using min_length only or max_length only."""
     rule_min = HasLength(min_length=2)
     assert rule_min.is_valid("a") is False
@@ -103,7 +104,7 @@ def test_has_length_boundary_variations():
     assert rule_max.is_valid("abc") is False
 
 
-def test_has_length_describe():
+def test_has_length_describe() -> None:
     """Verify the description phrases for various length setups."""
     assert HasLength(length=5).describe() == "length 5"
     assert HasLength(min_length=2, max_length=4).describe() == "length between 2 and 4"

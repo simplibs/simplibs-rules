@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsCallable(Rule):
@@ -49,14 +50,14 @@ class IsCallable(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_CALLABLE_ERROR",
+            error_name="RULES_IS_CALLABLE_ERROR",
             label=value_name,
             expected="callable object",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -82,7 +83,7 @@ function using Python's native `callable()` check.
 
 ## 2. Exception Card Design
 
-* **Error Classification:** Uses `IS_CALLABLE_ERROR` wrapping a
+* **Error Classification:** Uses `RULES_IS_CALLABLE_ERROR` wrapping a
   `TypeError`.
 * **Fix Guidance:** Lists explicit valid callable forms (functions,
   methods, objects with `__call__`).

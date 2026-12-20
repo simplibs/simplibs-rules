@@ -70,17 +70,17 @@ class DummyChildWithSlotsRule(_DummyBaseWithoutSlots):
 # Tests for assert_rule_slots
 # ----------------------------------------------------------------------
 
-def test_assert_rule_slots_empty_slots_passes(subtests):
+def test_assert_rule_slots_empty_slots_passes(subtests: Any) -> None:
     """Verify that a rule with empty __slots__ passes."""
-    assert_rule_slots(subtests, DummyEmptySlotsRule())
+    assert_rule_slots(subtests, DummyEmptySlotsRule(), verbose=False)
 
 
-def test_assert_rule_slots_attribute_slots_passes(subtests):
+def test_assert_rule_slots_attribute_slots_passes(subtests: Any) -> None:
     """Verify that a rule declaring its attributes in __slots__ passes."""
-    assert_rule_slots(subtests, DummyAttributeSlotsRule())
+    assert_rule_slots(subtests, DummyAttributeSlotsRule(), verbose=False)
 
 
-def test_assert_rule_slots_type_guard_fails(subtests):
+def test_assert_rule_slots_type_guard_fails(subtests: Any) -> None:
     """Verify fail-fast type guard when rule is not a Rule instance."""
     with pytest.raises(AssertionError, match="expects a Rule instance"):
         assert_rule_slots(
@@ -90,7 +90,7 @@ def test_assert_rule_slots_type_guard_fails(subtests):
         )
 
 
-def test_assert_rule_slots_missing_slots_fails(subtests):
+def test_assert_rule_slots_missing_slots_fails(subtests: Any) -> None:
     """Verify failure when a rule has a __dict__, and that the message names the class."""
     with pytest.raises(AssertionError, match="__dict__") as excinfo:
         assert_rule_slots(subtests, DummyNoSlotsRule(), verbose=False)
@@ -98,7 +98,7 @@ def test_assert_rule_slots_missing_slots_fails(subtests):
     assert "DummyNoSlotsRule" in str(excinfo.value)
 
 
-def test_assert_rule_slots_slotless_base_class_fails(subtests):
+def test_assert_rule_slots_slotless_base_class_fails(subtests: Any) -> None:
     """Verify failure when only a base class lacks __slots__, and that the base is named as the offender."""
     with pytest.raises(AssertionError, match="__dict__") as excinfo:
         assert_rule_slots(subtests, DummyChildWithSlotsRule(), verbose=False)

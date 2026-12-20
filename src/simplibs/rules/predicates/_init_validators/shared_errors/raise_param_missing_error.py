@@ -1,5 +1,7 @@
-from typing import Any
+from typing import Any, NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRulesError
 
 _PARAM_CONFIG: dict[str, dict[str, Any]] = {
     "HasLength.missing": {
@@ -28,7 +30,7 @@ _PARAM_CONFIG: dict[str, dict[str, Any]] = {
 def raise_param_missing_error(
     rule_name: str,
     key_suffix: str = "missing",
-) -> None:
+) -> NoReturn:
     """Raise a ParamError when none of the required parameters were provided."""
 
     # 1. Prepare data and build the dictionary lookup key
@@ -44,7 +46,7 @@ def raise_param_missing_error(
 
     # 2. Build and raise the exception
     raise ParamError(
-        error_name="PARAM_MISSING_ERROR",
+        error_name="RULES_PARAM_MISSING_ERROR",
         label=rule_name,
         expected=config["expected"],
         value=None,
@@ -53,7 +55,7 @@ def raise_param_missing_error(
             config["fix"],
             f"Example: {config['example']}",
         ),
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
     )
 
 

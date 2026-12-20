@@ -7,6 +7,7 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.introspection import HasAttribute
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 class DummyObject:
@@ -23,7 +24,7 @@ class DummyObject:
         raise AttributeError("Property is dynamically unavailable")
 
 
-def test_has_attribute_contract(subtests):
+def test_has_attribute_contract(subtests: Any) -> None:
     """Verify the complete contract of the HasAttribute rule."""
     rule = HasAttribute("existing_attr")
     dummy = DummyObject()
@@ -45,7 +46,7 @@ def test_has_attribute_contract(subtests):
     )
 
 
-def test_has_attribute_exception(subtests):
+def test_has_attribute_exception(subtests: Any) -> None:
     """Verify diagnosis (AttributeError) when object lacks the required attribute."""
     rule = HasAttribute("missing_feature")
 
@@ -56,16 +57,16 @@ def test_has_attribute_exception(subtests):
         exception_type=ValidationError,
         label="target",
         value=123,
-        error_name="ATTRIBUTE_ERROR",
+        error_name="RULES_ATTRIBUTE_ERROR",
         expected="object with attribute 'missing_feature'",
         problem="Object of type 'int' does not have attribute 'missing_feature'.",
         how_to_fix="Provide an object that supports the 'missing_feature' attribute or method.",
-        exception=AttributeError,
+        exception=(SimplibsRulesError, AttributeError),
         verbose=False,
     )
 
 
-def test_has_attribute_edge_cases():
+def test_has_attribute_edge_cases() -> None:
     """Verify behavior on methods, built-in types, and dynamic attributes."""
     dummy = DummyObject()
 
@@ -76,6 +77,6 @@ def test_has_attribute_edge_cases():
     assert HasAttribute("dynamic_missing_property").is_valid(dummy) is False
 
 
-def test_has_attribute_describe():
+def test_has_attribute_describe() -> None:
     """Verify the description phrase."""
     assert HasAttribute("existing_attr").describe() == "object with attribute 'existing_attr'"

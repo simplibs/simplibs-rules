@@ -3,6 +3,7 @@ from decimal import Decimal
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsNumber(Rule):
@@ -53,14 +54,14 @@ class IsNumber(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_NUMBER_ERROR",
+            error_name="RULES_IS_NUMBER_ERROR",
             label=value_name,
             expected="a number",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -90,7 +91,7 @@ numeric types (excluding booleans).
 
 ## 2. Exception Card Design
 
-* **Error Classification:** Uses `IS_NUMBER_ERROR` wrapping a `TypeError`.
+* **Error Classification:** Uses `RULES_IS_NUMBER_ERROR` wrapping a `TypeError`.
 
 ---
 

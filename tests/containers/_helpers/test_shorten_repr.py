@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 from simplibs.rules.containers._helpers.shorten_repr import shorten_repr
 
@@ -13,7 +14,7 @@ from simplibs.rules.containers._helpers.shorten_repr import shorten_repr
         ("", "''"),
     ],
 )
-def test_shorten_repr_returns_a_short_repr_as_it_is(value, expected) -> None:
+def test_shorten_repr_returns_a_short_repr_as_it_is(value: Any, expected: Any) -> None:
     """Verify a repr within the limit passes through untouched."""
     assert shorten_repr(value) == expected
 
@@ -57,7 +58,7 @@ def test_shorten_repr_with_limit_equal_to_the_dots() -> None:
     assert shorten_repr("abcdef", 3) == "..."
 
 
-def test_shorten_repr_never_exceeds_the_limit(subtests) -> None:
+def test_shorten_repr_never_exceeds_the_limit(subtests: Any) -> None:
     """Verify the result is never longer than max_length for any limit of at least 3."""
     value = "x" * 100
 

@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class Equals(Rule):
@@ -55,14 +56,14 @@ class Equals(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="EQUALS_ERROR",
+            error_name="RULES_EQUALS_ERROR",
             label=value_name,
             expected=f"{self.expected_value!r}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -89,7 +90,7 @@ expected target value.
 
 ## 2. Exception Card Design
 
-* **Error Classification:** Uses `EQUALS_ERROR` wrapping a `ValueError`.
+* **Error Classification:** Uses `RULES_EQUALS_ERROR` wrapping a `ValueError`.
 * **Diagnostic Detail:** Clearly presents both the actual evaluated value
   and expected target.
 

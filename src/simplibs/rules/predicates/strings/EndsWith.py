@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from .._init_validators import raise_param_not_string_error
+from ...exceptions import SimplibsRulesError
 
 
 class EndsWith(Rule):
@@ -77,14 +78,14 @@ class EndsWith(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="ENDS_WITH_ERROR",
+            error_name="RULES_ENDS_WITH_ERROR",
             label=value_name,
             expected=f"string ending with {self.suffix!r}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -108,7 +109,7 @@ suffix using Python's native `str.endswith()` method.
 * **Dual Diagnostic Path (`build_exception`):**
   Uses internal `if/else` branching to assemble:
   * A `TypeError` when the evaluated input is not a string.
-  * A `ValueError` (`ENDS_WITH_ERROR`) when the string does not end with
+  * A `ValueError` (`RULES_ENDS_WITH_ERROR`) when the string does not end with
     the required suffix.
 
 ---
@@ -118,7 +119,7 @@ suffix using Python's native `str.endswith()` method.
 * **Type Failures:** Non-string inputs format problem/fix strings as
   `TypeError`.
 * **Value Failures:** Strings missing the target suffix format problem/fix
-  strings as `ValueError` (`ENDS_WITH_ERROR`).
+  strings as `ValueError` (`RULES_ENDS_WITH_ERROR`).
 
 ---
 

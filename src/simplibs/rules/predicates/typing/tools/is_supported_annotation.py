@@ -1,6 +1,6 @@
 from typing import Any
-# Outers
 from simplibs.exception import ParamError
+# Outers
 from ..build_typing_rule import build_typing_rule
 
 
@@ -18,9 +18,13 @@ def is_supported_annotation(annotation: Any) -> bool:
         False if it contains unsupported constructs (e.g. bare TypeVar,
         unparsed ForwardRef, or unknown objects).
     """
+
+    # 1. Compiling the annotation succeeds only if every part of it is supported
     try:
         build_typing_rule(annotation)
         return True
+
+    # 2. An unsupported construct is reported as a ParamError
     except ParamError:
         return False
 

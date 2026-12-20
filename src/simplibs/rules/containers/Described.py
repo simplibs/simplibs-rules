@@ -3,7 +3,10 @@ from typing import Any, Callable
 from ..base_class import Rule
 # Inners
 from ._helpers import as_predicate, build_child_exception
-from ._init_validators import raise_rule_param_not_callable
+from ._init_validators import (
+    raise_described_text_not_string_error,
+    raise_rule_param_not_callable
+)
 
 
 class Described(Rule):
@@ -30,6 +33,8 @@ class Described(Rule):
         # 1. Parameter validation
         if not callable(rule):
             raise_rule_param_not_callable("Described", rule)
+        if not isinstance(text, str):
+            raise_described_text_not_string_error(text)
 
         # 2. Parameter assignment
         self.rule = rule
@@ -115,8 +120,12 @@ extra call), so the overhead grows with the number of wrapped items.
 
 ---
 
-## 5. `text` Is Trusted Input
+## 5. `text` Must Be a String
 
-The only caller is `build_typing_rule`, which always passes a non-empty
-`str` from `format_annotation`. The text is therefore not validated here.
+`describe()` has to return a `str`, and the containers join it into their own
+text. `text` is therefore checked in the constructor (`ParamError`, like the
+other container parameters) instead of failing later,
+somewhere inside another rule's description. The one internal caller,
+`build_typing_rule`, always passes the `str` from `format_annotation`, so the
+check costs nothing there; an empty string is accepted.
 """

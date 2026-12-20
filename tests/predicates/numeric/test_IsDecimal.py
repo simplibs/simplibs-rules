@@ -1,5 +1,6 @@
 """Tests for the IsDecimal rule."""
 
+from typing import Any
 from decimal import Decimal
 import pytest
 
@@ -7,9 +8,10 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.numeric import IsDecimal
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_is_decimal_contract(subtests):
+def test_is_decimal_contract(subtests: Any) -> None:
     """Verify the complete contract of the IsDecimal rule."""
     rule = IsDecimal()
 
@@ -25,7 +27,7 @@ def test_is_decimal_contract(subtests):
     )
 
 
-def test_is_decimal_exception(subtests):
+def test_is_decimal_exception(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when non-Decimal object is supplied."""
     rule = IsDecimal()
 
@@ -36,15 +38,15 @@ def test_is_decimal_exception(subtests):
         exception_type=ValidationError,
         label="price",
         value=10.5,
-        error_name="IS_DECIMAL_ERROR",
+        error_name="RULES_IS_DECIMAL_ERROR",
         expected="decimal.Decimal",
         problem="Value 10.5 of type 'float' is not a Decimal.",
         how_to_fix="Provide a decimal.Decimal value (e.g. Decimal('10.5')).",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_is_decimal_describe():
+def test_is_decimal_describe() -> None:
     """Verify the description phrase."""
     assert IsDecimal().describe() == "Decimal"

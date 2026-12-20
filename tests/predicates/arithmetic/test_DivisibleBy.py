@@ -7,9 +7,10 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.arithmetic import DivisibleBy
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_divisible_by_contract(subtests):
+def test_divisible_by_contract(subtests: Any) -> None:
     """Verify the complete contract of DivisibleBy rule using master orchestrator."""
     rule = DivisibleBy(3)
 
@@ -32,7 +33,7 @@ def test_divisible_by_contract(subtests):
     )
 
 
-def test_divisible_by_not_divisible_exception(subtests):
+def test_divisible_by_not_divisible_exception(subtests: Any) -> None:
     """Verify diagnosis upon divisibility failure for an integer (ValueError)."""
     rule = DivisibleBy(5)
 
@@ -43,16 +44,16 @@ def test_divisible_by_not_divisible_exception(subtests):
         exception_type=ValidationError,
         label="amount",
         value=12,
-        error_name="DIVISIBLE_BY_ERROR",
+        error_name="RULES_DIVISIBLE_BY_ERROR",
         expected="multiple of 5",
         problem="Value 12 is not divisible by 5.",
         how_to_fix="Provide a multiple of 5 (e.g., 5, 10).",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_divisible_by_type_error_exception(subtests):
+def test_divisible_by_type_error_exception(subtests: Any) -> None:
     """Verify that passing a non-integer value raises an exception wrapped in TypeError."""
     rule = DivisibleBy(2)
 
@@ -63,16 +64,16 @@ def test_divisible_by_type_error_exception(subtests):
         exception_type=ValidationError,
         label="code",
         value="4",
-        error_name="DIVISIBLE_BY_ERROR",
+        error_name="RULES_DIVISIBLE_BY_ERROR",
         expected="multiple of 2",
         problem="Value '4' of type 'str' is not an integer.",
         how_to_fix="Provide an integer value.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_divisible_by_negative_divisor_and_values():
+def test_divisible_by_negative_divisor_and_values() -> None:
     """Verify divisibility functionality with a negative divisor and negative values."""
     rule = DivisibleBy(-4)
 
@@ -82,7 +83,7 @@ def test_divisible_by_negative_divisor_and_values():
     assert rule.is_valid(5) is False
 
 
-def test_divisible_by_rejects_booleans():
+def test_divisible_by_rejects_booleans() -> None:
     """Verify that True/False are strictly rejected even though they inherit from int in Python."""
     rule = DivisibleBy(1)
 
@@ -90,7 +91,7 @@ def test_divisible_by_rejects_booleans():
     assert rule.is_valid(False) is False
 
 
-def test_divisible_by_describe():
+def test_divisible_by_describe() -> None:
     """Verify the description phrase built from divisor parameter."""
     assert DivisibleBy(3).describe() == "multiple of 3"
     assert DivisibleBy(-4).describe() == "multiple of -4"

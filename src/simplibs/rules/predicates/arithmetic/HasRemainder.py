@@ -2,12 +2,13 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
-from ..numeric.IsInteger import is_integer
+from ..numeric import is_integer
 from .._init_validators import (
     validate_param_is_integer,
     validate_param_is_not_zero,
     validate_param_remainder_in_range,
 )
+from ...exceptions import SimplibsRulesError
 
 
 class HasRemainder(Rule):
@@ -99,14 +100,14 @@ class HasRemainder(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="HAS_REMAINDER_ERROR",
+            error_name="RULES_HAS_REMAINDER_ERROR",
             label=value_name,
             expected=f"remainder {self.remainder} when divided by {self.divisor}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -139,7 +140,7 @@ specific remainder when divided by a target divisor
 * **Type Failures:** Evaluated non-integer inputs format problem/fix
   strings as `TypeError`.
 * **Remainder Failures:** Evaluated inputs that fail remainder checks
-  format problem/fix strings as `ValueError` (`HAS_REMAINDER_ERROR`),
+  format problem/fix strings as `ValueError` (`RULES_HAS_REMAINDER_ERROR`),
   displaying both the actual evaluated remainder (`value % divisor`) and
   the expected remainder.
 

@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class HasItem(Rule):
@@ -70,14 +71,14 @@ class HasItem(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="HAS_ITEM_ERROR",
+            error_name="RULES_HAS_ITEM_ERROR",
             label=value_name,
             expected=f"container with item {self.item!r}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -102,7 +103,7 @@ different domains.
 * **Dual Diagnostic Path (`build_exception`):**
   Uses internal `if/else` branching to assemble:
   * A `TypeError` when the input lacks `__contains__`.
-  * A `ValueError` (`HAS_ITEM_ERROR`) when the container does not contain
+  * A `ValueError` (`RULES_HAS_ITEM_ERROR`) when the container does not contain
     the specified item.
 
 ---
@@ -135,7 +136,7 @@ borrowing the heavier subset/superset machinery for a one-element case.
 * **Type Failures:** Evaluated inputs without membership-test support
   format problem/fix strings as `TypeError`.
 * **Missing Item Failures:** Evaluated containers missing the expected
-  item format problem/fix strings as `ValueError` (`HAS_ITEM_ERROR`).
+  item format problem/fix strings as `ValueError` (`RULES_HAS_ITEM_ERROR`).
 
 ---
 

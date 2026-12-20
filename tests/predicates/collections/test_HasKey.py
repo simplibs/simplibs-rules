@@ -7,13 +7,14 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.collections import HasKey
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 # ==============================================================================
 # 1. CONTRACT TEST (Master Contract)
 # ==============================================================================
 
-def test_has_key_contract(subtests):
+def test_has_key_contract(subtests: Any) -> None:
     """Verify the complete contract of HasKey rule using master orchestrator."""
     rule = HasKey("id")
 
@@ -44,7 +45,7 @@ def test_has_key_contract(subtests):
 # 2. DETAILED DIAGNOSTIC CARD TEST
 # ==============================================================================
 
-def test_has_key_missing_key_exception(subtests):
+def test_has_key_missing_key_exception(subtests: Any) -> None:
     """Verify diagnosis (KeyError) when dictionary/collection is missing the required key."""
     rule = HasKey("email")
 
@@ -55,16 +56,16 @@ def test_has_key_missing_key_exception(subtests):
         exception_type=ValidationError,
         label="user",
         value={"username": "john_doe"},
-        error_name="HAS_KEY_ERROR",
+        error_name="RULES_HAS_KEY_ERROR",
         expected="mapping with key 'email'",
         problem="Value does not have key 'email'.",
         how_to_fix="Provide a mapping containing key 'email'.",
-        exception=KeyError,
+        exception=(SimplibsRulesError, KeyError),
         verbose=False,
     )
 
 
-def test_has_key_unsupported_lookup_exception(subtests):
+def test_has_key_unsupported_lookup_exception(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when object does not support the membership operator ('in')."""
     rule = HasKey("id")
 
@@ -75,11 +76,11 @@ def test_has_key_unsupported_lookup_exception(subtests):
         exception_type=ValidationError,
         label="data",
         value=100,
-        error_name="HAS_KEY_ERROR",
+        error_name="RULES_HAS_KEY_ERROR",
         expected="mapping with key 'id'",
         problem="Value 100 of type 'int' does not support key lookup.",
         how_to_fix="Provide a mapping or container that supports the 'in' operator.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
@@ -88,7 +89,7 @@ def test_has_key_unsupported_lookup_exception(subtests):
 # 3. SPECIFIC EDGE CASES & NORMAL CLUSTERING
 # ==============================================================================
 
-def test_has_key_with_non_string_keys():
+def test_has_key_with_non_string_keys() -> None:
     """Verify functionality for non-string keys (int, tuple, etc.)."""
     rule_int = HasKey(42)
     assert rule_int.is_valid({42: "answer"}) is True
@@ -98,6 +99,6 @@ def test_has_key_with_non_string_keys():
     assert rule_tuple.is_valid({(1, 2): "coordinates"}) is True
 
 
-def test_has_key_describe():
+def test_has_key_describe() -> None:
     """Verify the description phrase."""
     assert HasKey("id").describe() == "mapping with key 'id'"

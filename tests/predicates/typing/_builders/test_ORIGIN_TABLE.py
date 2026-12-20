@@ -6,6 +6,7 @@ from simplibs.rules.predicates.typing._builders.build_annotated_rule import buil
 from simplibs.rules.predicates.typing._builders.build_any_of_rule import build_any_of_rule
 from simplibs.rules.predicates.typing._builders.build_callable_rule import build_callable_rule
 from simplibs.rules.predicates.typing._builders.build_elements_rule import build_elements_rule
+from simplibs.rules.predicates.typing._builders.build_iterator_rule import build_iterator_rule
 from simplibs.rules.predicates.typing._builders.build_key_value_rule import build_key_value_rule
 from simplibs.rules.predicates.typing._builders.build_literal_rule import build_literal_rule
 from simplibs.rules.predicates.typing._builders.build_tuple_rule import build_tuple_rule
@@ -64,3 +65,48 @@ def test_origin_table_special_constructs_mapping() -> None:
     assert ORIGIN_TABLE[typing.Callable] is build_callable_rule
 
     assert ORIGIN_TABLE[typing.Annotated] is build_annotated_rule
+
+
+def test_origin_table_added_origins() -> None:
+    """Verify the origins added for 1.0.0 map to the right builders."""
+    import collections
+
+    for origin in (
+        collections.deque,
+        collections_abc.Set,
+        collections_abc.MutableSet,
+        collections_abc.MutableSequence,
+    ):
+        assert ORIGIN_TABLE[origin] is build_elements_rule
+
+    for origin in (collections.OrderedDict, collections.defaultdict):
+        assert ORIGIN_TABLE[origin] is build_key_value_rule
+
+    for origin in (
+        collections_abc.Iterator,
+        collections_abc.Generator,
+        collections_abc.AsyncIterator,
+        collections_abc.AsyncGenerator,
+    ):
+        assert ORIGIN_TABLE[origin] is build_iterator_rule
+
+
+def test_origin_table_is_hit_by_what_get_origin_returns() -> None:
+    """Verify every typing alias resolves to an origin the table really holds."""
+    import collections
+    from typing import get_origin
+
+    annotations = [
+        typing.Deque[int],
+        typing.AbstractSet[int],
+        typing.MutableSet[int],
+        typing.MutableSequence[int],
+        typing.OrderedDict[str, int],
+        typing.DefaultDict[str, int],
+        typing.Iterator[int],
+        typing.Generator[int, None, None],
+        typing.AsyncIterator[int],
+        typing.AsyncGenerator[int, None],
+    ]
+    for annotation in annotations:
+        assert get_origin(annotation) in ORIGIN_TABLE, annotation

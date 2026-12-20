@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsLowercase(Rule):
@@ -66,14 +67,14 @@ class IsLowercase(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_LOWERCASE_ERROR",
+            error_name="RULES_IS_LOWERCASE_ERROR",
             label=value_name,
             expected="an entirely lowercase string",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -114,7 +115,7 @@ derived via `Not()` from the other.
 ## 3. Exception Card Design
 
 * **Dual Diagnostic Path:** `TypeError` when the value isn't a string at
-  all; `ValueError` (`IS_LOWERCASE_ERROR`) when it is a string but has an
+  all; `ValueError` (`RULES_IS_LOWERCASE_ERROR`) when it is a string but has an
   uppercase character or no cased characters at all.
 
 ---

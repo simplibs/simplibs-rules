@@ -2,7 +2,7 @@ from typing import Any, Callable
 # Outers
 from ...base_class import Rule
 # Inners
-from .validations import raise_invalid_predicate
+from ._validations import raise_invalid_predicate
 
 
 def as_predicate(

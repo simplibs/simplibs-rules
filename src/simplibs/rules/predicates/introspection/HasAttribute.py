@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from .._init_validators import raise_param_not_string_error
+from ...exceptions import SimplibsRulesError
 
 
 class HasAttribute(Rule):
@@ -61,14 +62,14 @@ class HasAttribute(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="ATTRIBUTE_ERROR",
+            error_name="RULES_ATTRIBUTE_ERROR",
             label=value_name,
             expected=f"object with attribute {self.attr_name!r}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -95,7 +96,7 @@ whether a target object possesses a specific attribute or method.
 
 ## 2. Exception Card Design
 
-* **Error Classification:** Uses `ATTRIBUTE_ERROR` wrapping an
+* **Error Classification:** Uses `RULES_ATTRIBUTE_ERROR` wrapping an
   `AttributeError`.
 * **Problem Detail:** Mentions the exact runtime type
   (`type(value).__name__`) to quickly identify why the attribute was

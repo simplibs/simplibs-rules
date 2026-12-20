@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsWhitespace(Rule):
@@ -64,14 +65,14 @@ class IsWhitespace(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_WHITESPACE_ERROR",
+            error_name="RULES_IS_WHITESPACE_ERROR",
             label=value_name,
             expected="a non-empty, purely whitespace string",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -103,7 +104,7 @@ characters via Python's native `str.isspace()`.
 ## 2. Exception Card Design
 
 * **Dual Diagnostic Path:** `TypeError` when the value isn't a string at all;
-  `ValueError` (`IS_WHITESPACE_ERROR`) when it is a string but fails the whitespace check.
+  `ValueError` (`RULES_IS_WHITESPACE_ERROR`) when it is a string but fails the whitespace check.
 
 ---
 

@@ -25,7 +25,7 @@ def build_callable_rule(annotation: Any) -> Rule:
 
 
 _DESIGN_NOTES = """
-# callable_builder — CALLABLE Process
+# build_callable_rule — CALLABLE Process
 
 ## Purpose
 The one process in this package that intentionally discards its type

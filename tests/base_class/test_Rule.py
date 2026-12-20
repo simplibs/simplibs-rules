@@ -1,6 +1,6 @@
 """Tests for the base Rule abstraction, typing integration, and operator composition."""
 
-from typing import Annotated, get_args, get_origin
+from typing import Annotated, Any, get_args, get_origin
 import pytest
 from simplibs.rules.base_class import Rule
 from simplibs.rules.containers.AllOf import AllOf
@@ -153,7 +153,7 @@ def test_rule_validate_failure_return_bool() -> None:
 # 2. DESCRIPTION TESTS (.describe())
 # ==============================================================================
 
-def test_rule_describe_default_is_class_name(subtests) -> None:
+def test_rule_describe_default_is_class_name(subtests: Any) -> None:
     """Verify that a rule that does not override describe() reports its class name."""
     with subtests.test("pass rule"):
         assert DummyPassRule().describe() == "DummyPassRule"
@@ -174,7 +174,7 @@ def test_rule_describe_can_be_overridden() -> None:
     assert DummyDescribedRule().describe() == "dummy described"
 
 
-def test_rule_describe_does_not_affect_evaluation(subtests) -> None:
+def test_rule_describe_does_not_affect_evaluation(subtests: Any) -> None:
     """Verify that overriding describe() leaves evaluation untouched."""
     rule = DummyDescribedRule()
 
@@ -227,7 +227,7 @@ def test_rule_subclass_without_slots_gets_instance_dict() -> None:
 # 4. TYPING INTEGRATION TESTS (.annotated())
 # ==============================================================================
 
-def test_rule_annotated_method(subtests) -> None:
+def test_rule_annotated_method(subtests: Any) -> None:
     """Verify functionality of the .annotated() method for typing integration."""
     rule = DummyPassRule()
 
@@ -256,7 +256,7 @@ def test_rule_annotated_method(subtests) -> None:
 # 5. OPERATOR COMPOSITION TESTS (|, &, ~)
 # ==============================================================================
 
-def test_rule_operator_or(subtests) -> None:
+def test_rule_operator_or(subtests: Any) -> None:
     """Verify functionality of the | operator (OR / AnyOf)."""
     pass_rule = DummyPassRule()
     fail_rule = DummyFailRule()
@@ -278,7 +278,7 @@ def test_rule_operator_or(subtests) -> None:
         assert combined.is_valid("test") is True
 
 
-def test_rule_operator_and(subtests) -> None:
+def test_rule_operator_and(subtests: Any) -> None:
     """Verify functionality of the & operator (AND / AllOf)."""
     pass_rule = DummyPassRule()
     fail_rule = DummyFailRule()
@@ -309,7 +309,7 @@ def test_rule_operator_invert() -> None:
     assert inverted.is_valid("test") is False
 
 
-def test_rule_operators_invalid_type(subtests) -> None:
+def test_rule_operators_invalid_type(subtests: Any) -> None:
     """Verify that operators with invalid types raise TypeError (via NotImplemented)."""
     rule = DummyPassRule()
     invalid_operand = 12345

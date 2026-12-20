@@ -58,3 +58,33 @@ def test_build_tuple_rule_positional_failure_reports_the_failing_position() -> N
     assert exc.label == "pair"
     assert exc.value == "30"  # the item at the failing position
     assert exc.expected == "instance of (int)"
+
+
+def test_build_tuple_rule_empty_tuple_accepts_only_the_empty_tuple() -> None:
+    """Verify tuple[()] means "no items" — it used to accept any tuple."""
+    for annotation in (tuple[()], Tuple[()]):
+        rule = build_tuple_rule(annotation)
+
+        assert isinstance(rule, AllOf)
+        assert rule.is_valid(()) is True
+        assert rule.is_valid((1,)) is False
+        assert rule.is_valid([]) is False
+        assert rule.is_valid(None) is False
+
+
+def test_build_tuple_rule_bare_typing_tuple_accepts_any_tuple() -> None:
+    """Verify bare typing.Tuple is not mistaken for tuple[()] (both have empty args)."""
+    rule = build_tuple_rule(Tuple)
+
+    assert isinstance(rule, IsInstance)
+    assert rule.is_valid(()) is True
+    assert rule.is_valid((1, "a")) is True
+    assert rule.is_valid([1]) is False
+
+
+def test_build_tuple_rule_empty_tuple_failure_card_reports_the_length() -> None:
+    """Verify a non-empty tuple fails on the length check."""
+    exc = build_tuple_rule(tuple[()]).build_exception((1, 2), value_name="pair")
+
+    assert isinstance(exc, ValidationError)
+    assert exc.label == "pair"

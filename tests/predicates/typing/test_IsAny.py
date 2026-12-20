@@ -1,5 +1,6 @@
 """Tests for the IsAny rule."""
 
+from typing import Any
 import pytest
 
 # Testing tools
@@ -16,7 +17,7 @@ from simplibs.rules.predicates.typing.IsAny import IsAny
 # 1. MASTER CONTRACT TEST
 # ==============================================================================
 
-def test_is_any_contract(subtests):
+def test_is_any_contract(subtests: Any) -> None:
     """Verify the complete contract of IsAny using the master orchestrator."""
     rule = IsAny()
 
@@ -36,7 +37,7 @@ def test_is_any_contract(subtests):
 # 2. DIRECT EXCEPTION CARD TEST (Unreachable fallback method check)
 # ==============================================================================
 
-def test_is_any_build_exception_fallback():
+def test_is_any_build_exception_fallback() -> None:
     """Verify build_exception directly for coverage even though is_valid never fails."""
     rule = IsAny()
 

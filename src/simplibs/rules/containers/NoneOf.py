@@ -2,6 +2,7 @@ from typing import Any, Callable
 from simplibs.exception import ValidationError
 # Outers
 from ..base_class import Rule
+from ..exceptions import SimplibsRulesError
 # Inners
 from ._helpers import as_predicate, describe_rule
 from ._init_validators import (
@@ -76,7 +77,7 @@ class NoneOf(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="NONE_OF_ERROR",
+            error_name="RULES_NONE_OF_ERROR",
             label=value_name,
             expected=f"value satisfying none of: {all_rules_desc}",
             value=value,
@@ -85,7 +86,7 @@ class NoneOf(Rule):
             how_to_fix=(
                 f"Modify the value so that it does not match any of: {all_rules_desc}.",
             ),
-            exception=ValueError,
+            exception=(SimplibsRulesError, ValueError),
         )
 
 
@@ -116,7 +117,7 @@ specified child rules or predicate functions.
   `build_exception` explicitly identifies and names which specific rule(s)
   were unexpectedly matched by `value`, providing crystal-clear diagnostic
   information in the `problem` section.
-* **Error Classification:** Uses `NONE_OF_ERROR` wrapping a `ValueError`.
+* **Error Classification:** Uses `RULES_NONE_OF_ERROR` wrapping a `ValueError`.
 
 ---
 

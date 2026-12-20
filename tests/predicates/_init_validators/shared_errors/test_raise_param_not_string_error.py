@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import assert_exception_function
@@ -6,6 +7,7 @@ from simplibs.exception import ParamError
 from simplibs.rules.predicates._init_validators.shared_errors import (
     raise_param_not_string_error,
 )
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 @pytest.mark.parametrize(
@@ -56,12 +58,12 @@ from simplibs.rules.predicates._init_validators.shared_errors import (
     ],
 )
 def test_raise_param_not_string_error_contract(
-    subtests,
-    rule_name,
-    param_name,
-    value,
-    fix,
-    example,
+    subtests: Any,
+    rule_name: Any,
+    param_name: Any,
+    value: Any,
+    fix: Any,
+    example: Any,
 ) -> None:
     """Verify that raise_param_not_string_error raises ParamError wrapping TypeError."""
 
@@ -70,7 +72,7 @@ def test_raise_param_not_string_error_contract(
         raise_param_not_string_error,
         invalid_params=(rule_name, param_name, value),
         exception_type=ParamError,
-        error_name="PARAM_NOT_TYPE_ERROR",
+        error_name="RULES_PARAM_NOT_TYPE_ERROR",
         label=f"{rule_name}.{param_name}",
         expected="string",
         value=value,
@@ -79,6 +81,6 @@ def test_raise_param_not_string_error_contract(
             fix,
             f"Example: {example}",
         ),
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )

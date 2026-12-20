@@ -7,9 +7,10 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.checkers import IsNone
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_is_none_contract(subtests):
+def test_is_none_contract(subtests: Any) -> None:
     """Verify the complete contract of IsNone rule using master orchestrator."""
     rule = IsNone()
 
@@ -25,7 +26,7 @@ def test_is_none_contract(subtests):
     )
 
 
-def test_is_none_exception_details(subtests):
+def test_is_none_exception_details(subtests: Any) -> None:
     """Verify exact exception details when passing a non-None value."""
     rule = IsNone()
 
@@ -36,15 +37,15 @@ def test_is_none_exception_details(subtests):
         exception_type=ValidationError,
         label="config",
         value="not none",
-        error_name="IS_NONE_ERROR",
+        error_name="RULES_IS_NONE_ERROR",
         expected="None",
         problem="Value is not None (got 'not none').",
         how_to_fix="Provide None.",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_is_none_describe():
+def test_is_none_describe() -> None:
     """Verify the description phrase."""
     assert IsNone().describe() == "None"

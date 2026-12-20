@@ -31,6 +31,7 @@ def assert_rule_param_error(
             rule_factory(*call_args, **call_kwargs)
         return _call
 
+    # 1. Every invalid initialization must raise ParamError
     for index, (args, kwargs) in enumerate(invalid_init_params):
         assert_function_raises(
             subtests,

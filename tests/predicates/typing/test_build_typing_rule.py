@@ -1,4 +1,6 @@
 import pytest
+import collections
+import collections.abc
 import typing
 from typing import Annotated, Any, Callable, Generic, Literal, NewType, TypeVar, Union
 from collections.abc import Collection, Iterable, Sequence
@@ -9,6 +11,7 @@ from simplibs.rules.predicates.comparisons import GreaterThan
 from simplibs.rules.predicates.introspection import IsInstance, IsReiterable
 from simplibs.rules.predicates.typing.IsAny import IsAny
 from simplibs.rules.predicates.typing.build_typing_rule import build_typing_rule
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 # Helper classes and types for testing
@@ -97,7 +100,7 @@ def test_build_typing_rule_unsupported_origin_raises() -> None:
         build_typing_rule(UnknownGeneric[int])
 
 
-def test_build_typing_rule_wraps_generics_in_described(subtests) -> None:
+def test_build_typing_rule_wraps_generics_in_described(subtests: Any) -> None:
     """Verify generic constructs describe themselves with the annotation's own spelling."""
     expected_texts = {
         list[int]: "list[int]",
@@ -122,7 +125,7 @@ def test_build_typing_rule_wraps_generics_in_described(subtests) -> None:
             assert rule.describe() == text
 
 
-def test_build_typing_rule_does_not_wrap_union_and_annotated(subtests) -> None:
+def test_build_typing_rule_does_not_wrap_union_and_annotated(subtests: Any) -> None:
     """Verify Union and Annotated keep composing their own description."""
 
     with subtests.test("Union"):
@@ -136,7 +139,7 @@ def test_build_typing_rule_does_not_wrap_union_and_annotated(subtests) -> None:
         assert not isinstance(rule, Described)
 
 
-def test_build_typing_rule_does_not_wrap_primitives(subtests) -> None:
+def test_build_typing_rule_does_not_wrap_primitives(subtests: Any) -> None:
     """Verify plain classes, bare generics and Rule instances are returned as built, without a wrapper."""
 
     with subtests.test("plain class"):
@@ -170,7 +173,7 @@ def _generator(*items):
     yield from items
 
 
-def test_build_typing_rule_iterable_accepts_reiterable_containers(subtests) -> None:
+def test_build_typing_rule_iterable_accepts_reiterable_containers(subtests: Any) -> None:
     """Verify Iterable[int] still validates re-iterable containers by their items."""
     rule = build_typing_rule(Iterable[int])
 
@@ -183,7 +186,7 @@ def test_build_typing_rule_iterable_accepts_reiterable_containers(subtests) -> N
             assert rule.is_valid(value) is False
 
 
-def test_build_typing_rule_iterable_rejects_one_shot_iterators(subtests) -> None:
+def test_build_typing_rule_iterable_rejects_one_shot_iterators(subtests: Any) -> None:
     """Verify generators and other iterators are rejected, for both spellings of Iterable."""
     for annotation in (Iterable[int], typing.Iterable[int]):
         rule = build_typing_rule(annotation)
@@ -210,12 +213,12 @@ def test_build_typing_rule_iterable_failure_card_names_the_iterator() -> None:
     exc = rule.build_exception(generator, "items")
 
     assert isinstance(exc, ValidationError)
-    assert exc.error_name == "IS_REITERABLE_ERROR"
-    assert exc.exception is TypeError
+    assert exc.error_name == "RULES_IS_REITERABLE_ERROR"
+    assert exc.exception == (SimplibsRulesError, TypeError)
     assert list(generator) == [1, "a", 3]
 
 
-def test_build_typing_rule_bare_iterable_still_accepts_iterators(subtests) -> None:
+def test_build_typing_rule_bare_iterable_still_accepts_iterators(subtests: Any) -> None:
     """Verify bare Iterable (no item type) is the way to accept a generator, and leaves it untouched."""
     for annotation in (Iterable, typing.Iterable):
         with subtests.test(repr(annotation)):
@@ -227,7 +230,7 @@ def test_build_typing_rule_bare_iterable_still_accepts_iterators(subtests) -> No
             assert rule.is_valid(123) is False
 
 
-def test_build_typing_rule_sequence_and_collection_reject_iterators_by_type(subtests) -> None:
+def test_build_typing_rule_sequence_and_collection_reject_iterators_by_type(subtests: Any) -> None:
     """Verify Sequence[T]/Collection[T] reject generators on their own (no extra guard needed)."""
     for annotation in (Sequence[int], Collection[int]):
         with subtests.test(repr(annotation)):
@@ -257,3 +260,104 @@ def test_build_typing_rule_optional_iterable() -> None:
     assert rule.is_valid([1, 2]) is True
     assert rule.is_valid(_generator(1, 2)) is False
     assert rule.describe() == "Iterable[int] | None"
+
+
+# ==============================================================================
+# None as an annotation
+# ==============================================================================
+
+def test_build_typing_rule_none_behaves_like_nonetype() -> None:
+    """Verify a bare None is read as type(None), the same as in `int | None`."""
+    rule = build_typing_rule(None)
+
+    assert isinstance(rule, IsInstance)
+    assert rule.is_valid(None) is True
+    assert rule.is_valid(0) is False
+    assert rule.is_valid("") is False
+    assert rule.describe() == "None"
+    assert build_typing_rule(type(None)).describe() == rule.describe()
+
+
+@pytest.mark.parametrize(
+    "annotation, valid, invalid, text",
+    [
+        (list[None], [None, None], [None, 1], "list[None]"),
+        (dict[str, None], {"a": None}, {"a": 1}, "dict[str, None]"),
+        (tuple[None, int], (None, 1), (1, 1), "tuple[None, int]"),
+        (type[None], type(None), int, "type[None]"),
+        (int | None, None, "x", "int | None"),
+        (Union[None, int], 3, "x", "None | int"),
+    ],
+)
+def test_build_typing_rule_none_nested_in_generics(annotation: Any, valid: Any, invalid: Any, text: Any) -> None:
+    """Verify None works at every nesting level and the other None spellings are unchanged."""
+    rule = build_typing_rule(annotation)
+
+    assert rule.is_valid(valid) is True
+    assert rule.is_valid(invalid) is False
+    assert rule.describe() == text
+
+
+def test_build_typing_rule_annotated_none() -> None:
+    """Verify Annotated[None, ...] keeps both the None check and the metadata."""
+    rule = build_typing_rule(Annotated[None, lambda value: value is None])
+
+    assert rule.is_valid(None) is True
+    assert rule.is_valid(1) is False
+
+
+def test_build_typing_rule_none_failure_card_reads_none() -> None:
+    """Verify the failure card for `x: None` names None, not NoneType."""
+    exc = build_typing_rule(None).build_exception(5, "x")
+
+    assert isinstance(exc, ValidationError)
+    assert exc.label == "x"
+    assert exc.expected == "instance of (None)"
+    assert "NoneType" not in str(exc.problem)
+
+    nested = build_typing_rule(list[None]).build_exception([None, 5], "items")
+    assert nested.label == "items[1]"
+    assert nested.expected == "instance of (None)"
+
+
+def test_build_typing_rule_empty_tuple_is_described_as_written() -> None:
+    """Verify the empty tuple keeps its spelling and does not accept other tuples."""
+    rule = build_typing_rule(tuple[()])
+
+    assert rule.describe() == "tuple[()]"
+    assert rule.is_valid(()) is True
+    assert rule.is_valid((1,)) is False
+    assert build_typing_rule(typing.Tuple).describe() == "tuple"
+
+
+@pytest.mark.parametrize(
+    "annotation, valid, invalid, text",
+    [
+        (collections.deque[int], collections.deque([1]), [1], "deque[int]"),
+        (collections.abc.Set[int], {1}, [1], "Set[int]"),
+        (collections.abc.MutableSet[int], {1}, frozenset({1}), "MutableSet[int]"),
+        (collections.abc.MutableSequence[int], [1], (1,), "MutableSequence[int]"),
+        (collections.OrderedDict[str, int], collections.OrderedDict(a=1), {"a": 1}, "OrderedDict[str, int]"),
+        (collections.defaultdict[str, int], collections.defaultdict(int, a=1), {"a": 1}, "defaultdict[str, int]"),
+        (collections.abc.Iterator[int], iter([1]), [1], "Iterator[int]"),
+        (collections.abc.Generator[int, None, None], (x for x in [1]), [1], "Generator[int, NoneType, NoneType]"),
+    ],
+)
+def test_build_typing_rule_added_origins(annotation: Any, valid: Any, invalid: Any, text: Any) -> None:
+    """Verify the containers and iterators added for 1.0.0 are supported end to end."""
+    rule = build_typing_rule(annotation)
+
+    assert rule.is_valid(valid) is True
+    assert rule.is_valid(invalid) is False
+    assert isinstance(rule, Described)
+    assert rule.describe() == text.replace("NoneType", "None")
+
+
+@pytest.mark.parametrize(
+    "annotation",
+    [list[int, str], dict[str], type[int, str]],
+)
+def test_build_typing_rule_malformed_argument_counts_raise_param_error(annotation: Any) -> None:
+    """Verify malformed generics are an unsupported annotation, never a leaked ValueError."""
+    with pytest.raises(ParamError):
+        build_typing_rule(annotation)

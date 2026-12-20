@@ -1,10 +1,10 @@
-from operator import itemgetter
-from typing import Any, get_args
+from typing import Any, Tuple, get_args
 # Outers
 from ....base_class import Rule
-from ....containers import AllOf, Compose
+from ....containers import AllOf
 from ....predicates.introspection import HasLength, IsInstance
 # Inners
+from ._build_positional_rule import _build_positional_rule
 from .build_elements_rule import build_elements_rule
 
 
@@ -13,11 +13,12 @@ def build_tuple_rule(annotation: Any) -> Rule:
 
     Inspects `get_args(annotation)` to route between:
     1. Homogeneous / unbounded tuples (`tuple`, `tuple[T, ...]`) -> elements rule
-    2. Fixed-length heterogeneous tuples (`tuple[A, B, C]`) -> positional rule
+    2. The empty tuple (`tuple[()]`) -> exactly zero items
+    3. Fixed-length heterogeneous tuples (`tuple[A, B, C]`) -> positional rule
 
     Args:
         annotation: A tuple typing construct (e.g., `tuple`, `tuple[int, ...]`,
-            or `tuple[str, int, bool]`).
+            `tuple[()]`, or `tuple[str, int, bool]`).
 
     Returns:
         A composed Rule validating the specific tuple structure.
@@ -26,93 +27,46 @@ def build_tuple_rule(annotation: Any) -> Rule:
     # 1. Getting arguments
     args = get_args(annotation)
 
-    # 2. Unsubscripted `tuple` or homogeneous `tuple[T, ...]`
-    if not args or _is_homogeneous_tuple_args(args):
+    # 2. Unsubscripted `tuple` / `typing.Tuple` — any tuple at all
+    if annotation is tuple or annotation is Tuple:
         return build_elements_rule(annotation, container_type=tuple)
 
-    # 3. Fixed-length heterogeneous `tuple[A, B, C]`
-    return _build_positional_rule(annotation, args)
+    # 3. Empty tuple `tuple[()]` — its args are empty too, but it means "no items"
+    if not args:
+        return AllOf(IsInstance(tuple), HasLength(length=0))
 
+    # 4. Homogeneous `tuple[T, ...]` — the (T, Ellipsis) shape
+    if len(args) == 2 and args[1] is Ellipsis:
+        return build_elements_rule(annotation, container_type=tuple)
 
-def _is_homogeneous_tuple_args(args: tuple[Any, ...]) -> bool:
-    """True if `args` matches the (T, Ellipsis) shape of `tuple[T, ...]`.
-
-    Used to distinguish homogeneous, unbounded-length tuples from
-    fixed-length, per-index positional tuples.
-    """
-    return len(args) == 2 and args[1] is Ellipsis
-
-
-def _build_positional_rule(annotation: Any, args: tuple[Any, ...]) -> Rule:
-    """Build a positional rule for fixed-length heterogeneous tuples.
-
-    Combines an IsInstance(tuple) check, an exact length check, and one
-    independent validation rule per tuple index.
-    """
-    # Recursive build_typing_rule import — deferred to avoid circular imports
-    from ..build_typing_rule import build_typing_rule
-
-    # 1. Base type and exact arity checks
-    parts: list[Rule] = [
-        IsInstance(tuple),
-        HasLength(length=len(args)),
-    ]
-
-    # 2. One independent rule per position
-    for index, item_annotation in enumerate(args):
-        item_rule = build_typing_rule(item_annotation)
-        parts.append(_at_index(index, item_rule))
-
-    # 3. Collapse into AllOf rule
-    return AllOf(*parts)
-
-
-def _at_index(index: int, rule: Rule) -> Rule:
-    """Build a rule checking that `rule` holds at a specific tuple position."""
-    return Compose(itemgetter(index), rule)
+    # 5. Fixed-length heterogeneous `tuple[A, B, C]`
+    return _build_positional_rule(args)
 
 
 _DESIGN_NOTES = """
-# tuple_builder — Homogeneous & Positional Tuple Processing
+# build_tuple_rule — Homogeneous & Positional Tuple Processing
 
 ## Purpose
 Handles all `tuple` origin validations. Because Python tuples can represent
 both unbounded homogeneous containers (`tuple[int, ...]`) and fixed-length
 heterogeneous structures (`tuple[str, int]`), this builder inspects `get_args()`
-to delegate between the shared `build_elements_rule` and dedicated local
-positional logic.
+to delegate between the shared `build_elements_rule` and `_build_positional_rule`.
 
 ---
 
 ## 1. Homogeneous vs. Positional Routing
 
-- Unsubscripted `tuple` (args == ()) is equivalent to `tuple[Any, ...]`.
+- Unsubscripted `tuple` / `typing.Tuple` is equivalent to `tuple[Any, ...]`.
 - `tuple[T, ...]` uses Ellipsis as the second argument.
 Both shapes delegate to `build_elements_rule(annotation, container_type=tuple)`.
+- `tuple[()]` is the empty tuple. `get_args` returns `()` for it just as for a
+  bare `typing.Tuple`, so empty `args` alone cannot tell them apart. The bare
+  form is recognized by identity (`annotation is tuple` / `typing.Tuple`; a
+  bare builtin `tuple` has no origin and normally never gets here), and what
+  remains with empty `args` is `tuple[()]`: `IsInstance(tuple)` and
+  `HasLength(length=0)`. Before, it was read as a bare tuple and accepted any
+  tuple.
 All other subscripted tuple shapes represent fixed-length structures and
-are processed positionally.
-
----
-
-## 2. Per-Position Rules via Compose
-
-Each position check ("the item at `index` satisfies `rule`") is
-`Compose(itemgetter(index), rule)`: the transformer extracts the item, the
-validator is the position's own rule. A dedicated `Rule` subclass is not
-needed, and the failure card is exactly what the position's rule would report
-for that item — with the item as the reported value. An earlier revision used
-a bare closure, which `build_child_exception` could only describe as
-"callable 'check'", hiding which position failed and why.
-
-`HasLength` runs before the position rules inside `AllOf`, so `itemgetter`
-never meets a tuple that is too short; if it ever did, `Compose` treats the
-`IndexError` as a failed transformation.
-
----
-
-## 3. Explicit Arity Validation (`HasLength`)
-
-Position checks assume the tuple has sufficient elements. Including
-`HasLength(length=len(args))` guarantees that arity mismatches fail gracefully
-with a validation error rather than raising an unhandled `IndexError`.
+are processed positionally by `_build_positional_rule`, which keeps the
+explanation of the per-position rules in its own notes.
 """

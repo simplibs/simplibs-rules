@@ -30,14 +30,20 @@ def build_type_rule(annotation: Any) -> Rule:
     # 2. Argument processing
     args = get_args(annotation)
     if args:
-        base = args[0]
+
+        # 2.1 type[...] takes exactly one argument
+        if len(args) != 1:
+            raise_unsupported_annotation_error(annotation)
+
+        # 2.2 None base — type[None] — is the NoneType class, as everywhere else
+        base = type(None) if args[0] is None else args[0]
         base_origin = get_origin(base)
 
-        # 2.1 Any base — type[Any] — behaves like bare type (unconstrained class)
+        # 2.3 Any base — type[Any] — behaves like bare type (unconstrained class)
         if base is Any:
             pass
 
-        # 2.2 Union base — type[A | B] — any one base is acceptable
+        # 2.4 Union base — type[A | B] — any one base is acceptable
         elif base_origin in (Union, types.UnionType):
             members = get_args(base)
             if not all(isinstance(member, type) for member in members):
@@ -45,11 +51,11 @@ def build_type_rule(annotation: Any) -> Rule:
             subclass_checks = [IsSubclass(member) for member in members]
             parts.append(AnyOf(*subclass_checks))
 
-        # 2.3 Plain class base — type[MyBase]
+        # 2.5 Plain class base — type[MyBase]
         elif isinstance(base, type):
             parts.append(IsSubclass(base))
 
-        # 2.4 Anything else (e.g. type[SomeGeneric[int]]) —
+        # 2.6 Anything else (e.g. type[SomeGeneric[int]]) —
         #    not supported; see design notes, section 2
         else:
             raise_unsupported_annotation_error(annotation)
@@ -63,7 +69,7 @@ def build_type_rule(annotation: Any) -> Rule:
 
 
 _DESIGN_NOTES = """
-# type_builder — TYPE Process
+# build_type_rule — TYPE Process
 
 ## Purpose
 `Type[T]` asks whether the value **is itself a class**, optionally one
@@ -76,16 +82,16 @@ builder in this package, which validate instances against a shape.
 ## 1. Union Base Support (`Type[A | B]`)
 
 `type[A | B]`'s single type argument is itself a Union, not a plain
-class — `get_origin(base)` detects this the same way `_dispatch.py`
+class — `get_origin(base)` detects this the same way `build_typing_rule.py`
 detects a top-level Union, and each member becomes its own
 `IsSubclass(member)`, combined with `AnyOf`. This reuses the *detection*
-logic conceptually shared with `any_of_builder`, but not the function
-itself — `any_of_builder.build_any_of_rule` recursively calls
+logic conceptually shared with `build_any_of_rule`, but not the function
+itself — `build_any_of_rule` recursively calls
 `build_typing_rule()` on each member (since Union members are usually meant to
 be validated as instances), which is wrong here: `Type[A | B]`'s members
 must become `IsSubclass` checks, not `IsInstance` checks. Duplicating the
 small amount of union-unpacking logic locally was judged clearer than
-trying to parametrize `any_of_builder` to serve two different meanings
+trying to parametrize `build_any_of_rule` to serve two different meanings
 of "what does a Union member turn into".
 
 ---
@@ -100,7 +106,12 @@ checks.
 
 Conversely, complex parameterizations like `type[SomeGeneric[int]]` or other
 non-class, non-Union type arguments remain unsupported and raise
-`raise_unsupported_annotation_error`.
+`raise_unsupported_annotation_error`. So does a wrong number of arguments
+(`type[int, str]`), which `typing` does not reject at runtime.
+
+`type[None]` is read as `type[NoneType]` (a bare `None` in an annotation is
+`NoneType`, see the dispatcher's notes) — the value must be the `NoneType`
+class itself.
 
 ---
 

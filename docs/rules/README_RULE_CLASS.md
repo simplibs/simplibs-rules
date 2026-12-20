@@ -126,9 +126,11 @@ validation is happening.
 
 **Returns:**
 
-* `Exception`: A fully constructed (not raised) exception — by convention, a
-`ValidateError` carrying `expected`, `problem`, and `how_to_fix` fields, but any
-`Exception` subclass is acceptable.
+* `Exception`: A fully constructed (not raised) exception — by convention a
+`simplibs.exception` card (`ValidationError`) carrying `expected`, `problem`, and
+`how_to_fix` fields, built with `exception=(SimplibsRulesError, <builtin>)` so that
+`except SimplibsRulesError` catches it. The built-in rules all do this; any `Exception`
+subclass is acceptable for a rule of your own.
 
 **Example usage:**
 
@@ -226,7 +228,7 @@ rule = IsInteger() & GreaterThan(0)
 rule.validate(5)                          # -> True
 rule.validate(5, return_value=True)       # -> 5
 rule.validate(-5, return_bool=True)       # -> False (no exception)
-rule.validate(-5)                         # -> raises ValidateError
+rule.validate(-5)                         # -> raises ValidationError
 ```
 
 **Under the hood:**

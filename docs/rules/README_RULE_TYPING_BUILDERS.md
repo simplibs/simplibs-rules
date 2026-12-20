@@ -54,6 +54,7 @@ members, which is why they are left alone.
 * [`ORIGIN_TABLE`](#origin_table)
 * [`build_elements_rule`](#build_elements_rule)
 * [`build_key_value_rule`](#build_key_value_rule)
+* [`build_iterator_rule`](#build_iterator_rule)
 * [`build_tuple_rule`](#build_tuple_rule)
 * [`build_any_of_rule`](#build_any_of_rule)
 * [`build_literal_rule`](#build_literal_rule)
@@ -80,6 +81,10 @@ ORIGIN_TABLE = {
     collections_abc.Iterable: build_elements_rule,
     collections_abc.Sequence: build_elements_rule,
     collections_abc.Collection: build_elements_rule,
+    collections_abc.Set: build_elements_rule,
+    collections_abc.MutableSet: build_elements_rule,
+    collections_abc.MutableSequence: build_elements_rule,
+    collections.deque: build_elements_rule,
     typing.Iterable: build_elements_rule,
     typing.Sequence: build_elements_rule,
     typing.Collection: build_elements_rule,
@@ -91,8 +96,16 @@ ORIGIN_TABLE = {
     dict: build_key_value_rule,
     collections_abc.Mapping: build_key_value_rule,
     collections_abc.MutableMapping: build_key_value_rule,
+    collections.OrderedDict: build_key_value_rule,
+    collections.defaultdict: build_key_value_rule,
     typing.Mapping: build_key_value_rule,
     typing.MutableMapping: build_key_value_rule,
+
+    # ITERATOR — only the kind of iterator, never its items
+    collections_abc.Iterator: build_iterator_rule,
+    collections_abc.Generator: build_iterator_rule,
+    collections_abc.AsyncIterator: build_iterator_rule,
+    collections_abc.AsyncGenerator: build_iterator_rule,
 
     # ANY_OF — Union[...] / X | Y
     typing.Union: build_any_of_rule,
@@ -121,6 +134,15 @@ ORIGIN_TABLE = {
 }
 ```
 
+`get_origin()` resolves the `typing` aliases to the runtime classes
+(`get_origin(typing.List[int])` is `list`, `typing.Deque[int]` is `collections.deque`,
+`typing.AbstractSet[int]` is `collections.abc.Set`), so a subscripted annotation only
+ever reaches the runtime class or ABC. The `typing.*` keys above are kept because
+`get_supported_origins()` is public and lists them; new origins are added as the runtime
+class only. Left out on purpose: `Counter[K]` (one argument, implicit `int` values),
+`ChainMap`, `Awaitable`/`Coroutine`, and the `type X = ...` alias statement (a recursive
+alias would loop).
+
 Both the modern `collections.abc` spellings and the legacy `typing.List`/`typing.Dict`/
 ... aliases are registered side by side, pointing at the same builders — this is what
 lets `build_typing_rule` handle annotations written in either style (or a mix)
@@ -134,7 +156,8 @@ identically, regardless of which Python version or code style produced them.
 
 **ELEMENTS process.** Covers any generic where "is this the right container, and does
 every item satisfy one shared item rule" fully describes the annotation — `list[T]`,
-`set[T]`, `frozenset[T]`, `Iterable[T]`, `Sequence[T]`, `Collection[T]`, and
+`set[T]`, `frozenset[T]`, `deque[T]`, `Iterable[T]`, `Sequence[T]`, `Collection[T]`,
+`Set[T]`, `MutableSet[T]`, `MutableSequence[T]`, and
 (via an explicit override, routed here by `build_tuple_rule`) homogeneous
 `tuple[T, ...]`.
 
@@ -144,6 +167,10 @@ every item satisfy one shared item rule" fully describes the annotation — `lis
   for the base `IsInstance` check — needed specifically for `tuple[T, ...]`, where the
   real runtime container is `tuple`, but the caller (`build_tuple_rule`) already
   determined that before delegating here.
+
+**Raises:**
+* `ParamError` (`RULES_UNSUPPORTED_TYPING_ANNOTATION_ERROR`): If the annotation has more
+  than one item type (`list[int, str]`), instead of silently ignoring the rest.
 
 **Example usage:**
 ```python
@@ -192,11 +219,15 @@ therefore still accepts a generator — that is the way to accept one on purpose
 ### `build_key_value_rule`
 
 **KEY_VALUE process.** Covers `dict[K, V]`, `Mapping[K, V]`, `MutableMapping[K, V]`,
-and their `typing.*` aliases — a mapping type check plus one rule applied to every key
-and one applied to every value.
+`OrderedDict[K, V]`, `defaultdict[K, V]` and their `typing.*` aliases — a mapping type
+check plus one rule applied to every key and one applied to every value.
 
 **Parameters:**
 * `annotation` (*Any*): The full generic annotation, e.g. `dict[str, int]`.
+
+**Raises:**
+* `ParamError` (`RULES_UNSUPPORTED_TYPING_ANNOTATION_ERROR`): If the annotation does not
+  have exactly two type arguments (`dict[str]`).
 
 **Example usage:**
 ```python
@@ -216,6 +247,9 @@ def build_key_value_rule(annotation: Any) -> Rule:
 
     args = get_args(annotation)
     if args:
+        if len(args) != 2:
+            raise_unsupported_annotation_error(annotation)
+
         key_type, value_type = args
         key_rule = build_typing_rule(key_type)
         value_rule = build_typing_rule(value_type)
@@ -249,6 +283,41 @@ are checked before the values, so an entry with both wrong is reported as a key.
 
 ---
 
+### `build_iterator_rule`
+
+**ITERATOR process.** Covers `Iterator[T]`, `Generator[Y, S, R]`, `AsyncIterator[T]` and
+`AsyncGenerator[Y, S]` — typically the return annotation of a generator function. Only
+the *kind* of iterator is checked, never its items: a generator has no items to look at
+until it is advanced, and advancing it changes it (or runs the function behind it), so
+there is no safe way to verify the type arguments. They stay documentation for the type
+checker.
+
+**Parameters:**
+* `annotation` (*Any*): The full generic annotation, e.g. `Generator[int, None, None]`.
+
+**Example usage:**
+```python
+build_iterator_rule(Iterator[int])
+# -> IsInstance(collections.abc.Iterator)
+
+build_iterator_rule(Generator[int, None, None])
+# -> IsInstance(collections.abc.Generator)   (the generator is not consumed by the check)
+```
+
+**Under the hood:**
+```python
+def build_iterator_rule(annotation: Any) -> Rule:
+    # 1. Only the kind of iterator is checked, never its items
+    return IsInstance(get_origin(annotation))
+```
+
+Without this builder a function annotated `-> Iterator[int]` could not be used with a
+return check at all, although the annotation is perfectly ordinary.
+
+[▲ Back to top](#-table-of-contents)
+
+---
+
 ### `build_tuple_rule`
 
 **Router, not its own process.** `tuple[int, ...]` (homogeneous, unbounded length) and
@@ -257,14 +326,17 @@ but need fundamentally different validation shapes — this function inspects
 `get_args()` to decide which one applies, then delegates.
 
 **Parameters:**
-* `annotation` (*Any*): A tuple typing construct — bare `tuple`, `tuple[T, ...]`, or
-  `tuple[A, B, C]`.
+* `annotation` (*Any*): A tuple typing construct — bare `tuple`, `tuple[T, ...]`,
+  the empty tuple `tuple[()]`, or `tuple[A, B, C]`.
 
 **Example usage:**
 ```python
 build_tuple_rule(tuple[int, ...])
 # -> routes to build_elements_rule(..., container_type=tuple)
 # -> AllOf(IsInstance(tuple), ForEach(IsInstance(int)))
+
+build_tuple_rule(tuple[()])
+# -> AllOf(IsInstance(tuple), HasLength(length=0))   (the empty tuple, and nothing else)
 
 build_tuple_rule(tuple[str, int, bool])
 # -> routes to the internal positional builder
@@ -276,20 +348,27 @@ build_tuple_rule(tuple[str, int, bool])
 def build_tuple_rule(annotation: Any) -> Rule:
     args = get_args(annotation)
 
-    if not args or _is_homogeneous_tuple_args(args):
+    # bare `tuple` / `typing.Tuple` — any tuple at all
+    if annotation is tuple or annotation is Tuple:
         return build_elements_rule(annotation, container_type=tuple)
 
-    return _build_positional_rule(annotation, args)
+    # `tuple[()]` — its args are empty too, but it means "no items"
+    if not args:
+        return AllOf(IsInstance(tuple), HasLength(length=0))
 
+    # `tuple[T, ...]`
+    if len(args) == 2 and args[1] is Ellipsis:
+        return build_elements_rule(annotation, container_type=tuple)
 
-def _is_homogeneous_tuple_args(args: tuple[Any, ...]) -> bool:
-    return len(args) == 2 and args[1] is Ellipsis
+    return _build_positional_rule(args)
 ```
 
-A bare, unsubscripted `tuple` (`args == ()`) is treated the same as the homogeneous
-case — equivalent to "any tuple of any length/contents," routed to
-`build_elements_rule` with no item constraint. The fixed-length branch
-(`_build_positional_rule`) builds `IsInstance(tuple)`, an exact `HasLength` arity
+A bare, unsubscripted `tuple` is treated as the homogeneous case — "any tuple of any
+length/contents," routed to `build_elements_rule` with no item constraint. `tuple[()]`
+is the empty tuple: `get_args` returns `()` for it just as for a bare `typing.Tuple`,
+so the bare form is recognized by identity and what remains with empty `args` is the
+empty tuple. The fixed-length branch
+(`_build_positional_rule`, in its own file) builds `IsInstance(tuple)`, an exact `HasLength` arity
 check (so a wrong-length tuple fails with a clear diagnostic instead of an
 `IndexError`), and one independent, recursively-built rule per position — each
 checked by `Compose(itemgetter(index), rule)`: the transformer extracts the item at that
@@ -371,7 +450,11 @@ optionally a subclass of `T`, not whether an *instance* matches some shape.
 
 **Parameters:**
 * `annotation` (*Any*): The full annotation — `type[MyBase]`, `type[MyBase |
-  OtherBase]`, `type[Any]`, or bare `type`.
+  OtherBase]`, `type[Any]`, `type[None]`, or bare `type`.
+
+**Raises:**
+* `ParamError` (`RULES_UNSUPPORTED_TYPING_ANNOTATION_ERROR`): If the annotation has more
+  than one argument (`type[int, str]`) or an argument that is not a class or a Union.
 
 **Example usage:**
 ```python
@@ -383,6 +466,9 @@ build_type_rule(type[MyBase | OtherBase])
 
 build_type_rule(type[Any])
 # -> IsType()   (Any base — unconstrained class object)
+
+build_type_rule(type[None])
+# -> AllOf(IsType(), IsSubclass(NoneType))   (a bare None is NoneType here too)
 ```
 
 **Under the hood:**

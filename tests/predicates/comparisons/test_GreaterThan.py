@@ -7,9 +7,10 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.comparisons import GreaterThan
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_greater_than_contract(subtests):
+def test_greater_than_contract(subtests: Any) -> None:
     """Verify the contract of the GreaterThan rule."""
     rule = GreaterThan(10)
 
@@ -25,7 +26,7 @@ def test_greater_than_contract(subtests):
     )
 
 
-def test_greater_than_out_of_bounds_exception(subtests):
+def test_greater_than_out_of_bounds_exception(subtests: Any) -> None:
     """Verify diagnosis (ValueError) when value is less than or equal to the threshold."""
     rule = GreaterThan(10)
 
@@ -36,16 +37,16 @@ def test_greater_than_out_of_bounds_exception(subtests):
         exception_type=ValidationError,
         label="score",
         value=5,
-        error_name="GREATER_THAN_ERROR",
+        error_name="RULES_GREATER_THAN_ERROR",
         expected="value greater than 10",
         problem="Value 5 is not greater than 10.",
         how_to_fix="Provide a value strictly greater than 10.",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_greater_than_incomparable_type_exception(subtests):
+def test_greater_than_incomparable_type_exception(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when input type cannot be compared to the threshold."""
     rule = GreaterThan(10)
 
@@ -56,14 +57,15 @@ def test_greater_than_incomparable_type_exception(subtests):
         exception_type=ValidationError,
         label="count",
         value="text",
-        error_name="GREATER_THAN_ERROR",
+        error_name="RULES_GREATER_THAN_ERROR",
         expected="value greater than 10",
         problem="Cannot compare 'str' ('text') with 'int' (10).",
         how_to_fix="Provide a value of a type comparable with 'int'.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
+        verbose=False,
     )
 
 
-def test_greater_than_describe():
+def test_greater_than_describe() -> None:
     """Verify the description phrase."""
     assert GreaterThan(10).describe() == "> 10"

@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from .._init_validators import raise_param_not_string_error
+from ...exceptions import SimplibsRulesError
 
 
 class IsSubstringOf(Rule):
@@ -77,14 +78,14 @@ class IsSubstringOf(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_SUBSTRING_OF_ERROR",
+            error_name="RULES_IS_SUBSTRING_OF_ERROR",
             label=value_name,
             expected=f"substring of {self.target_string!r}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -108,7 +109,7 @@ given target master string using Python's native `in` operator (`value in target
 * **Dual Diagnostic Path (`build_exception`):**
   Uses internal `if/else` branching to assemble:
   * A `TypeError` when the evaluated input is not a string.
-  * A `ValueError` (`IS_SUBSTRING_OF_ERROR`) when the string is not contained
+  * A `ValueError` (`RULES_IS_SUBSTRING_OF_ERROR`) when the string is not contained
     within the target string.
 
 ---
@@ -118,7 +119,7 @@ given target master string using Python's native `in` operator (`value in target
 * **Type Failures:** Non-string inputs format problem/fix strings as
   `TypeError`.
 * **Value Failures:** Strings that are not substrings format problem/fix
-  strings as `ValueError` (`IS_SUBSTRING_OF_ERROR`).
+  strings as `ValueError` (`RULES_IS_SUBSTRING_OF_ERROR`).
 
 ---
 

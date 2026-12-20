@@ -1,5 +1,7 @@
-from typing import Any, Literal
+from typing import Any, Literal, NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ...exceptions import SimplibsRulesError
 
 
 def raise_rule_param_not_callable(
@@ -7,7 +9,7 @@ def raise_rule_param_not_callable(
         "AllOf", "AnyOf", "NoneOf", "ForEach", "ForEachKey", "ForEachValue", "Not"
     ] | str,
     rule_param: Any,
-) -> None:
+) -> NoReturn:
     """Check that the child rule is callable/Rule. If not, raise a ParamError."""
 
     # 1. Prepare data
@@ -24,7 +26,7 @@ def raise_rule_param_not_callable(
 
     # 2. Build and raise the exception
     raise ParamError(
-        error_name="SINGLE_RULE_PARAM_NOT_CALLABLE_ERROR",
+        error_name="RULES_SINGLE_RULE_PARAM_NOT_CALLABLE_ERROR",
         label=f"{rule_name}.rule",
         expected="Rule instance or callable predicate",
         value=rule_param,
@@ -35,6 +37,7 @@ def raise_rule_param_not_callable(
         how_to_fix=(
             f"Provide a valid Rule instance or a function returning bool (e.g., {rule_name}({example})).",
         ),
+        exception=(SimplibsRulesError, TypeError),
     )
 
 

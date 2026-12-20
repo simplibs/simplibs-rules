@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsHashable(Rule):
@@ -57,14 +58,14 @@ class IsHashable(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_HASHABLE_ERROR",
+            error_name="RULES_IS_HASHABLE_ERROR",
             label=value_name,
             expected="hashable value",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -92,7 +93,7 @@ be used as a dictionary key or set member in Python.
 
 ## 2. Exception Card Design
 
-* **Error Classification:** Uses `IS_HASHABLE_ERROR` wrapping a
+* **Error Classification:** Uses `RULES_IS_HASHABLE_ERROR` wrapping a
   `TypeError`.
 * **Fix Guidance:** Advises using immutable datatypes (e.g. `tuple` instead
   of `list`).

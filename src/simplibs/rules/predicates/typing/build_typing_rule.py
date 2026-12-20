@@ -25,8 +25,9 @@ def build_typing_rule(annotation: Any) -> Rule:
     dict's value type, a Union member, ...).
 
     Args:
-        annotation: A plain class, a direct Rule instance, or a supported typing construct
-            (Any, Annotated, Union/|, Literal, Type, Callable, or a
+        annotation: A plain class, `None` (read as `type(None)`), a direct Rule
+            instance, or a supported typing construct (Any, Annotated,
+            Union/|, Literal, Type, Callable, or a
             list/set/dict/tuple/Iterable/Sequence/Mapping/... generic).
 
     Returns:
@@ -43,48 +44,54 @@ def build_typing_rule(annotation: Any) -> Rule:
     if annotation is Any:
         return _IS_ANY
 
-    # 2. Extract origin construct
+    # 2. None process — typing spells `NoneType` as `None` (`-> None`, `x: None`,
+    #    `list[None]`); it is the very same annotation, so it is normalized
+    #    here once and follows the plain-class path below
+    if annotation is None:
+        annotation = type(None)
+
+    # 3. Extract origin construct
     origin = get_origin(annotation)
 
-    # 3. No origin — direct Rule, concrete class, NewType, or unsupported
+    # 4. No origin — direct Rule, concrete class, NewType, or unsupported
     if origin is None:
 
-        # 3.1 Direct Rule instance (e.g. GreaterThan(0) used directly as annotation)
+        # 4.1 Direct Rule instance (e.g. GreaterThan(0) used directly as annotation)
         if isinstance(annotation, Rule):
             return annotation
 
-        # 3.2 Plain class types (e.g. int, str, CustomClass)
+        # 4.2 Plain class types (e.g. int, str, CustomClass, NoneType)
         if isinstance(annotation, type):
             return IsInstance(annotation)
 
-        # 3.3 NewType unwrap guard (e.g. NewType("UserId", int))
+        # 4.3 NewType unwrap guard (e.g. NewType("UserId", int))
         if hasattr(annotation, "__supertype__"):
             return build_typing_rule(annotation.__supertype__)
 
-        # 3.4 Unsupported non-type annotation (e.g. raw TypeVar, ForwardRef, or invalid object)
+        # 4.4 Unsupported non-type annotation (e.g. raw TypeVar, ForwardRef, or invalid object)
         raise_unsupported_annotation_error(annotation)
 
-    # 4. Origin lookup in registry
+    # 5. Origin lookup in registry
     builder = ORIGIN_TABLE.get(origin)
 
-    # 5. Unsupported origin construct
+    # 6. Unsupported origin construct
     if builder is None:
         raise_unsupported_annotation_error(annotation)
 
-    # 6. Delegate rule construction to specialized builder
+    # 7. Delegate rule construction to specialized builder
     rule = builder(annotation)
 
-    # 7. Union / Annotated already compose their own description
+    # 8. Union / Annotated already compose their own description
     if origin in _SELF_DESCRIBING_ORIGINS:
         return rule
 
-    # 8. Every other construct is decomposed into a structure that no longer
+    # 9. Every other construct is decomposed into a structure that no longer
     #    reads like the annotation — attach the annotation's own spelling
     return Described(rule, format_annotation(annotation))
 
 
 _DESIGN_NOTES = """
-# _dispatch — IsTyping's Recursive Decomposition Engine
+# build_typing_rule — IsTyping's Recursive Decomposition Engine
 
 ## Purpose
 The single function every annotation — top-level or nested — passes
@@ -100,6 +107,8 @@ The dispatch order follows a minimal, strict logic path:
 
 1. **`Any`** — Has no origin and is not a `type` instance; returns the
    `_IS_ANY` singleton directly.
+1a. **`None`** — Normalized to `type(None)` and then handled as a plain class
+   (see section 6).
 2. **No Origin (`origin is None`)** — Pass-through for direct `Rule` instances,
    handles concrete class types via `IsInstance(annotation)`, unwraps `NewType`
    wrappers recursively, or raises an error for unsupported non-type constructs.
@@ -172,4 +181,19 @@ with the text from `format_annotation`.
 * **Behavior Is Unchanged:**
   `Described` delegates `is_valid` and `build_exception`. Only code that
   inspects the *type* of the returned rule sees a difference.
+
+---
+
+## 6. `None` Is `NoneType`
+
+In an annotation, `None` is only the spelling of `NoneType`: `-> None`,
+`x: None`, `list[None]` and `int | None` all mean the same thing, and
+`typing` itself converts the `None` inside a Union to `NoneType`
+(`get_args(int | None) == (int, NoneType)`). A bare `None` (or one nested in a
+generic, which re-enters this function) is therefore normalized to
+`type(None)` in one place, right after `Any`, and from there it is an ordinary
+class — `IsInstance(NoneType)`, described as "None". Before this, `None` alone
+was rejected while `type(None)` and `int | None` worked, and so the result
+depended on how the annotation was written (with `from __future__ import
+annotations`, `typing.get_type_hints` already turns `None` into `NoneType`).
 """

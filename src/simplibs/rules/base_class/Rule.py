@@ -1,6 +1,5 @@
 from abc import ABC, abstractmethod
 from typing import Annotated, Any, Callable, overload
-
 # Inners
 from ._NotARule import _NotARule
 
@@ -81,12 +80,15 @@ class Rule(ABC):
         Raises:
             Exception: If validation fails and `return_bool` is False.
         """
+        # 1. A valid value returns the value itself or True, per the flag
         if self.is_valid(value):
             return value if return_value else True
 
+        # 2. An invalid value, but the caller wants a boolean
         if return_bool:
             return False
 
+        # 3. An invalid value raises the structured exception
         raise self.build_exception(
             value,
             value_name=value_name,
@@ -149,12 +151,16 @@ class Rule(ABC):
         is neither a `Rule` instance nor an accepted callable, letting Python fall
         back to `other.__ror__(self)` or raise `TypeError` as usual.
         """
+        # 1. A rule or a plain predicate is combined
         if isinstance(other, Rule) or (
             callable(other) and not hasattr(other, "__not_rule__")
         ):
+            # Local import of AnyOf — circle: Rule -> AnyOf -> Rule
             from ..containers.AnyOf import AnyOf
 
             return AnyOf(self, other)
+
+        # 2. Anything else declines, so Python tries the other operand
         return NotImplemented
 
     @overload
@@ -163,12 +169,16 @@ class Rule(ABC):
     def __ror__(self, other: "Rule | Callable[[Any], bool]") -> "Rule": ...
     def __ror__(self, other: "Rule | Callable[[Any], bool]") -> "Rule":
         """Support `other | rule` when `other` has no (or a declining) `__or__`."""
+        # 1. A rule or a plain predicate is combined
         if isinstance(other, Rule) or (
             callable(other) and not hasattr(other, "__not_rule__")
         ):
+            # Local import of AnyOf — circle: Rule -> AnyOf -> Rule
             from ..containers.AnyOf import AnyOf
 
             return AnyOf(other, self)
+
+        # 2. Anything else declines, so Python tries the other operand
         return NotImplemented
 
     @overload
@@ -182,12 +192,16 @@ class Rule(ABC):
         is neither a `Rule` instance nor an accepted callable, letting Python fall
         back to `other.__rand__(self)` or raise `TypeError` as usual.
         """
+        # 1. A rule or a plain predicate is combined
         if isinstance(other, Rule) or (
             callable(other) and not hasattr(other, "__not_rule__")
         ):
+            # Local import of AllOf — circle: Rule -> AllOf -> Rule
             from ..containers.AllOf import AllOf
 
             return AllOf(self, other)
+
+        # 2. Anything else declines, so Python tries the other operand
         return NotImplemented
 
     @overload
@@ -196,18 +210,25 @@ class Rule(ABC):
     def __rand__(self, other: "Rule | Callable[[Any], bool]") -> "Rule": ...
     def __rand__(self, other: "Rule | Callable[[Any], bool]") -> "Rule":
         """Support `other & rule` when `other` has no (or a declining) `__and__`."""
+        # 1. A rule or a plain predicate is combined
         if isinstance(other, Rule) or (
             callable(other) and not hasattr(other, "__not_rule__")
         ):
+            # Local import of AllOf — circle: Rule -> AllOf -> Rule
             from ..containers.AllOf import AllOf
 
             return AllOf(other, self)
+
+        # 2. Anything else declines, so Python tries the other operand
         return NotImplemented
 
     def __invert__(self) -> "Rule":
         """Negate this rule via `~rule`. Equivalent to `Not(self)`."""
+
+        # Local import of Not — circle: Rule -> Not -> Rule
         from ..containers.Not import Not
 
+        # 1. Wrap this rule in a negation
         return Not(self)
 
 
@@ -341,8 +362,11 @@ docstring and `validated_type()` for the named-type equivalent.
 * **`rule1 | rule2`** (`__or__` / `__ror__`) -> `AnyOf(rule1, rule2)`.
 * **`rule1 & rule2`** (`__and__` / `__rand__`) -> `AllOf(rule1, rule2)`.
 * **`~rule`** (`__invert__`) -> `Not(rule)`.
-* **Lazy Imports:** Container imports (`AnyOf`, `AllOf`, `Not`) are deferred
-  inside method bodies to prevent circular import issues.
+* **Local Import:** Container imports (`AnyOf`, `AllOf`, `Not`) are deferred
+  inside the operator methods. The circles are `Rule` -> `AnyOf` -> `Rule`,
+  `Rule` -> `AllOf` -> `Rule` and `Rule` -> `Not` -> `Rule`: every container
+  is itself a `Rule`, so the base class cannot import them at module level.
+  Each import is named at its place with a comment.
 * **`NotImplemented` Fallback:** Binary operators return `NotImplemented` for
   unsupported types, allowing Python's standard reflected operator
   protocols to execute naturally.

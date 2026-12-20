@@ -1,5 +1,7 @@
-from typing import Any
+from typing import Any, NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRulesError
 
 _PARAM_CONFIG: dict[str, dict[str, str]] = {
     "HasLength": {
@@ -23,7 +25,7 @@ def raise_param_min_max_bounds_inverted_error(
     rule_name: str,
     min_val: Any,
     max_val: Any,
-) -> None:
+) -> NoReturn:
     """Unconditionally raise a ParamError (ValueError) for inverted bounds (min > max)."""
 
     # 1. Prepare data from configuration based on the rule name
@@ -43,7 +45,7 @@ def raise_param_min_max_bounds_inverted_error(
 
     # 2. Build and raise the exception
     raise ParamError(
-        error_name="BOUNDS_INVERTED_ERROR",
+        error_name="RULES_BOUNDS_INVERTED_ERROR",
         label=f"{rule_name}.{min_label}",
         expected=f"{config['expected']} ({min_label}={min_val!r}, {max_label}={max_val!r})",
         value=(min_val, max_val),
@@ -52,7 +54,7 @@ def raise_param_min_max_bounds_inverted_error(
             config["fix"],
             f"Example: {config['example']}",
         ),
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
     )
 
 

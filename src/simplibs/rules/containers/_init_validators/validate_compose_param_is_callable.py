@@ -1,5 +1,7 @@
 from typing import Any, Literal
 from simplibs.exception import ParamError
+# Outers
+from ...exceptions import SimplibsRulesError
 
 
 _PARAM_CONFIG: dict[str, dict[str, str]] = {
@@ -38,7 +40,7 @@ def validate_compose_param_is_callable(
 
     # 3. Build and raise the exception
     raise ParamError(
-        error_name="COMPOSE_PARAM_NOT_CALLABLE_ERROR",
+        error_name="RULES_COMPOSE_PARAM_NOT_CALLABLE_ERROR",
         label=f"Compose.{param_name}",
         expected=config["expected"],
         value=value,
@@ -47,6 +49,7 @@ def validate_compose_param_is_callable(
             config["fix"],
             f"Example: Compose({config['example']}, ...)",
         ),
+        exception=(SimplibsRulesError, TypeError),
     )
 
 

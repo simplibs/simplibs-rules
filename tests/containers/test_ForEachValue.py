@@ -17,6 +17,7 @@ from simplibs.exception import ParamError, ValidationError
 from simplibs.rules.containers import AllOf, AnyOf, Compose, ForEach, ForEachValue
 from simplibs.rules.predicates.numeric import IsInteger
 from simplibs.rules.predicates.comparisons import GreaterThan
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 class _CustomMapping(Mapping):
@@ -46,7 +47,7 @@ class _NoItemsMapping(_CustomMapping):
 # 1. MASTER CONTRACT TEST
 # ==============================================================================
 
-def test_for_each_value_contract(subtests):
+def test_for_each_value_contract(subtests: Any) -> None:
     """Verify the complete contract of ForEachValue using the master orchestrator."""
     # All values of a mapping must be numbers > 0
     rule = ForEachValue(GreaterThan(0))
@@ -83,7 +84,7 @@ def test_for_each_value_contract(subtests):
 # 2. DIAGNOSTIC CARD TEST & LABELS
 # ==============================================================================
 
-def test_for_each_value_names_the_failing_value_by_its_key(subtests):
+def test_for_each_value_names_the_failing_value_by_its_key(subtests: Any) -> None:
     """Verify the label carries the key of the failing value, not its position."""
     rule = ForEachValue(IsInteger())
 
@@ -100,7 +101,7 @@ def test_for_each_value_names_the_failing_value_by_its_key(subtests):
     )
 
 
-def test_for_each_value_label_does_not_depend_on_the_order(subtests) -> None:
+def test_for_each_value_label_does_not_depend_on_the_order(subtests: Any) -> None:
     """Verify the same failing entry gets the same label wherever it stands (the original defect)."""
     rule = ForEachValue(IsInteger())
 
@@ -125,7 +126,7 @@ def test_for_each_value_label_does_not_depend_on_the_order(subtests) -> None:
     ],
     ids=["int", "None", "tuple", "float", "bool"],
 )
-def test_for_each_value_label_spells_the_key_by_its_repr(key, expected_label) -> None:
+def test_for_each_value_label_spells_the_key_by_its_repr(key: Any, expected_label: Any) -> None:
     """Verify keys of any hashable type appear in the label as their repr."""
     rule = ForEachValue(IsInteger())
 
@@ -194,7 +195,7 @@ def test_for_each_value_shortens_a_long_key_in_the_label() -> None:
     assert exc.value == "x"
 
 
-def test_for_each_value_non_mapping_delegates_to_is_instance(subtests) -> None:
+def test_for_each_value_non_mapping_delegates_to_is_instance(subtests: Any) -> None:
     """Verify a value that is not a mapping fails on the mapping check, not on an invented entry."""
     rule = ForEachValue(IsInteger())
 
@@ -203,10 +204,10 @@ def test_for_each_value_non_mapping_delegates_to_is_instance(subtests) -> None:
             exc = rule.build_exception(value, value_name="payload")
 
             assert isinstance(exc, ValidationError)
-            assert exc.error_name == "IS_INSTANCE_ERROR"
+            assert exc.error_name == "RULES_IS_INSTANCE_ERROR"
             assert exc.label == "payload"
             assert exc.value == value
-            assert exc.exception is TypeError
+            assert exc.exception == (SimplibsRulesError, TypeError)
 
 
 # ==============================================================================
@@ -224,7 +225,7 @@ def test_for_each_value_non_mapping_delegates_to_is_instance(subtests) -> None:
     ],
     ids=["dict", "OrderedDict", "MappingProxyType", "custom Mapping", "empty"],
 )
-def test_for_each_value_accepts_any_mapping(value) -> None:
+def test_for_each_value_accepts_any_mapping(value: Any) -> None:
     """Verify every collections.abc.Mapping is walked, not only dict."""
     assert ForEachValue(IsInteger()).is_valid(value) is True
 
@@ -234,7 +235,7 @@ def test_for_each_value_accepts_any_mapping(value) -> None:
     [[1], (1,), {1}, frozenset({1}), "abc", 123, None, iter([1])],
     ids=["list", "tuple", "set", "frozenset", "str", "int", "None", "iterator"],
 )
-def test_for_each_value_rejects_what_is_not_a_mapping(value) -> None:
+def test_for_each_value_rejects_what_is_not_a_mapping(value: Any) -> None:
     """Verify an iterable of would-be values is not enough: the value has to be a mapping."""
     assert ForEachValue(IsInteger()).is_valid(value) is False
 
@@ -279,16 +280,16 @@ def test_for_each_value_does_not_change_the_mapping() -> None:
 
 
 def test_for_each_value_unreachable_fallback() -> None:
-    """Verify fallback exception (FOR_EACH_VALUE_UNREACHABLE_ERROR) when no value fails during error construction."""
+    """Verify fallback exception (RULES_FOR_EACH_VALUE_UNREACHABLE_ERROR) when no value fails during error construction."""
     rule = ForEachValue(IsInteger())
 
     # Manually calling build_exception with a mapping where no value fails:
     exc = rule.build_exception({"a": 1}, value_name="valid_mapping")
 
     assert isinstance(exc, ValidationError)
-    assert exc.error_name == "FOR_EACH_VALUE_UNREACHABLE_ERROR"
+    assert exc.error_name == "RULES_FOR_EACH_VALUE_UNREACHABLE_ERROR"
     assert exc.label == "valid_mapping"
-    assert exc.exception is RuntimeError
+    assert exc.exception == (SimplibsRulesError, RuntimeError)
 
 
 def test_for_each_value_constructor_names_the_rule_in_the_param_error() -> None:
@@ -312,7 +313,7 @@ def is_b(value: Any) -> bool:
     return True
 
 
-def test_for_each_value_describe(subtests):
+def test_for_each_value_describe(subtests: Any) -> None:
     """Verify that ForEachValue describes itself as 'each value: <rule>', parenthesizing compound operands."""
 
     with subtests.test("simple operand"):

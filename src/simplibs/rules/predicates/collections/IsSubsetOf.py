@@ -6,6 +6,7 @@ from ...base_class import Rule
 from ..collections.IsContainer import is_container
 from .._init_validators import raise_param_not_container_error
 from .._helpers import format_container
+from ...exceptions import SimplibsRulesError
 
 
 class IsSubsetOf(Rule):
@@ -110,14 +111,14 @@ class IsSubsetOf(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_SUBSET_OF_ERROR",
+            error_name="RULES_IS_SUBSET_OF_ERROR",
             label=value_name,
             expected=f"subset of {ref_str}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -152,7 +153,7 @@ reference).
   Uses internal `if/else` branching to assemble:
   * A `TypeError` when the input is not iterable.
   * A `TypeError` when the input is a one-shot iterator (the check would consume it).
-  * A `ValueError` (`IS_SUBSET_OF_ERROR`) when the input contains
+  * A `ValueError` (`RULES_IS_SUBSET_OF_ERROR`) when the input contains
     disallowed items, explicitly displaying extraneous elements
     (`set(value) - self.reference`).
 
@@ -163,7 +164,7 @@ reference).
 * **Type Failures:** Evaluated inputs without `__iter__` support format
   problem/fix strings as `TypeError`.
 * **Subset Failures:** Evaluated iterables with extra items format
-  problem/fix strings as `ValueError` (`IS_SUBSET_OF_ERROR`), showing the
+  problem/fix strings as `ValueError` (`RULES_IS_SUBSET_OF_ERROR`), showing the
   exact excess items in deterministic sorted order.
 
 ---

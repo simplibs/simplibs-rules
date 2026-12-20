@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import assert_exception_function
@@ -6,6 +7,7 @@ from simplibs.exception import ParamError
 from simplibs.rules.predicates._init_validators.rule_errors import (
     raise_has_length_param_conflict_error,
 )
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 @pytest.mark.parametrize(
@@ -32,11 +34,11 @@ from simplibs.rules.predicates._init_validators.rule_errors import (
     ],
 )
 def test_raise_has_length_param_conflict_error_contract(
-    subtests,
-    length,
-    min_length,
-    max_length,
-    problem_msg,
+    subtests: Any,
+    length: Any,
+    min_length: Any,
+    max_length: Any,
+    problem_msg: Any,
 ) -> None:
     """Verify that raise_has_length_param_conflict_error raises ParamError wrapping ValueError for parameter conflicts."""
 
@@ -45,7 +47,7 @@ def test_raise_has_length_param_conflict_error_contract(
         raise_has_length_param_conflict_error,
         invalid_params=(length, min_length, max_length),
         exception_type=ParamError,
-        error_name="PARAM_CONFLICT_ERROR",
+        error_name="RULES_PARAM_CONFLICT_ERROR",
         label="HasLength.length",
         expected="either 'length' or 'min_length'/'max_length', not both",
         value={"length": length, "min_length": min_length, "max_length": max_length},
@@ -54,6 +56,6 @@ def test_raise_has_length_param_conflict_error_contract(
             "Specify either 'length' for exact match OR 'min_length'/'max_length' for a range, do not mix them.",
             "Example: HasLength(length=5) OR HasLength(min_length=1, max_length=10)",
         ),
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )

@@ -7,9 +7,10 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.comparisons import NotEquals
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_not_equals_contract(subtests):
+def test_not_equals_contract(subtests: Any) -> None:
     """Verify the contract of the NotEquals rule."""
     rule = NotEquals(0)
 
@@ -25,7 +26,7 @@ def test_not_equals_contract(subtests):
     )
 
 
-def test_not_equals_exception(subtests):
+def test_not_equals_exception(subtests: Any) -> None:
     """Verify exception card diagnosis upon forbidden match."""
     rule = NotEquals(0)
 
@@ -36,14 +37,15 @@ def test_not_equals_exception(subtests):
         exception_type=ValidationError,
         label="divisor",
         value=0,
-        error_name="NOT_EQUALS_ERROR",
+        error_name="RULES_NOT_EQUALS_ERROR",
         expected="value not equal to 0",
         problem="Value 0 is equal to forbidden value 0.",
         how_to_fix="Provide a value other than 0.",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
+        verbose=False,
     )
 
 
-def test_not_equals_describe():
+def test_not_equals_describe() -> None:
     """Verify the description phrase."""
     assert NotEquals(0).describe() == "not equal to 0"

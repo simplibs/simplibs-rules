@@ -1,4 +1,6 @@
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRulesError
 
 _PARAM_CONFIG: dict[str, dict[str, str]] = {
     "DivisibleBy.divisor": {
@@ -37,7 +39,7 @@ def validate_param_is_not_zero(
 
     # 3. Build and raise the exception
     raise ParamError(
-        error_name="PARAM_CANNOT_BE_ZERO_ERROR",
+        error_name="RULES_PARAM_CANNOT_BE_ZERO_ERROR",
         label=f"{rule_name}.{param_name}",
         expected=config["expected"],
         value=value,
@@ -46,7 +48,7 @@ def validate_param_is_not_zero(
             config["fix"],
             f"Example: {config['example']}",
         ),
-        exception=ValueError
+        exception=(SimplibsRulesError, ValueError)
     )
 
 

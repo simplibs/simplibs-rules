@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class LessThan(Rule):
@@ -71,14 +72,14 @@ class LessThan(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="LESS_THAN_ERROR",
+            error_name="RULES_LESS_THAN_ERROR",
             label=value_name,
             expected=f"value less than {self.threshold!r}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -100,7 +101,7 @@ The `LessThan` rule validates that an input value is strictly less than
   Directly tests boundary comparison to differentiate:
   * A `TypeError` when types are not mutually comparable (e.g. comparing
     string to integer).
-  * A `ValueError` (`LESS_THAN_ERROR`) when the value is comparable but
+  * A `ValueError` (`RULES_LESS_THAN_ERROR`) when the value is comparable but
     not strictly less than the threshold.
 
 ---
@@ -110,7 +111,7 @@ The `LessThan` rule validates that an input value is strictly less than
 * **Type Failures:** Incompatible type comparisons format problem/fix
   strings as `TypeError`.
 * **Value Failures:** Out-of-bounds inputs format problem/fix strings as
-  `ValueError` (`LESS_THAN_ERROR`).
+  `ValueError` (`RULES_LESS_THAN_ERROR`).
 
 ---
 

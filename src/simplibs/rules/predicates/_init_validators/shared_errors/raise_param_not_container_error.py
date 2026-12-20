@@ -1,5 +1,7 @@
-from typing import Any
+from typing import Any, NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRulesError
 
 _PARAM_CONFIG: dict[str, dict[str, str]] = {
     "IsIn.options": {
@@ -25,7 +27,7 @@ def raise_param_not_container_error(
     rule_name: str,
     param_name: str,
     value: Any,
-) -> None:
+) -> NoReturn:
     """Raise a ParamError (TypeError) when a parameter is not a valid container / collection."""
 
     # 1. Prepare data and look up the configuration for the rule and parameter
@@ -40,7 +42,7 @@ def raise_param_not_container_error(
 
     # 2. Build and raise the exception
     raise ParamError(
-        error_name="PARAM_NOT_CONTAINER_ERROR",
+        error_name="RULES_PARAM_NOT_CONTAINER_ERROR",
         label=lookup_key,
         expected="container (list, tuple, set, frozenset, dict)",
         value=value,
@@ -49,7 +51,7 @@ def raise_param_not_container_error(
             config["fix"],
             f"Example: {config['example']}",
         ),
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
     )
 
 

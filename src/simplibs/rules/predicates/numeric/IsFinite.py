@@ -3,6 +3,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsFinite(Rule):
@@ -63,14 +64,14 @@ class IsFinite(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_FINITE_ERROR",
+            error_name="RULES_IS_FINITE_ERROR",
             label=value_name,
             expected="a finite number (not NaN, not infinite)",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -108,7 +109,7 @@ The `IsFinite` rule validates that an input value is a primitive number
 
 * **Dual Diagnostic Path:** `TypeError` when the value isn't a primitive
   number at all (mirrors `IsPrimitiveNumber`'s own message); `ValueError`
-  (`IS_FINITE_ERROR`) when it is one, just not finite.
+  (`RULES_IS_FINITE_ERROR`) when it is one, just not finite.
 
 ---
 

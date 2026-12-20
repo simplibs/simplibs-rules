@@ -4,9 +4,14 @@ from typing import Any, get_args, get_origin
 from ....base_class import Rule
 from ....containers import AllOf, ForEach
 from ....predicates.introspection import IsInstance, IsReiterable
+from .._validations import raise_unsupported_annotation_error
 
 
-def build_elements_rule(annotation: Any, *, container_type: type | None = None) -> Rule:
+def build_elements_rule(
+    annotation: Any,
+    *,
+    container_type: type | None = None,
+) -> Rule:
     """ELEMENTS process: container type check + one rule applied to every item.
 
     Covers any generic where "is this the right container, and does every
@@ -31,29 +36,34 @@ def build_elements_rule(annotation: Any, *, container_type: type | None = None) 
         could consume it (see section 5 of the design notes).
     """
 
-    # 1. Recursive build_typing_rule import — deferred, see elements_builder's notes
+    # Local import of build_typing_rule — circle: build_typing_rule -> build_elements_rule -> build_typing_rule
     from ..build_typing_rule import build_typing_rule
 
-    # 2. Determine the concrete container type for the IsInstance check
+    # 1. Determine the concrete container type for the IsInstance check
     origin = container_type or get_origin(annotation)
 
-    # 3. Base container check
+    # 2. Base container check
     parts: list[Rule] = [IsInstance(origin)]
 
-    # 4. Per-item rule, if the annotation specifies an item type
+    # 3. Per-item rule, if the annotation specifies an item type
     args = get_args(annotation)
     if args:
 
-        # 4.1 Iterable[T] also accepts one-shot iterators, which ForEach would
+        # 3.1 Exactly one item annotation — `list[int, str]` is not valid
+        #     (`tuple[T, ...]` arrives with container_type and was checked by its builder)
+        if container_type is None and len(args) != 1:
+            raise_unsupported_annotation_error(annotation)
+
+        # 3.2 Iterable[T] also accepts one-shot iterators, which ForEach would
         #     consume — reject them first, while they are still untouched
         if origin is Iterable:
             parts.append(IsReiterable())
 
-        # 4.2 Every item must satisfy the item rule
+        # 3.3 Every item must satisfy the item rule
         item_rule = build_typing_rule(args[0])
         parts.append(ForEach(item_rule))
 
-    # 5. Collapse to a single Rule
+    # 4. Collapse to a single Rule
     return (
         AllOf(*parts)
         if len(parts) > 1
@@ -62,7 +72,7 @@ def build_elements_rule(annotation: Any, *, container_type: type | None = None) 
 
 
 _DESIGN_NOTES = """
-# elements_builder — ELEMENTS Process
+# build_elements_rule — ELEMENTS Process
 
 ## Purpose
 The "container + rule per item" process — the single largest group of
@@ -111,13 +121,14 @@ item is ever inspected, so a one-shot iterator passes through untouched.
 
 ---
 
-## 4. Recursive `build_typing_rule` Import Is Deferred, Not Circular by Accident
+## 4. Local Import
 
-`_dispatch.py` imports every builder (via the origin table) at module
-load time; if this file imported `build_typing_rule` from `_dispatch` at its own
-top level, that would be a genuine circular import. Importing it inside
-the function body breaks the cycle at import time while still resolving
-correctly the first time this function actually runs.
+`build_typing_rule` is imported inside the function. The circle is
+`build_typing_rule` -> `build_elements_rule` -> `build_typing_rule`: the
+dispatcher imports every builder (through the origin table) when the module
+loads, so a top-level import of `build_typing_rule` here would be a genuine
+circular import. Importing it inside the function body breaks the cycle while
+still resolving correctly the first time this function actually runs.
 
 ---
 
@@ -143,4 +154,15 @@ card, and `ForEach` never runs on it.
   it stays the way to accept a generator.
 * **Escape Hatches for the User:** pass a list/tuple/set, or annotate plain
   `Iterable` and let the function consume the iterator itself.
+
+---
+
+## 6. Exactly One Item Annotation
+
+`typing` does not check the number of arguments at runtime, so
+`list[int, str]` is a legal object. Taking `args[0]` and ignoring the rest
+would silently validate something other than what was written; it is now an
+unsupported annotation (`ParamError`). The homogeneous `tuple[T, ...]` has
+two arguments by design and is exempt — its builder has already checked the
+shape and passes `container_type`.
 """

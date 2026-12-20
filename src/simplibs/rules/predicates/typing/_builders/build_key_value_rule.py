@@ -3,6 +3,7 @@ from typing import Any, get_args, get_origin
 from ....base_class import Rule
 from ....containers import AllOf, ForEachKey, ForEachValue
 from ....predicates.introspection import IsInstance
+from .._validations import raise_unsupported_annotation_error
 
 
 def build_key_value_rule(annotation: Any) -> Rule:
@@ -11,27 +12,32 @@ def build_key_value_rule(annotation: Any) -> Rule:
     Covers dict[K, V], Mapping[K, V], MutableMapping[K, V], and any other
     mapping-shaped generic registered against this builder in the origin table.
     """
-    # 1. Recursive build_typing_rule import — deferred to prevent cycles
+    # Local import of build_typing_rule — circle: build_typing_rule -> build_key_value_rule -> build_typing_rule
     from ..build_typing_rule import build_typing_rule
 
-    # 2. Base mapping check
+    # 1. Base mapping check
     origin = get_origin(annotation)
     parts: list[Rule] = [IsInstance(origin)]
 
-    # 3. Key/value rules, if the annotation specifies them
+    # 2. Key/value rules, if the annotation specifies them
     args = get_args(annotation)
     if args:
+
+        # 2.1 Exactly a key and a value annotation — `dict[str]` is not valid
+        if len(args) != 2:
+            raise_unsupported_annotation_error(annotation)
+
         key_type, value_type = args
         key_rule = build_typing_rule(key_type)
         value_rule = build_typing_rule(value_type)
 
-        # 3.1 Every key must satisfy key_rule — a failing key is labelled opts[key 'zz']
+        # 2.2 Every key must satisfy key_rule — a failing key is labelled opts[key 'zz']
         parts.append(ForEachKey(key_rule))
 
-        # 3.2 Every value must satisfy value_rule — a failing value is labelled opts['b']
+        # 2.3 Every value must satisfy value_rule — a failing value is labelled opts['b']
         parts.append(ForEachValue(value_rule))
 
-    # 4. Collapse to a single Rule
+    # 3. Collapse to a single Rule
     return (
         AllOf(*parts)
         if len(parts) > 1
@@ -40,7 +46,7 @@ def build_key_value_rule(annotation: Any) -> Rule:
 
 
 _DESIGN_NOTES = """
-# key_value_builder — KEY_VALUE Process
+# build_key_value_rule — KEY_VALUE Process
 
 ## Purpose
 Handles mapping types (`dict[K, V]`, `Mapping[K, V]`, etc.) by combining a type
@@ -73,4 +79,24 @@ wrong key is reported before a wrong value.
 
 Unsubscripted mappings (`dict`, `Mapping`) yield `args == ()`. Step 3 is skipped,
 returning a single `IsInstance(mapping)` rule equivalent to `dict[Any, Any]`.
+
+---
+
+## 4. Exactly Two Arguments
+
+`typing` does not check the number of arguments at runtime, so `dict[str]`
+is a legal object. Unpacking it into `key_type, value_type` used to leak a
+bare `ValueError`; it is now reported as an unsupported annotation
+(`ParamError`) like every other malformed annotation.
+
+---
+
+## 5. Local Import
+
+`build_typing_rule` is imported inside the function. The circle is
+`build_typing_rule` -> `build_key_value_rule` -> `build_typing_rule`: every nested
+annotation is built by the dispatcher again, and the dispatcher imports every
+builder (through the origin table) when the module loads. A top-level import
+here would be a genuine circular import; inside the function body it resolves
+the first time the builder actually runs.
 """

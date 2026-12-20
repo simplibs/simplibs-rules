@@ -11,9 +11,10 @@ from simplibs.exception.testing import (
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.logic import NotIn
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_not_in_contract(subtests):
+def test_not_in_contract(subtests: Any) -> None:
     """Verify the complete contract of the NotIn rule (non-strict mode)."""
     forbidden = ["banned", "suspended"]
     rule = NotIn(forbidden)
@@ -35,7 +36,7 @@ def test_not_in_contract(subtests):
     )
 
 
-def test_not_in_strict_mode(subtests):
+def test_not_in_strict_mode(subtests: Any) -> None:
     """Verify strict type enforcement for bool vs int distinction in negative checks."""
     forbidden = [1, 0]
 
@@ -60,7 +61,7 @@ def test_not_in_strict_mode(subtests):
         assert bool_strict_rule.is_valid(1) is True
 
 
-def test_not_in_exception_value_present(subtests):
+def test_not_in_exception_value_present(subtests: Any) -> None:
     """Verify diagnosis (ValueError) when value is found in forbidden collection."""
     forbidden = ["admin", "root"]
     rule = NotIn(forbidden)
@@ -72,22 +73,22 @@ def test_not_in_exception_value_present(subtests):
         exception_type=ValidationError,
         label="username",
         value="admin",
-        error_name="NOT_IN_ERROR",
+        error_name="RULES_NOT_IN_ERROR",
         expected="value not in ['admin', 'root']",
         problem="Value 'admin' is forbidden — it appears in ['admin', 'root'].",
         how_to_fix="Provide a value that is not present in ['admin', 'root'].",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_not_in_unhashable_value_is_valid():
+def test_not_in_unhashable_value_is_valid() -> None:
     """Verify that an unhashable value passes as valid for NotIn (cannot be present in set)."""
     rule = NotIn({1, 2, 3})
     assert rule.is_valid([1, 2]) is True
 
 
-def test_not_in_exception_unhashable_value(subtests):
+def test_not_in_exception_unhashable_value(subtests: Any) -> None:
     """Verify diagnosis (TypeError) directly from build_exception for unhashable value in a set."""
     rule = NotIn({1, 2, 3})
 
@@ -100,15 +101,15 @@ def test_not_in_exception_unhashable_value(subtests):
         exc=exc,
         label="item",
         value=[1, 2],
-        error_name="NOT_IN_ERROR",
+        error_name="RULES_NOT_IN_ERROR",
         expected="value not in {1, 2, 3}",
         problem="Value [1, 2] of type 'list' cannot be checked against container 'set'.",
         how_to_fix="Provide a hashable value or a compatible container.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
     )
 
 
-def test_not_in_describe():
+def test_not_in_describe() -> None:
     """Verify the description phrase for excluded collections."""
     assert NotIn(["a", "b"]).describe() == "not one of ['a', 'b']"
     assert NotIn(list(range(100))).describe() == "not one of list(size=100)"

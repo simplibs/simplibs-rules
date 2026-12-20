@@ -7,13 +7,14 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.comparisons import InRange
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 # ==============================================================================
 # 1. CONTRACT TEST (Master Contract)
 # ==============================================================================
 
-def test_in_range_contract(subtests):
+def test_in_range_contract(subtests: Any) -> None:
     """Verify the complete contract of InRange rule using master orchestrator."""
     rule = InRange(1, 10)
 
@@ -37,7 +38,7 @@ def test_in_range_contract(subtests):
 # 2. DETAILED DIAGNOSTIC CARD TEST
 # ==============================================================================
 
-def test_in_range_out_of_bounds_exception(subtests):
+def test_in_range_out_of_bounds_exception(subtests: Any) -> None:
     """Verify diagnosis (ValueError) when value lies outside defined range."""
     rule = InRange(10, 20, include_min=True, include_max=False)
 
@@ -48,16 +49,16 @@ def test_in_range_out_of_bounds_exception(subtests):
         exception_type=ValidationError,
         label="score",
         value=25,
-        error_name="IN_RANGE_ERROR",
+        error_name="RULES_IN_RANGE_ERROR",
         expected="value in range 10 to 20",
         problem="Value 25 falls outside the expected range [10, 20).",
         how_to_fix="Provide a value within the range [10, 20).",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_in_range_incomparable_type_exception(subtests):
+def test_in_range_incomparable_type_exception(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when input type cannot be compared to bounds."""
     rule = InRange(1, 10)
 
@@ -68,11 +69,12 @@ def test_in_range_incomparable_type_exception(subtests):
         exception_type=ValidationError,
         label="count",
         value="text",
-        error_name="IN_RANGE_ERROR",
+        error_name="RULES_IN_RANGE_ERROR",
         expected="value in range 1 to 10",
         problem="Cannot compare 'str' ('text') with range bounds 'int' (1) and 'int' (10).",
         how_to_fix="Provide a value of a type comparable with 'int'.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
+        verbose=False,
     )
 
 
@@ -80,7 +82,7 @@ def test_in_range_incomparable_type_exception(subtests):
 # 3. SPECIFIC EDGE CASES & INCLUSIVITY
 # ==============================================================================
 
-def test_in_range_inclusivity_variations():
+def test_in_range_inclusivity_variations() -> None:
     """Verify all combinations of include_min and include_max."""
     # Exclusive on both ends: (5, 10)
     rule_exclusive = InRange(5, 10, include_min=False, include_max=False)
@@ -100,7 +102,7 @@ def test_in_range_inclusivity_variations():
     assert rule_max_only.is_valid(10) is True
 
 
-def test_in_range_describe():
+def test_in_range_describe() -> None:
     """Verify the description phrase for different bracket configurations."""
     assert InRange(1, 10).describe() == "in [1, 10]"
     assert InRange(1, 10, include_min=False, include_max=False).describe() == "in (1, 10)"

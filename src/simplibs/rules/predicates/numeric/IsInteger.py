@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsInteger(Rule):
@@ -52,14 +53,14 @@ class IsInteger(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_INTEGER_ERROR",
+            error_name="RULES_IS_INTEGER_ERROR",
             label=value_name,
             expected="an integer",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -68,17 +69,6 @@ class IsInteger(Rule):
 # ----------------------------------------------------------------------
 is_integer = IsInteger().is_valid
 
-
-def is_non_negative_integer(value: Any) -> bool:
-    """Return True if the tested value satisfies the rule, otherwise False.
-
-    Params:
-        value: Any
-
-    Return:
-        bool
-    """
-    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 
 
 _DESIGN_NOTES = """
@@ -100,7 +90,7 @@ excluding `bool`.
 
 ## 2. Exception Card Design
 
-* **Error Classification:** Uses `IS_INTEGER_ERROR` wrapping a
+* **Error Classification:** Uses `RULES_IS_INTEGER_ERROR` wrapping a
   `TypeError`.
 * **Fix Guidance:** Clarifies that booleans are excluded.
 

@@ -15,13 +15,14 @@ from simplibs.rules.containers import AllOf, AnyOf, Compose, ForEach
 from simplibs.rules.predicates.numeric import IsInteger
 from simplibs.rules.predicates.comparisons import GreaterThan
 from simplibs.rules.predicates.introspection import IsReiterable
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 # ==============================================================================
 # 1. MASTER CONTRACT TEST
 # ==============================================================================
 
-def test_for_each_contract(subtests):
+def test_for_each_contract(subtests: Any) -> None:
     """Verify the complete contract of ForEach using the master orchestrator."""
     # All elements in collections must be integers > 0
     rule = ForEach(GreaterThan(0))
@@ -57,7 +58,7 @@ def test_for_each_contract(subtests):
 # 2. DIAGNOSTIC CARD TEST & INDEXING
 # ==============================================================================
 
-def test_for_each_delegates_to_child_exception_with_index(subtests):
+def test_for_each_delegates_to_child_exception_with_index(subtests: Any) -> None:
     """Verify that ForEach propagates exception from failed item with proper index in label."""
     rule = ForEach(IsInteger())
 
@@ -74,7 +75,7 @@ def test_for_each_delegates_to_child_exception_with_index(subtests):
     )
 
 
-def test_for_each_non_iterable_value_delegates_to_is_iterable(subtests):
+def test_for_each_non_iterable_value_delegates_to_is_iterable(subtests: Any) -> None:
     """Verify that non-iterable values delegate exception construction to IsIterable()."""
     rule = ForEach(IsInteger())
 
@@ -86,8 +87,8 @@ def test_for_each_non_iterable_value_delegates_to_is_iterable(subtests):
         exception_type=ValidationError,
         label="payload",
         value=123,
-        error_name="IS_ITERABLE_ERROR",
-        exception=TypeError,
+        error_name="RULES_IS_ITERABLE_ERROR",
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
@@ -96,7 +97,7 @@ def test_for_each_non_iterable_value_delegates_to_is_iterable(subtests):
 # 3. EDGE CASES & BEHAVIOR
 # ==============================================================================
 
-def test_for_each_with_plain_callable_predicate():
+def test_for_each_with_plain_callable_predicate() -> None:
     """Verify functionality with a plain function / lambda expression instead of a Rule instance."""
     rule = ForEach(lambda x: isinstance(x, str) and x.startswith("a"))
 
@@ -104,16 +105,16 @@ def test_for_each_with_plain_callable_predicate():
     assert rule.is_valid(["apple", "banana"]) is False
 
 
-def test_for_each_unreachable_fallback():
-    """Verify fallback exception (FOR_EACH_UNREACHABLE_ERROR) when build_exception is called directly unexpectedly."""
+def test_for_each_unreachable_fallback() -> None:
+    """Verify fallback exception (RULES_FOR_EACH_UNREACHABLE_ERROR) when build_exception is called directly unexpectedly."""
     rule = ForEach(IsInteger())
 
     # Manually calling build_exception with a valid collection where no item fails:
     exc = rule.build_exception([1, 2, 3], value_name="valid_list")
 
     assert isinstance(exc, ValidationError)
-    assert exc.error_name == "FOR_EACH_UNREACHABLE_ERROR"
-    assert exc.exception is RuntimeError
+    assert exc.error_name == "RULES_FOR_EACH_UNREACHABLE_ERROR"
+    assert exc.exception == (SimplibsRulesError, RuntimeError)
 
 
 # ==============================================================================
@@ -132,7 +133,7 @@ def is_c(value: Any) -> bool:
     return True
 
 
-def test_for_each_describe(subtests):
+def test_for_each_describe(subtests: Any) -> None:
     """Verify that ForEach describes itself as 'each <rule>', parenthesizing compound operands."""
 
     with subtests.test("simple operand"):
@@ -148,7 +149,7 @@ def test_for_each_describe(subtests):
         assert ForEach(Compose(str.strip, is_a)).describe() == "each (after strip: is_a)"
 
 
-def test_for_each_consumes_a_one_shot_iterator():
+def test_for_each_consumes_a_one_shot_iterator() -> None:
     """Document the behavior: ForEach walks the value, so a generator is exhausted afterwards.
 
     This is why Iterable[T] puts IsReiterable in front of ForEach (see build_elements_rule).
@@ -160,7 +161,7 @@ def test_for_each_consumes_a_one_shot_iterator():
     assert list(generator) == []
 
 
-def test_for_each_behind_is_reiterable_guard_leaves_iterators_untouched():
+def test_for_each_behind_is_reiterable_guard_leaves_iterators_untouched() -> None:
     """Verify the guard pattern: IsReiterable & ForEach rejects an iterator before it is walked."""
     rule = AllOf(IsReiterable(), ForEach(IsInteger()))
     generator = (x for x in range(3))
@@ -170,3 +171,33 @@ def test_for_each_behind_is_reiterable_guard_leaves_iterators_untouched():
 
     assert rule.is_valid([1, 2, 3]) is True
     assert rule.is_valid([1, "2"]) is False
+
+
+def test_for_each_consumed_iterator_reports_what_happened() -> None:
+    """Verify a failing one-shot iterator gets a clear card, not the 'unreachable' one.
+
+    is_valid consumes the iterator, so build_exception cannot find the failing item.
+    """
+    rule = ForEach(IsInteger())
+    iterator = iter([1, "a", 3])
+
+    assert rule.is_valid(iterator) is False
+
+    exc = rule.build_exception(iterator, value_name="values")
+
+    assert isinstance(exc, ValidationError)
+    assert exc.error_name == "RULES_FOR_EACH_CONSUMED_ITERATOR_ERROR"
+    assert exc.exception == (SimplibsRulesError, TypeError)
+    assert exc.label == "values"
+    assert "one-shot iterator" in str(exc.problem)
+
+
+def test_for_each_reiterable_value_still_names_the_failing_item() -> None:
+    """Verify containers (not iterators) keep the exact index-labelled card."""
+    rule = ForEach(IsInteger())
+
+    exc = rule.build_exception([1, "a", 3], value_name="values")
+
+    assert exc.error_name != "RULES_FOR_EACH_CONSUMED_ITERATOR_ERROR"
+    assert exc.label == "values[1]"
+    assert exc.value == "a"

@@ -3,6 +3,7 @@ import math
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsNan(Rule):
@@ -66,14 +67,14 @@ class IsNan(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_NAN_ERROR",
+            error_name="RULES_IS_NAN_ERROR",
             label=value_name,
             expected=expected,
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -92,7 +93,7 @@ Not-a-Number (`float('nan')`).
   Requires `isinstance(value, float)` and `math.isnan(value)`.
 * **Dual Diagnostic Path (`build_exception`):**
   * `TypeError` when the evaluated input is not a `float`.
-  * `ValueError` (`IS_NAN_ERROR`) when the float input is a regular
+  * `ValueError` (`RULES_IS_NAN_ERROR`) when the float input is a regular
     non-NaN float.
 
 ---
@@ -102,7 +103,7 @@ Not-a-Number (`float('nan')`).
 * **Type Failures:** Non-float inputs format problem/fix strings as
   `TypeError`.
 * **Value Failures:** Regular float inputs format problem/fix strings as
-  `ValueError` (`IS_NAN_ERROR`).
+  `ValueError` (`RULES_IS_NAN_ERROR`).
 
 ---
 

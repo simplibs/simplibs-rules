@@ -70,6 +70,9 @@ Value must be a boolean — `True` or `False`, and nothing else.
 **Parameters:**
 * *(none — takes only `self`)*
 
+**Raises:**
+* `ValidationError` (`RULES_IS_BOOL_ERROR`): The value fails the check — value must be a boolean (True or False).
+
 **Example usage:**
 ```python
 validate(value, IsBool())
@@ -93,6 +96,9 @@ Value must be an `int` — explicitly excluding `bool`.
 
 **Parameters:**
 * *(none — takes only `self`)*
+
+**Raises:**
+* `ValidationError` (`RULES_IS_INTEGER_ERROR`): The value fails the check — value must be an integer (not bool).
 
 **Example usage:**
 ```python
@@ -121,6 +127,9 @@ Value must be a `float`.
 **Parameters:**
 * *(none — takes only `self`)*
 
+**Raises:**
+* `ValidationError` (`RULES_IS_FLOAT_ERROR`): The value fails the check — value must be a float.
+
 **Example usage:**
 ```python
 validate(value, IsFloat())
@@ -148,6 +157,9 @@ Value must be a `decimal.Decimal`.
 **Parameters:**
 * *(none — takes only `self`)*
 
+**Raises:**
+* `ValidationError` (`RULES_IS_DECIMAL_ERROR`): The value fails the check — value must be a decimal.Decimal.
+
 **Example usage:**
 ```python
 validate(value, IsDecimal())
@@ -172,6 +184,9 @@ explicitly excluding `bool`. The broadest numeric umbrella in this package.
 
 **Parameters:**
 * *(none — takes only `self`)*
+
+**Raises:**
+* `ValidationError` (`RULES_IS_NUMBER_ERROR`): The value fails the check — value must be a number (int, float, complex, Decimal — booleans excluded).
 
 **Example usage:**
 ```python
@@ -203,6 +218,9 @@ ordinary number," not the full numeric tower.
 **Parameters:**
 * *(none — takes only `self`)*
 
+**Raises:**
+* `ValidationError` (`RULES_IS_PRIMITIVE_NUMBER_ERROR`): The value fails the check — value must be a primitive numeric type (int or float — booleans excluded).
+
 **Example usage:**
 ```python
 validate(value, IsPrimitiveNumber())
@@ -230,6 +248,9 @@ Numeric value must equal zero — accepts any type `IsNumber` would (`int`, `flo
 
 **Parameters:**
 * *(none — takes only `self`)*
+
+**Raises:**
+* `ValidationError` (`RULES_IS_ZERO_ERROR`): The value fails the check — numeric value must equal zero.
 
 **Example usage:**
 ```python
@@ -261,6 +282,9 @@ requires a float-compatible argument).
 **Parameters:**
 * *(none — takes only `self`)*
 
+**Raises:**
+* `ValidationError` (`RULES_IS_NAN_ERROR`): The value fails the check — value must be a float NaN.
+
 **Example usage:**
 ```python
 validate(value, IsNan())
@@ -291,6 +315,9 @@ the same `isinstance(value, float)` gate as `IsNan`.
 
 **Parameters:**
 * *(none — takes only `self`)*
+
+**Raises:**
+* `ValidationError` (`RULES_IS_INFINITY_ERROR`): The value fails the check — value must be positive or negative infinity.
 
 **Example usage:**
 ```python
@@ -327,6 +354,10 @@ validation.
 * `decimal_places` (*int*): Number of decimal places to round both the value and
   `math.pi` to before comparing. Must be a non-negative integer (validated at
   construction).
+
+**Raises:**
+* `ValidationError` (`RULES_IS_PI_ERROR`): The value fails the check — value must equal math.pi when rounded to `decimal_places` decimals.
+* `ParamError` (`RULES_PARAM_NOT_NON_NEGATIVE_INT_ERROR`): A parameter is not an `int` (`TypeError`) or is negative (`ValueError`).
 
 **Example usage:**
 ```python
@@ -365,6 +396,9 @@ Value must be an even integer — explicitly excluding `bool`.
 **Parameters:**
 * *(none — takes only `self`)*
 
+**Raises:**
+* `ValidationError` (`RULES_IS_EVEN_ERROR`): The value fails the check — value must be an even integer (not bool).
+
 **Example usage:**
 ```python
 validate(value, IsEven())
@@ -396,6 +430,9 @@ Value must be a finite primitive number (`int` or `float`) — explicitly exclud
 **Parameters:**
 
 * *(none — takes only `self`)*
+
+**Raises:**
+* `ValidationError` (`RULES_IS_FINITE_ERROR`): The value fails the check — value must be a primitive number (int or float, excluding bool) that is.
 
 **Example usage:**
 
@@ -429,6 +466,9 @@ Value must be an odd integer — explicitly excluding `bool`.
 **Parameters:**
 
 * *(none — takes only `self`)*
+
+**Raises:**
+* `ValidationError` (`RULES_IS_ODD_ERROR`): The value fails the check — value must be an odd integer (not bool).
 
 **Example usage:**
 

@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import (
@@ -9,6 +10,7 @@ from simplibs.exception import ParamError
 from simplibs.rules.predicates._init_validators.shared_validators import (
     validate_param_is_integer,
 )
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 # ---------------------------------------------------------
@@ -24,7 +26,7 @@ from simplibs.rules.predicates._init_validators.shared_validators import (
         ("CustomRule", "limit", 100),
     ],
 )
-def test_valid_values(subtests, rule_name, param_name, value) -> None:
+def test_valid_values(subtests: Any, rule_name: Any, param_name: Any, value: Any) -> None:
     """Test happy path when value is strictly an integer."""
 
     assert_function_valid_input(
@@ -72,7 +74,7 @@ def test_valid_values(subtests, rule_name, param_name, value) -> None:
         ),
     ],
 )
-def test_invalid_values(subtests, rule_name, param_name, value, fix, example) -> None:
+def test_invalid_values(subtests: Any, rule_name: Any, param_name: Any, value: Any, fix: Any, example: Any) -> None:
     """Test that non-integer values or booleans raise ParamError wrapping TypeError."""
 
     assert_exception_function(
@@ -80,7 +82,7 @@ def test_invalid_values(subtests, rule_name, param_name, value, fix, example) ->
         validate_param_is_integer,
         invalid_params=(rule_name, param_name, value),
         exception_type=ParamError,
-        error_name="PARAM_NOT_TYPE_ERROR",
+        error_name="RULES_PARAM_NOT_TYPE_ERROR",
         label=f"{rule_name}.{param_name}",
         expected="non-zero integer",
         value=value,
@@ -89,6 +91,6 @@ def test_invalid_values(subtests, rule_name, param_name, value, fix, example) ->
             fix,
             f"Example: {example}",
         ),
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )

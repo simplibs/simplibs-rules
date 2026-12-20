@@ -15,13 +15,14 @@ from simplibs.rules.containers import AllOf, AnyOf, NoneOf
 from simplibs.rules.predicates.numeric import IsInteger, IsZero
 from simplibs.rules.predicates.strings import IsString
 from simplibs.rules.predicates.checkers import IsNone
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 # ==============================================================================
 # 1. MASTER CONTRACT TEST
 # ==============================================================================
 
-def test_none_of_contract(subtests):
+def test_none_of_contract(subtests: Any) -> None:
     """Verify the complete contract of NoneOf using the master orchestrator."""
     rule = NoneOf(IsInteger(), IsString())
 
@@ -43,7 +44,7 @@ def test_none_of_contract(subtests):
 # 2. DIAGNOSTIC CARD TEST
 # ==============================================================================
 
-def test_none_of_single_matched_rule_exception(subtests):
+def test_none_of_single_matched_rule_exception(subtests: Any) -> None:
     """Verify detailed exception structure when a value violates exactly one rule."""
     # Expected texts are built from describe(), so the test stays valid
     # whenever a predicate changes its description.
@@ -57,16 +58,16 @@ def test_none_of_single_matched_rule_exception(subtests):
         exception_type=ValidationError,
         label="status_code",
         value=0,
-        error_name="NONE_OF_ERROR",
+        error_name="RULES_NONE_OF_ERROR",
         expected=f"value satisfying none of: {zero.describe()}, {none.describe()}",
         problem=f"Value unexpectedly satisfied forbidden rule(s): {zero.describe()}.",
         how_to_fix=f"Modify the value so that it does not match any of: {zero.describe()}, {none.describe()}.",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_none_of_multiple_matched_rules_exception(subtests):
+def test_none_of_multiple_matched_rules_exception(subtests: Any) -> None:
     """Verify detailed exception structure when a value violates multiple rules simultaneously."""
     # 0 is both IsZero and IsInteger
     zero, integer = IsZero(), IsInteger()
@@ -79,11 +80,11 @@ def test_none_of_multiple_matched_rules_exception(subtests):
         exception_type=ValidationError,
         label="count",
         value=0,
-        error_name="NONE_OF_ERROR",
+        error_name="RULES_NONE_OF_ERROR",
         expected=f"value satisfying none of: {zero.describe()}, {integer.describe()}",
         problem=f"Value unexpectedly satisfied forbidden rule(s): {zero.describe()}, {integer.describe()}.",
         how_to_fix=f"Modify the value so that it does not match any of: {zero.describe()}, {integer.describe()}.",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
@@ -92,7 +93,7 @@ def test_none_of_multiple_matched_rules_exception(subtests):
 # 3. EDGE CASES & FUNCTIONALITY
 # ==============================================================================
 
-def test_none_of_valid_cases():
+def test_none_of_valid_cases() -> None:
     """Verify that is_valid returns True if the value satisfies none of the rules."""
     rule = NoneOf(IsZero(), IsNone())
 
@@ -101,7 +102,7 @@ def test_none_of_valid_cases():
     assert rule.is_valid(1) is True
 
 
-def test_none_of_with_custom_predicates():
+def test_none_of_with_custom_predicates() -> None:
     """Verify that NoneOf works correctly with standard callable/lambda predicates."""
     rule = NoneOf(lambda x: x > 10, lambda x: x < 0)
 
@@ -127,7 +128,7 @@ def is_c(value: Any) -> bool:
     return True
 
 
-def test_none_of_describe(subtests):
+def test_none_of_describe(subtests: Any) -> None:
     """Verify that NoneOf lists its operands inside 'none of (...)'."""
 
     with subtests.test("simple operands"):

@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import assert_exception_function
@@ -6,6 +7,7 @@ from simplibs.exception import ParamError
 from simplibs.rules.predicates._init_validators.shared_errors import (
     raise_param_missing_error,
 )
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 @pytest.mark.parametrize(
@@ -49,12 +51,12 @@ from simplibs.rules.predicates._init_validators.shared_errors import (
     ],
 )
 def test_raise_param_missing_error_contract(
-    subtests,
-    rule_name,
-    key_suffix,
-    expected,
-    fix,
-    example,
+    subtests: Any,
+    rule_name: Any,
+    key_suffix: Any,
+    expected: Any,
+    fix: Any,
+    example: Any,
 ) -> None:
     """Verify that raise_param_missing_error raises ParamError wrapping ValueError."""
 
@@ -63,7 +65,7 @@ def test_raise_param_missing_error_contract(
         raise_param_missing_error,
         invalid_params=(rule_name, key_suffix),
         exception_type=ParamError,
-        error_name="PARAM_MISSING_ERROR",
+        error_name="RULES_PARAM_MISSING_ERROR",
         label=rule_name,
         expected=expected,
         value=None,
@@ -72,6 +74,6 @@ def test_raise_param_missing_error_contract(
             fix,
             f"Example: {example}",
         ),
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )

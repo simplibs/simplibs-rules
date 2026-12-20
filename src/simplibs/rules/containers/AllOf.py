@@ -2,6 +2,7 @@ from typing import Any, Callable
 from simplibs.exception import ValidationError
 # Outers
 from ..base_class import Rule
+from ..exceptions import SimplibsRulesError
 # Inners
 from ._helpers import as_predicate, build_child_exception, describe_rule
 from .AnyOf import AnyOf
@@ -87,14 +88,14 @@ class AllOf(Rule):
 
         # 2. Fallback (build exception if all rules unexpectedly passed)
         return ValidationError(
-            error_name="ALL_OF_UNREACHABLE_ERROR",
+            error_name="RULES_ALL_OF_UNREACHABLE_ERROR",
             label=value_name,
             expected="value satisfying all rules",
             value=value,
             problem="All rules unexpectedly passed during error construction.",
             context=context,
             how_to_fix=("Check validation logic state.",),
-            exception=RuntimeError,
+            exception=(SimplibsRulesError, RuntimeError),
         )
 
 

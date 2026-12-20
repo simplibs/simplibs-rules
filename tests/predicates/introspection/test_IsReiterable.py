@@ -8,6 +8,7 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.introspection import IsReiterable
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 def _generator():
@@ -45,7 +46,7 @@ class _LegacySequence:
 # 1. MASTER CONTRACT TEST
 # ==============================================================================
 
-def test_is_reiterable_contract(subtests):
+def test_is_reiterable_contract(subtests: Any) -> None:
     """Verify the complete contract of the IsReiterable rule."""
     rule = IsReiterable()
 
@@ -72,7 +73,7 @@ def test_is_reiterable_contract(subtests):
 # 2. DIAGNOSTIC CARDS
 # ==============================================================================
 
-def test_is_reiterable_exception_not_iterable(subtests):
+def test_is_reiterable_exception_not_iterable(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when value is not iterable at all."""
     rule = IsReiterable()
 
@@ -83,16 +84,16 @@ def test_is_reiterable_exception_not_iterable(subtests):
         exception_type=ValidationError,
         label="items",
         value=123,
-        error_name="IS_REITERABLE_ERROR",
+        error_name="RULES_IS_REITERABLE_ERROR",
         expected="re-iterable value (e.g. list, tuple, set), not a one-shot iterator",
         problem="Value 123 of type 'int' is not iterable.",
         how_to_fix="Provide a re-iterable container (e.g., list, tuple, set).",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_is_reiterable_exception_one_shot_iterator(subtests):
+def test_is_reiterable_exception_one_shot_iterator(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when value is a one-shot iterator."""
     rule = IsReiterable()
     generator = _generator()
@@ -104,7 +105,7 @@ def test_is_reiterable_exception_one_shot_iterator(subtests):
         exception_type=ValidationError,
         label="items",
         value=generator,
-        error_name="IS_REITERABLE_ERROR",
+        error_name="RULES_IS_REITERABLE_ERROR",
         expected="re-iterable value (e.g. list, tuple, set), not a one-shot iterator",
         problem=(
             "Value of type 'generator' is a one-shot iterator: checking its items "
@@ -114,7 +115,7 @@ def test_is_reiterable_exception_one_shot_iterator(subtests):
             "Pass a list, tuple or set (e.g. list(value)) instead of the iterator, "
             "or annotate the parameter as plain Iterable (without an item type)."
         ),
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
@@ -123,7 +124,7 @@ def test_is_reiterable_exception_one_shot_iterator(subtests):
 # 3. BEHAVIOR
 # ==============================================================================
 
-def test_is_reiterable_never_touches_the_value():
+def test_is_reiterable_never_touches_the_value() -> None:
     """Verify validating (or failing) never advances an iterator."""
     rule = IsReiterable()
     generator = _generator()
@@ -133,21 +134,21 @@ def test_is_reiterable_never_touches_the_value():
     assert list(generator) == [1, 2]
 
 
-def test_is_reiterable_file_objects_are_one_shot():
+def test_is_reiterable_file_objects_are_one_shot() -> None:
     """Verify file-like objects (iterators over lines) are rejected."""
     assert IsReiterable().is_valid(io.StringIO("a\nb")) is False
 
 
-def test_is_reiterable_class_object_is_not_a_value():
+def test_is_reiterable_class_object_is_not_a_value() -> None:
     """Verify a class object is not treated as an iterable value."""
     assert IsReiterable().is_valid(list) is False
 
 
-def test_is_reiterable_legacy_getitem_protocol_is_not_recognized():
+def test_is_reiterable_legacy_getitem_protocol_is_not_recognized() -> None:
     """Verify objects iterable only via __getitem__ are not accepted (ABC check, same as IsInstance(Iterable))."""
     assert IsReiterable().is_valid(_LegacySequence()) is False
 
 
-def test_is_reiterable_describe():
+def test_is_reiterable_describe() -> None:
     """Verify the description phrase."""
     assert IsReiterable().describe() == "re-iterable"

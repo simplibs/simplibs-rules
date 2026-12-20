@@ -58,6 +58,9 @@ Value must be strictly equal (`==`) to a given target.
 **Parameters:**
 * `expected_value` (*Any*): The value to compare against.
 
+**Raises:**
+* `ValidationError` (`RULES_EQUALS_ERROR`): The value fails the check — value must be strictly equal to the expected target.
+
 **Example usage:**
 ```python
 validate(value, Equals("active"))
@@ -82,6 +85,9 @@ Value must **not** be equal (`!=`) to a given forbidden value.
 **Parameters:**
 * `forbidden` (*Any*): The value the input must not equal.
 
+**Raises:**
+* `ValidationError` (`RULES_NOT_EQUALS_ERROR`): The value fails the check — value must not be equal (!=) to a specific object.
+
 **Example usage:**
 ```python
 validate(value, NotEquals(0))
@@ -105,6 +111,9 @@ Value must be strictly greater than (`>`) a given threshold.
 
 **Parameters:**
 * `threshold` (*Any*): The value to compare against.
+
+**Raises:**
+* `ValidationError` (`RULES_GREATER_THAN_ERROR`): The value fails the check — value must be strictly greater than the given threshold.
 
 **Example usage:**
 ```python
@@ -133,6 +142,9 @@ Value must be greater than or equal to (`>=`) a given threshold.
 **Parameters:**
 * `threshold` (*Any*): The value to compare against.
 
+**Raises:**
+* `ValidationError` (`RULES_GREATER_OR_EQUAL_ERROR`): The value fails the check — value must be greater than or equal to the given threshold.
+
 **Example usage:**
 ```python
 validate(value, GreaterOrEqual(0))
@@ -160,6 +172,9 @@ Value must be strictly less than (`<`) a given threshold.
 **Parameters:**
 * `threshold` (*Any*): The value to compare against.
 
+**Raises:**
+* `ValidationError` (`RULES_LESS_THAN_ERROR`): The value fails the check — value must be strictly less than the given threshold.
+
 **Example usage:**
 ```python
 validate(value, LessThan(100))
@@ -186,6 +201,9 @@ Value must be less than or equal to (`<=`) a given threshold.
 
 **Parameters:**
 * `threshold` (*Any*): The value to compare against.
+
+**Raises:**
+* `ValidationError` (`RULES_LESS_OR_EQUAL_ERROR`): The value fails the check — value must be less than or equal to the given threshold.
 
 **Example usage:**
 ```python
@@ -220,6 +238,11 @@ letting an unrelated `TypeError` surface.
 * `max_val` (*Any*): The upper boundary.
 * `include_min` (*bool*, default `True`): Whether `min_val` itself is an accepted value.
 * `include_max` (*bool*, default `True`): Whether `max_val` itself is an accepted value.
+
+**Raises:**
+* `ValidationError` (`RULES_IN_RANGE_ERROR`): The value fails the check — value must fall within the specified numerical or ordinal range.
+* `ParamError` (`RULES_BOUNDS_INVERTED_ERROR`): A lower bound is greater than the upper bound.
+* `ParamError` (`RULES_INCOMPARABLE_RANGE_BOUNDS_ERROR`): The bounds of a range cannot be compared with each other.
 
 **Example usage:**
 ```python

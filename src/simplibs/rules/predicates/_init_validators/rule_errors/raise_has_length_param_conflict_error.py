@@ -1,11 +1,14 @@
+from typing import NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRulesError
 
 
 def raise_has_length_param_conflict_error(
     length: int | None,
     min_length: int | None,
     max_length: int | None,
-) -> None:
+) -> NoReturn:
     """Raise a ParamError tailored to a parameter conflict in the HasLength rule."""
 
     # 1. Prepare data (identify the exact names of the conflicting parameters)
@@ -19,7 +22,7 @@ def raise_has_length_param_conflict_error(
 
     # 2. Build and raise the exception
     raise ParamError(
-        error_name="PARAM_CONFLICT_ERROR",
+        error_name="RULES_PARAM_CONFLICT_ERROR",
         label="HasLength.length",
         expected="either 'length' or 'min_length'/'max_length', not both",
         value={"length": length, "min_length": min_length, "max_length": max_length},
@@ -28,7 +31,7 @@ def raise_has_length_param_conflict_error(
             "Specify either 'length' for exact match OR 'min_length'/'max_length' for a range, do not mix them.",
             "Example: HasLength(length=5) OR HasLength(min_length=1, max_length=10)",
         ),
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
     )
 
 

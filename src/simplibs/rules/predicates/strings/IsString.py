@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsString(Rule):
@@ -49,14 +50,14 @@ class IsString(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_STRING_ERROR",
+            error_name="RULES_IS_STRING_ERROR",
             label=value_name,
             expected="a string",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -65,17 +66,6 @@ class IsString(Rule):
 # ----------------------------------------------------------------------
 is_string = IsString().is_valid
 
-
-def is_non_empty_string(value: Any) -> bool:
-    """Return True if the tested value is a non-empty string, otherwise False.
-
-    Params:
-        value: Any
-
-    Return:
-        bool
-    """
-    return isinstance(value, str) and bool(value.strip())
 
 
 _DESIGN_NOTES = """
@@ -96,7 +86,7 @@ The `IsString` rule validates that an input value is an instance of `str`.
 
 ## 2. Exception Card Design
 
-* **Error Classification:** Uses `IS_STRING_ERROR` wrapping a `TypeError`.
+* **Error Classification:** Uses `RULES_IS_STRING_ERROR` wrapping a `TypeError`.
 * **Fix Guidance:** Clarifies that a string (`str`) value must be provided.
 
 ---

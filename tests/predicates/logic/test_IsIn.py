@@ -7,9 +7,10 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.logic import IsIn
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_is_in_contract(subtests):
+def test_is_in_contract(subtests: Any) -> None:
     """Verify the complete contract of the IsIn rule (non-strict mode)."""
     options = [1, 2, "admin", None]
     rule = IsIn(options)
@@ -31,7 +32,7 @@ def test_is_in_contract(subtests):
     )
 
 
-def test_is_in_strict_mode(subtests):
+def test_is_in_strict_mode(subtests: Any) -> None:
     """Verify strict type enforcement for bool vs int distinction."""
     options = [1, 0]
 
@@ -56,7 +57,7 @@ def test_is_in_strict_mode(subtests):
         assert bool_strict_rule.is_valid(1) is False
 
 
-def test_is_in_exception_value_missing(subtests):
+def test_is_in_exception_value_missing(subtests: Any) -> None:
     """Verify diagnosis (ValueError) when value is missing from collection."""
     options = ["draft", "published"]
     rule = IsIn(options)
@@ -68,16 +69,16 @@ def test_is_in_exception_value_missing(subtests):
         exception_type=ValidationError,
         label="status",
         value="archived",
-        error_name="IS_IN_ERROR",
+        error_name="RULES_IS_IN_ERROR",
         expected="one of ['draft', 'published']",
         problem="Value 'archived' is not one of ['draft', 'published'].",
         how_to_fix="Provide a value contained in ['draft', 'published'].",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_is_in_exception_unhashable_value(subtests):
+def test_is_in_exception_unhashable_value(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when value is unhashable against a set."""
     options = {1, 2, 3}
     rule = IsIn(options)
@@ -89,16 +90,16 @@ def test_is_in_exception_unhashable_value(subtests):
         exception_type=ValidationError,
         label="payload",
         value=[1, 2],
-        error_name="IS_IN_ERROR",
+        error_name="RULES_IS_IN_ERROR",
         expected="one of {1, 2, 3}",
         problem="Value [1, 2] of type 'list' cannot be looked up in container 'set'.",
         how_to_fix="Provide a hashable value (e.g. tuple instead of list) or a compatible container.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_is_in_large_container_truncation(subtests):
+def test_is_in_large_container_truncation(subtests: Any) -> None:
     """Verify representation truncation for large containers (>60 characters)."""
     large_list = list(range(100))
     rule = IsIn(large_list)
@@ -110,16 +111,16 @@ def test_is_in_large_container_truncation(subtests):
         exception_type=ValidationError,
         label="id",
         value=999,
-        error_name="IS_IN_ERROR",
+        error_name="RULES_IS_IN_ERROR",
         expected="one of list(size=100)",
         problem="Value 999 is not one of list(size=100).",
         how_to_fix="Provide a value contained in list(size=100).",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_is_in_describe():
+def test_is_in_describe() -> None:
     """Verify the description phrase for collection memberships."""
     assert IsIn(["a", "b"]).describe() == "one of ['a', 'b']"
     assert IsIn(list(range(100))).describe() == "one of list(size=100)"

@@ -1,5 +1,7 @@
-from typing import Any
+from typing import Any, NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRulesError
 
 _PARAM_CONFIG: dict[str, dict[str, str]] = {
     "InRange": {
@@ -14,7 +16,7 @@ def raise_param_min_max_incomparable_error(
     rule_name: str,
     min_val: Any,
     max_val: Any,
-) -> None:
+) -> NoReturn:
     """Unconditionally raise a ParamError (TypeError) for incomparable boundary types."""
 
     # 1. Prepare data from configuration based on the rule name
@@ -32,7 +34,7 @@ def raise_param_min_max_incomparable_error(
 
     # 2. Build and raise the exception
     raise ParamError(
-        error_name="INCOMPARABLE_RANGE_BOUNDS_ERROR",
+        error_name="RULES_INCOMPARABLE_RANGE_BOUNDS_ERROR",
         label=f"{rule_name}.{min_label}/{max_label}",
         expected="comparable boundary types",
         value=(min_val, max_val),
@@ -41,7 +43,7 @@ def raise_param_min_max_incomparable_error(
             f"Provide '{min_label}' and '{max_label}' of comparable types.",
             f"Example: {config['example']}",
         ),
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
     )
 
 

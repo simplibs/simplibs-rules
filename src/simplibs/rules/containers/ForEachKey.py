@@ -4,6 +4,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ..base_class import Rule
 from ..predicates.introspection import IsInstance
+from ..exceptions import SimplibsRulesError
 # Inners
 from ._helpers import as_predicate, build_child_exception, describe_rule, format_key_label
 from .AllOf import AllOf
@@ -84,14 +85,14 @@ class ForEachKey(Rule):
 
         # 3. Fallback (build exception if all keys unexpectedly passed)
         return ValidationError(
-            error_name="FOR_EACH_KEY_UNREACHABLE_ERROR",
+            error_name="RULES_FOR_EACH_KEY_UNREACHABLE_ERROR",
             label=value_name,
             expected="mapping with all keys passing the rule",
             value=value,
             problem="All keys unexpectedly passed during error construction.",
             context=context,
             how_to_fix=("Check mapping keys state.",),
-            exception=RuntimeError,
+            exception=(SimplibsRulesError, RuntimeError),
         )
 
 
@@ -144,7 +145,7 @@ to every key of a mapping.
   The card is the exact exception of the sub-rule for the failing key; its
   `value` is the key, not the whole mapping.
 * **Unreachable Fallback:**
-  `FOR_EACH_KEY_UNREACHABLE_ERROR` when no key fails during error construction.
+  `RULES_FOR_EACH_KEY_UNREACHABLE_ERROR` when no key fails during error construction.
 
 ---
 

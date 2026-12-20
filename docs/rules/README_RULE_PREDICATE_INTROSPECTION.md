@@ -69,6 +69,11 @@ passed in its place).
 **Parameters:**
 * `*types` (*type*): One or more types to check against.
 
+**Raises:**
+* `ValidationError` (`RULES_IS_INSTANCE_ERROR`): The value fails the check — value must be an instance of the given type(s).
+* `ParamError` (`RULES_PARAM_MISSING_ERROR`): None of the required parameters was provided.
+* `ParamError` (`RULES_PARAM_NOT_TYPE_ERROR`): A parameter is not a class.
+
 **Example usage:**
 ```python
 validate(value, IsInstance(int))
@@ -95,6 +100,9 @@ foundation `IsSubclass` builds on for its own "is this even a class" guard.
 **Parameters:**
 * *(none — takes only `self`)*
 
+**Raises:**
+* `ValidationError` (`RULES_IS_TYPE_ERROR`): The value fails the check — value must itself be a type (a class object, not an instance).
+
 **Example usage:**
 ```python
 validate(value, IsType())
@@ -120,6 +128,11 @@ rule is about the class *itself*, not about instances of it.
 
 **Parameters:**
 * `*types` (*type*): One or more base types to check inheritance against.
+
+**Raises:**
+* `ValidationError` (`RULES_IS_SUBCLASS_ERROR`): The value fails the check — value must be a subclass of the given type(s).
+* `ParamError` (`RULES_PARAM_MISSING_ERROR`): None of the required parameters was provided.
+* `ParamError` (`RULES_PARAM_NOT_TYPE_ERROR`): A parameter is not a class.
 
 **Example usage:**
 ```python
@@ -154,6 +167,9 @@ A thin wrapper around `dataclasses.is_dataclass`, which already accepts both for
 **Parameters:**
 * *(none — takes only `self`)*
 
+**Raises:**
+* `ValidationError` (`RULES_IS_DATACLASS_ERROR`): The value fails the check — value must be a dataclass (instance or the class itself).
+
 **Example usage:**
 ```python
 validate(value, IsDataclass())
@@ -178,6 +194,9 @@ Value must be callable — a function, method, lambda, class, or any object impl
 
 **Parameters:**
 * *(none — takes only `self`)*
+
+**Raises:**
+* `ValidationError` (`RULES_IS_CALLABLE_ERROR`): The value fails the check — value must be callable.
 
 **Example usage:**
 ```python
@@ -204,6 +223,9 @@ around Python's own `hash()`, which raises `TypeError` on unhashable input (`lis
 
 **Parameters:**
 * *(none — takes only `self`)*
+
+**Raises:**
+* `ValidationError` (`RULES_IS_HASHABLE_ERROR`): The value fails the check — value must be hashable (usable as a dict key / set member).
 
 **Example usage:**
 ```python
@@ -233,6 +255,9 @@ Value must be iterable — usable in a `for` loop, or with functions like `list(
 
 **Parameters:**
 * *(none — takes only `self`)*
+
+**Raises:**
+* `ValidationError` (`RULES_IS_ITERABLE_ERROR`): The value fails the check — value must be iterable.
 
 **Example usage:**
 ```python
@@ -266,6 +291,9 @@ it: the value would reach the validated code exhausted, silently empty.
 **Parameters:**
 * *(none — takes only `self`)*
 
+**Raises:**
+* `ValidationError` (`RULES_IS_REITERABLE_ERROR`): The value fails the check — value must be iterable and safe to iterate more than once (not a one-shot iterator).
+
 **Example usage:**
 ```python
 validate(value, IsReiterable())
@@ -288,7 +316,7 @@ iterator — a rejected generator reaches the caller untouched. Objects iterable
 the legacy `__getitem__` protocol are not recognized, matching `IsInstance(Iterable)` used
 by the typing layer.
 
-On failure, the diagnostic (`IS_REITERABLE_ERROR`, `TypeError`) distinguishes two mistakes:
+On failure, the diagnostic (`RULES_IS_REITERABLE_ERROR`, `TypeError`) distinguishes two mistakes:
 a value that is not iterable at all, and a one-shot iterator — the latter explains that
 checking its items would consume it and suggests passing a list/tuple/set, or annotating
 the parameter as plain `Iterable`.
@@ -306,6 +334,10 @@ Validates at construction that `attr_name` is actually a string.
 
 **Parameters:**
 * `attr_name` (*str*): The attribute name to check for.
+
+**Raises:**
+* `ValidationError` (`RULES_ATTRIBUTE_ERROR`): The value fails the check — value must have the given attribute.
+* `ParamError` (`RULES_PARAM_NOT_TYPE_ERROR`): A parameter is not a string.
 
 **Example usage:**
 ```python
@@ -338,6 +370,13 @@ construction, not deferred to validation time.
   `min_length`/`max_length`.
 * `min_length` (*int | None*, keyword-only): Minimum allowed length.
 * `max_length` (*int | None*, keyword-only): Maximum allowed length.
+
+**Raises:**
+* `ValidationError` (`RULES_HAS_LENGTH_ERROR`): The value fails the check — value's length must equal `length`, or fall within [min_length, max_length].
+* `ParamError` (`RULES_PARAM_MISSING_ERROR`): None of the required parameters was provided.
+* `ParamError` (`RULES_PARAM_CONFLICT_ERROR`): `length` is combined with `min_length` or `max_length`.
+* `ParamError` (`RULES_PARAM_NOT_NON_NEGATIVE_INT_ERROR`): A parameter is not an `int` (`TypeError`) or is negative (`ValueError`).
+* `ParamError` (`RULES_BOUNDS_INVERTED_ERROR`): A lower bound is greater than the upper bound.
 
 **Example usage:**
 ```python

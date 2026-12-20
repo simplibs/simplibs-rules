@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import (
@@ -24,7 +25,7 @@ from simplibs.rules.containers._init_validators import (
         ("validator", str.isalpha),
     ],
 )
-def test_valid_values(subtests, param_name, value) -> None:
+def test_valid_values(subtests: Any, param_name: Any, value: Any) -> None:
     """Test happy path when value is callable."""
 
     assert_function_valid_input(
@@ -58,7 +59,7 @@ def test_valid_values(subtests, param_name, value) -> None:
         ),
     ],
 )
-def test_invalid_values(subtests, param_name, value, expected, fix, example) -> None:
+def test_invalid_values(subtests: Any, param_name: Any, value: Any, expected: Any, fix: Any, example: Any) -> None:
     """Test that non-callable parameters raise ParamError."""
 
     assert_exception_function(
@@ -66,7 +67,7 @@ def test_invalid_values(subtests, param_name, value, expected, fix, example) -> 
         validate_compose_param_is_callable,
         invalid_params=(param_name, value),
         exception_type=ParamError,
-        error_name="COMPOSE_PARAM_NOT_CALLABLE_ERROR",
+        error_name="RULES_COMPOSE_PARAM_NOT_CALLABLE_ERROR",
         label=f"Compose.{param_name}",
         expected=expected,
         value=value,

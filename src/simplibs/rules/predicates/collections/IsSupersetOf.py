@@ -6,6 +6,7 @@ from ...base_class import Rule
 from ..collections.IsContainer import is_container
 from .._init_validators import raise_param_not_container_error
 from .._helpers import format_container
+from ...exceptions import SimplibsRulesError
 
 
 class IsSupersetOf(Rule):
@@ -110,14 +111,14 @@ class IsSupersetOf(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_SUPERSET_OF_ERROR",
+            error_name="RULES_IS_SUPERSET_OF_ERROR",
             label=value_name,
             expected=f"superset of {ref_str}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -151,7 +152,7 @@ reference).
   Uses internal `if/else` branching to assemble:
   * A `TypeError` when the input is not iterable.
   * A `TypeError` when the input is a one-shot iterator (the check would consume it).
-  * A `ValueError` (`IS_SUPERSET_OF_ERROR`) when the input is missing
+  * A `ValueError` (`RULES_IS_SUPERSET_OF_ERROR`) when the input is missing
     required items, explicitly displaying missing elements
     (`self.reference - set(value)`).
 
@@ -162,7 +163,7 @@ reference).
 * **Type Failures:** Evaluated inputs without `__iter__` support format
   problem/fix strings as `TypeError`.
 * **Superset Failures:** Evaluated iterables missing required items format
-  problem/fix strings as `ValueError` (`IS_SUPERSET_OF_ERROR`), showing
+  problem/fix strings as `ValueError` (`RULES_IS_SUPERSET_OF_ERROR`), showing
   exact missing elements in deterministic sorted order.
 
 ---

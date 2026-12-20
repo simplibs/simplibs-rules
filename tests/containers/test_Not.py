@@ -15,13 +15,14 @@ from simplibs.rules.containers import AllOf, AnyOf, Compose, Not
 from simplibs.rules.predicates.numeric import IsZero
 from simplibs.rules.predicates.strings import IsString
 from simplibs.rules.predicates.checkers import IsNone
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 # ==============================================================================
 # 1. MASTER CONTRACT TEST
 # ==============================================================================
 
-def test_not_contract(subtests):
+def test_not_contract(subtests: Any) -> None:
     """Verify the complete contract of Not using the master orchestrator."""
     rule = Not(IsNone())
 
@@ -45,7 +46,7 @@ def test_not_contract(subtests):
 # 2. DIAGNOSTIC CARD TEST
 # ==============================================================================
 
-def test_not_exception_details(subtests):
+def test_not_exception_details(subtests: Any) -> None:
     """Verify exact diagnostic card details when a value satisfies the forbidden rule."""
     # Expected texts are built from describe(), so the test stays valid
     # whenever a predicate changes its description.
@@ -59,11 +60,11 @@ def test_not_exception_details(subtests):
         exception_type=ValidationError,
         label="counter",
         value=0,
-        error_name="NOT_RULE_ERROR",
+        error_name="RULES_NOT_RULE_ERROR",
         expected=f"value NOT satisfying {zero.describe()}",
         problem=f"Value unexpectedly satisfied forbidden rule/condition: {zero.describe()}.",
         how_to_fix=f"Provide a value that does not satisfy {zero.describe()}.",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
@@ -72,7 +73,7 @@ def test_not_exception_details(subtests):
 # 3. EDGE CASES & FUNCTIONALITY
 # ==============================================================================
 
-def test_not_valid_cases():
+def test_not_valid_cases() -> None:
     """Verify that is_valid returns True for values that do not satisfy the nested rule."""
     rule = Not(IsString())
 
@@ -81,7 +82,7 @@ def test_not_valid_cases():
     assert rule.is_valid("test") is False
 
 
-def test_not_with_custom_predicate():
+def test_not_with_custom_predicate() -> None:
     """Verify that Not works correctly with a plain lambda predicate."""
     rule = Not(lambda x: x > 10)
 
@@ -102,7 +103,7 @@ def is_b(value: Any) -> bool:
     return True
 
 
-def test_not_describe(subtests):
+def test_not_describe(subtests: Any) -> None:
     """Verify that Not describes itself as 'not <rule>', parenthesizing compound operands."""
 
     with subtests.test("simple operand"):

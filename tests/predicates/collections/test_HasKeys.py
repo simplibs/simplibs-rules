@@ -7,13 +7,14 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.collections import HasKeys
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 # ==============================================================================
 # 1. CONTRACT TEST (Master Contract)
 # ==============================================================================
 
-def test_has_keys_contract(subtests):
+def test_has_keys_contract(subtests: Any) -> None:
     """Verify the complete contract of HasKeys rule using master orchestrator."""
     rule = HasKeys("id", "name")
 
@@ -45,7 +46,7 @@ def test_has_keys_contract(subtests):
 # 2. DETAILED DIAGNOSTIC CARD TEST
 # ==============================================================================
 
-def test_has_keys_missing_keys_exception(subtests):
+def test_has_keys_missing_keys_exception(subtests: Any) -> None:
     """Verify diagnosis (KeyError) when dictionary/collection is missing required keys."""
     rule = HasKeys("id", "role", "email")
 
@@ -56,16 +57,16 @@ def test_has_keys_missing_keys_exception(subtests):
         exception_type=ValidationError,
         label="user_data",
         value={"id": 10},
-        error_name="HAS_KEYS_ERROR",
+        error_name="RULES_HAS_KEYS_ERROR",
         expected="mapping with keys ('id', 'role', 'email')",
         problem="Value is missing key(s): ['role', 'email'].",
         how_to_fix="Provide a mapping containing key(s): ['role', 'email'].",
-        exception=KeyError,
+        exception=(SimplibsRulesError, KeyError),
         verbose=False,
     )
 
 
-def test_has_keys_unsupported_lookup_exception(subtests):
+def test_has_keys_unsupported_lookup_exception(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when object does not support key lookup."""
     rule = HasKeys("a", "b")
 
@@ -76,11 +77,11 @@ def test_has_keys_unsupported_lookup_exception(subtests):
         exception_type=ValidationError,
         label="pi",
         value=3.14,
-        error_name="HAS_KEYS_ERROR",
+        error_name="RULES_HAS_KEYS_ERROR",
         expected="mapping with keys ('a', 'b')",
         problem="Value 3.14 of type 'float' does not support key lookup.",
         how_to_fix="Provide a mapping or container that supports the 'in' operator.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
@@ -89,7 +90,7 @@ def test_has_keys_unsupported_lookup_exception(subtests):
 # 3. SPECIFIC EDGE CASES & PARAMETER COUNT
 # ==============================================================================
 
-def test_has_keys_single_and_multiple_arguments():
+def test_has_keys_single_and_multiple_arguments() -> None:
     """Verify functionality when passing single or multiple keys of various types."""
     rule_single = HasKeys("single")
     assert rule_single.is_valid({"single": True}) is True
@@ -100,6 +101,6 @@ def test_has_keys_single_and_multiple_arguments():
     assert rule_mixed.is_valid({"id": "ok", 42: "number"}) is False
 
 
-def test_has_keys_describe():
+def test_has_keys_describe() -> None:
     """Verify the description phrase."""
     assert HasKeys("id", "name").describe() == "mapping with keys ('id', 'name')"

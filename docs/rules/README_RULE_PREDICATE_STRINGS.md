@@ -66,6 +66,9 @@ Value must be a string.
 **Parameters:**
 * *(none — takes only `self`)*
 
+**Raises:**
+* `ValidationError` (`RULES_IS_STRING_ERROR`): The value fails the check — value must be a string.
+
 **Example usage:**
 ```python
 validate(value, IsString())
@@ -89,6 +92,10 @@ String value must contain a given substring anywhere within it.
 
 **Parameters:**
 * `substring` (*str*): The substring that must be present.
+
+**Raises:**
+* `ValidationError` (`RULES_CONTAINS_ERROR`): The value fails the check — string value must contain the given substring.
+* `ParamError` (`RULES_PARAM_NOT_TYPE_ERROR`): A parameter is not a string.
 
 **Example usage:**
 ```python
@@ -118,6 +125,10 @@ given target string, rather than containing something.
 **Parameters:**
 * `target_string` (*str*): The string the value must be found inside of.
 
+**Raises:**
+* `ValidationError` (`RULES_IS_SUBSTRING_OF_ERROR`): The value fails the check — string value must be a substring of the target string.
+* `ParamError` (`RULES_PARAM_NOT_TYPE_ERROR`): A parameter is not a string.
+
 **Example usage:**
 ```python
 validate(value, IsSubstringOf("ADMIN_ROLE_FULL_ACCESS"))
@@ -145,6 +156,10 @@ String value must start with a given prefix.
 **Parameters:**
 * `prefix` (*str*): The required prefix.
 
+**Raises:**
+* `ValidationError` (`RULES_STARTS_WITH_ERROR`): The value fails the check — string value must start with the given prefix.
+* `ParamError` (`RULES_PARAM_NOT_TYPE_ERROR`): A parameter is not a string.
+
 **Example usage:**
 ```python
 validate(value, StartsWith("https://"))
@@ -171,6 +186,10 @@ String value must end with a given suffix.
 
 **Parameters:**
 * `suffix` (*str*): The required suffix.
+
+**Raises:**
+* `ValidationError` (`RULES_ENDS_WITH_ERROR`): The value fails the check — string value must end with the given suffix.
+* `ParamError` (`RULES_PARAM_NOT_TYPE_ERROR`): A parameter is not a string.
 
 **Example usage:**
 ```python
@@ -202,6 +221,11 @@ pattern is rejected immediately rather than failing on first use.
 **Parameters:**
 * `pattern` (*str*): The regular expression pattern to search for.
 
+**Raises:**
+* `ValidationError` (`RULES_REGEX_ERROR`): The value fails the check — string value must match the given regular expression pattern.
+* `ParamError` (`RULES_PARAM_NOT_TYPE_ERROR`): A parameter is not a string.
+* `ParamError` (`RULES_INVALID_REGEX_PATTERN_ERROR`): The pattern is not a valid regular expression.
+
 **Example usage:**
 ```python
 validate(value, Regex(r"^[a-z]+$"))
@@ -228,6 +252,9 @@ String value must be empty or contain only whitespace.
 
 **Parameters:**
 * *(none — takes only `self`)*
+
+**Raises:**
+* `ValidationError` (`RULES_IS_BLANK_ERROR`): The value fails the check — string value must be empty or whitespace-only.
 
 **Example usage:**
 ```python
@@ -257,6 +284,9 @@ of `IsBlank`, implemented independently for a more specific diagnostic message.
 **Parameters:**
 * *(none — takes only `self`)*
 
+**Raises:**
+* `ValidationError` (`RULES_NOT_BLANK_ERROR`): The value fails the check — string value must contain at least one non-whitespace character.
+
 **Example usage:**
 ```python
 validate(value, NotBlank())
@@ -283,6 +313,9 @@ String value must be non-empty and consist solely of alphanumeric characters (le
 
 **Parameters:**
 * *(none — takes only `self`)*
+
+**Raises:**
+* `ValidationError` (`RULES_IS_ALNUM_ERROR`): The value fails the check — string value must consist entirely of alphanumeric characters.
 
 **Example usage:**
 ```python
@@ -314,6 +347,9 @@ String value must be non-empty and consist solely of alphabetic characters (lett
 **Parameters:**
 
 * *(none — takes only `self`)*
+
+**Raises:**
+* `ValidationError` (`RULES_IS_ALPHA_ERROR`): The value fails the check — string value must consist entirely of alphabetic characters.
 
 **Example usage:**
 
@@ -347,6 +383,9 @@ String value must consist entirely of ASCII characters (U+0000 to U+007F). Accep
 
 * *(none — takes only `self`)*
 
+**Raises:**
+* `ValidationError` (`RULES_IS_ASCII_ERROR`): The value fails the check — string value must contain only ASCII characters.
+
 **Example usage:**
 
 ```python
@@ -378,6 +417,9 @@ String value must be non-empty and consist solely of numeric digit characters (`
 **Parameters:**
 
 * *(none — takes only `self`)*
+
+**Raises:**
+* `ValidationError` (`RULES_IS_DIGIT_STRING_ERROR`): The value fails the check — string value must consist entirely of digit characters.
 
 **Example usage:**
 
@@ -411,6 +453,9 @@ String value must be entirely lowercase (must contain at least one cased charact
 
 * *(none — takes only `self`)*
 
+**Raises:**
+* `ValidationError` (`RULES_IS_LOWERCASE_ERROR`): The value fails the check — string value must be entirely lowercase.
+
 **Example usage:**
 
 ```python
@@ -442,6 +487,9 @@ String value must be title-cased (uppercase characters may only follow uncased c
 **Parameters:**
 
 * *(none — takes only `self`)*
+
+**Raises:**
+* `ValidationError` (`RULES_IS_TITLECASE_ERROR`): The value fails the check — string value must be title-cased.
 
 **Example usage:**
 
@@ -475,6 +523,9 @@ String value must be entirely uppercase (must contain at least one cased charact
 
 * *(none — takes only `self`)*
 
+**Raises:**
+* `ValidationError` (`RULES_IS_UPPERCASE_ERROR`): The value fails the check — string value must be entirely uppercase.
+
 **Example usage:**
 
 ```python
@@ -506,6 +557,9 @@ String value must be a valid Python identifier (letters, digits, underscores, no
 **Parameters:**
 
 * *(none — takes only `self`)*
+
+**Raises:**
+* `ValidationError` (`RULES_IS_IDENTIFIER_ERROR`): The value fails the check — string value must be a valid Python identifier.
 
 **Example usage:**
 
@@ -541,6 +595,9 @@ String value must consist entirely of printable characters or be empty.
 
 * *(none — takes only `self`)*
 
+**Raises:**
+* `ValidationError` (`RULES_IS_PRINTABLE_ERROR`): The value fails the check — string value must consist entirely of printable characters.
+
 **Example usage:**
 
 ```python
@@ -574,6 +631,9 @@ String value must be non-empty and consist solely of whitespace characters.
 **Parameters:**
 
 * *(none — takes only `self`)*
+
+**Raises:**
+* `ValidationError` (`RULES_IS_WHITESPACE_ERROR`): The value fails the check — string value must consist entirely of whitespace characters.
 
 **Example usage:**
 

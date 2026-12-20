@@ -3,6 +3,7 @@ import dataclasses
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsDataclass(Rule):
@@ -50,14 +51,14 @@ class IsDataclass(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_DATACLASS_ERROR",
+            error_name="RULES_IS_DATACLASS_ERROR",
             label=value_name,
             expected="dataclass instance or type",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -85,7 +86,7 @@ of a dataclass or a class decorated with `@dataclass`.
 
 ## 2. Exception Card Design
 
-* **Error Classification:** Uses `IS_DATACLASS_ERROR` wrapping a
+* **Error Classification:** Uses `RULES_IS_DATACLASS_ERROR` wrapping a
   `TypeError`.
 * **Fix Guidance:** Explicit advice to provide a `@dataclass`-decorated
   class or instance.

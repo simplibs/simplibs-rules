@@ -1,6 +1,6 @@
 from typing import Any
 # Outers
-from .._builders.ORIGIN_TABLE import ORIGIN_TABLE
+from .._builders import ORIGIN_TABLE
 
 
 def get_supported_origins() -> frozenset[Any]:
@@ -13,6 +13,8 @@ def get_supported_origins() -> frozenset[Any]:
     Returns:
         A frozenset containing all supported typing origin keys.
     """
+
+    # 1. The keys of the origin table are exactly the supported origins
     return frozenset(ORIGIN_TABLE.keys())
 
 

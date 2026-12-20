@@ -1,14 +1,16 @@
 """Tests for the IsIdentifier rule."""
 
+from typing import Any
 import pytest
 
 from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.strings import IsIdentifier, is_identifier
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_is_identifier_contract(subtests):
+def test_is_identifier_contract(subtests: Any) -> None:
     """Verify the complete contract of the IsIdentifier rule."""
     rule = IsIdentifier()
 
@@ -24,7 +26,7 @@ def test_is_identifier_contract(subtests):
     )
 
 
-def test_is_identifier_exception_type_error(subtests):
+def test_is_identifier_exception_type_error(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when input value is not a string."""
     rule = IsIdentifier()
 
@@ -35,16 +37,16 @@ def test_is_identifier_exception_type_error(subtests):
         exception_type=ValidationError,
         label="var_name",
         value=12345,
-        error_name="IS_IDENTIFIER_ERROR",
+        error_name="RULES_IS_IDENTIFIER_ERROR",
         expected="a valid Python identifier string",
         problem="Value 12345 of type 'int' is not a string.",
         how_to_fix="Provide a string value.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_is_identifier_exception_value_error(subtests):
+def test_is_identifier_exception_value_error(subtests: Any) -> None:
     """Verify diagnosis (ValueError) when string is not a valid Python identifier."""
     rule = IsIdentifier()
 
@@ -55,16 +57,16 @@ def test_is_identifier_exception_value_error(subtests):
         exception_type=ValidationError,
         label="var_name",
         value="123var",
-        error_name="IS_IDENTIFIER_ERROR",
+        error_name="RULES_IS_IDENTIFIER_ERROR",
         expected="a valid Python identifier string",
         problem="Value '123var' is not a valid Python identifier.",
         how_to_fix="Provide a valid Python identifier string (e.g. 'my_var', 'foo1').",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_is_identifier_helper(subtests):
+def test_is_identifier_helper(subtests: Any) -> None:
     """Verify helper predicate function is_identifier."""
     with subtests.test("is_identifier_helper"):
         assert is_identifier("valid_var") is True
@@ -72,6 +74,6 @@ def test_is_identifier_helper(subtests):
         assert is_identifier(123) is False
 
 
-def test_is_identifier_describe():
+def test_is_identifier_describe() -> None:
     """Verify the description phrase."""
     assert IsIdentifier().describe() == "Python identifier"

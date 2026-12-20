@@ -1,9 +1,11 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import assert_exception_function
 # Tested function and exception
 from simplibs.exception import ParamError
-from simplibs.rules.containers._helpers.validations import raise_invalid_predicate
+from simplibs.rules.containers._helpers._validations import raise_invalid_predicate
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 @pytest.mark.parametrize(
@@ -16,7 +18,7 @@ from simplibs.rules.containers._helpers.validations import raise_invalid_predica
     ],
     ids=["str", "int", "None", "list"],
 )
-def test_raise_invalid_predicate_contract(subtests, rule, type_name) -> None:
+def test_raise_invalid_predicate_contract(subtests: Any, rule: Any, type_name: Any) -> None:
     """Verify raise_invalid_predicate raises ParamError (wrapping a TypeError) and names the type it got."""
 
     assert_exception_function(
@@ -24,8 +26,8 @@ def test_raise_invalid_predicate_contract(subtests, rule, type_name) -> None:
         raise_invalid_predicate,
         invalid_params=(rule,),
         exception_type=ParamError,
-        error_name="INVALID_PREDICATE_TARGET",
+        error_name="RULES_INVALID_PREDICATE_TARGET_ERROR",
         value=type_name,
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )

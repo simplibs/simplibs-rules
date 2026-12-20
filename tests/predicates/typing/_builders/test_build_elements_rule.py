@@ -1,15 +1,18 @@
+import collections
 import collections.abc
 import typing
 from typing import Iterable, List
 
 import pytest
 
-from simplibs.exception import ValidationError
+from typing import Any
+from simplibs.exception import ParamError, ValidationError
 from simplibs.rules.containers import AllOf, ForEach
 from simplibs.rules.predicates.introspection import IsInstance, IsReiterable
 from simplibs.rules.predicates.typing._builders.build_elements_rule import (
     build_elements_rule,
 )
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 def _generator(*items):
@@ -58,7 +61,7 @@ def test_build_elements_rule_with_container_override() -> None:
 # ==============================================================================
 
 @pytest.mark.parametrize("annotation", [typing.Iterable[int], collections.abc.Iterable[int]])
-def test_build_elements_rule_iterable_has_reiterable_guard(annotation) -> None:
+def test_build_elements_rule_iterable_has_reiterable_guard(annotation: Any) -> None:
     """Verify Iterable[T] is IsInstance -> IsReiterable -> ForEach, in this order."""
     rule = build_elements_rule(annotation)
 
@@ -81,7 +84,7 @@ def test_build_elements_rule_iterable_has_reiterable_guard(annotation) -> None:
         typing.Collection[int],
     ],
 )
-def test_build_elements_rule_other_containers_have_no_guard(annotation) -> None:
+def test_build_elements_rule_other_containers_have_no_guard(annotation: Any) -> None:
     """Verify only Iterable[T] gets the guard — the others can never be iterators."""
     rule = build_elements_rule(annotation)
 
@@ -134,8 +137,8 @@ def test_build_elements_rule_iterable_card_names_the_iterator_problem() -> None:
     exc = rule.build_exception(generator, "items")
 
     assert isinstance(exc, ValidationError)
-    assert exc.error_name == "IS_REITERABLE_ERROR"
-    assert exc.exception is TypeError
+    assert exc.error_name == "RULES_IS_REITERABLE_ERROR"
+    assert exc.exception == (SimplibsRulesError, TypeError)
     assert list(generator) == [1, "a", 3]  # still untouched
 
 
@@ -149,3 +152,37 @@ def test_build_elements_rule_bare_iterable_accepts_iterators_untouched() -> None
     assert rule.is_valid(generator) is True
     assert list(generator) == [1, 2]
     assert rule.is_valid(123) is False
+
+
+@pytest.mark.parametrize(
+    "annotation",
+    [list[int, str], set[int, str], collections.abc.Iterable[int, str]],
+)
+def test_build_elements_rule_wrong_number_of_arguments_is_unsupported(annotation: Any) -> None:
+    """Verify an annotation with more than one item type raises ParamError instead of dropping the rest."""
+    with pytest.raises(ParamError):
+        build_elements_rule(annotation)
+
+
+@pytest.mark.parametrize(
+    "annotation, valid, invalid",
+    [
+        (collections.deque[int], collections.deque([1, 2]), [1, 2]),
+        (collections.abc.Set[int], {1, 2}, [1, 2]),
+        (collections.abc.Set[int], frozenset({1}), {1, "a"}),
+        (collections.abc.MutableSet[int], {1, 2}, frozenset({1})),
+        (collections.abc.MutableSequence[int], [1, 2], (1, 2)),
+    ],
+)
+def test_build_elements_rule_covers_the_added_containers(annotation: Any, valid: Any, invalid: Any) -> None:
+    """Verify deque, Set, MutableSet and MutableSequence check the container and every item."""
+    rule = build_elements_rule(annotation)
+
+    assert rule.is_valid(valid) is True
+    assert rule.is_valid(invalid) is False
+
+
+def test_build_elements_rule_added_containers_check_the_items() -> None:
+    """Verify the item rule of the added containers really runs."""
+    assert build_elements_rule(collections.deque[int]).is_valid(collections.deque([1, "a"])) is False
+    assert build_elements_rule(collections.abc.MutableSequence[int]).is_valid([1, "a"]) is False

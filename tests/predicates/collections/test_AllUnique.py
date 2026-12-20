@@ -7,6 +7,7 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.collections import AllUnique
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 def _generator(*items):
@@ -17,7 +18,7 @@ def _generator(*items):
 # 1. CONTRACT TEST (Master Contract)
 # ==============================================================================
 
-def test_all_unique_contract(subtests):
+def test_all_unique_contract(subtests: Any) -> None:
     """Verify the complete contract of AllUnique rule using master orchestrator."""
     rule = AllUnique()
 
@@ -52,7 +53,7 @@ def test_all_unique_contract(subtests):
 # 2. DETAILED DIAGNOSTIC CARD TEST
 # ==============================================================================
 
-def test_all_unique_duplicates_exception(subtests):
+def test_all_unique_duplicates_exception(subtests: Any) -> None:
     """Verify diagnosis (ValueError) when the collection contains duplicate items."""
     rule = AllUnique()
 
@@ -63,16 +64,16 @@ def test_all_unique_duplicates_exception(subtests):
         exception_type=ValidationError,
         label="numbers",
         value=[1, 2, 2, 3, 1],
-        error_name="ALL_UNIQUE_ERROR",
+        error_name="RULES_ALL_UNIQUE_ERROR",
         expected="all-unique items",
         problem="Value contains duplicate item(s): [2, 1].",
         how_to_fix="Remove duplicate item(s): [2, 1].",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_all_unique_non_iterable_exception(subtests):
+def test_all_unique_non_iterable_exception(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when the object is not iterable."""
     rule = AllUnique()
 
@@ -83,16 +84,16 @@ def test_all_unique_non_iterable_exception(subtests):
         exception_type=ValidationError,
         label="payload",
         value=42,
-        error_name="ALL_UNIQUE_ERROR",
+        error_name="RULES_ALL_UNIQUE_ERROR",
         expected="all-unique items",
         problem="Value 42 of type 'int' is not iterable.",
         how_to_fix="Provide an iterable container (e.g., list, tuple, set).",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_all_unique_one_shot_iterator_exception(subtests):
+def test_all_unique_one_shot_iterator_exception(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when the value is a one-shot iterator."""
     rule = AllUnique()
     generator = _generator(1, 1)
@@ -103,14 +104,14 @@ def test_all_unique_one_shot_iterator_exception(subtests):
         invalid_params=(generator, Kwargs(value_name="items")),
         exception_type=ValidationError,
         label="items",
-        error_name="ALL_UNIQUE_ERROR",
+        error_name="RULES_ALL_UNIQUE_ERROR",
         expected="all-unique items",
         problem=(
             "Value of type 'generator' is a one-shot iterator: "
             "checking its items would consume it."
         ),
         how_to_fix="Pass a list, tuple or set (e.g. list(value)) instead of the iterator.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
     assert list(generator) == [1, 1]   # still untouched after the failed validation
@@ -120,7 +121,7 @@ def test_all_unique_one_shot_iterator_exception(subtests):
 # 3. SPECIFIC EDGE CASES & UNHASHABLE TYPES
 # ==============================================================================
 
-def test_all_unique_unhashable_items():
+def test_all_unique_unhashable_items() -> None:
     """Verify fallback behavior for unhashable objects (e.g., lists within a list)."""
     rule = AllUnique()
 
@@ -131,7 +132,7 @@ def test_all_unique_unhashable_items():
     assert rule.is_valid([[1, 2], [1, 2]]) is False
 
 
-def test_all_unique_describe():
+def test_all_unique_describe() -> None:
     """Verify the description phrase."""
     assert AllUnique().describe() == "all unique"
 
@@ -140,7 +141,7 @@ def test_all_unique_describe():
 # 4. ONE-SHOT ITERATORS & NON-LIST CONTAINERS
 # ==============================================================================
 
-def test_all_unique_rejects_one_shot_iterator_untouched():
+def test_all_unique_rejects_one_shot_iterator_untouched() -> None:
     """Verify an iterator is rejected before it is consumed (even when its items are unique)."""
     rule = AllUnique()
     generator = _generator(1, 2, 3)
@@ -149,7 +150,7 @@ def test_all_unique_rejects_one_shot_iterator_untouched():
     assert list(generator) == [1, 2, 3]
 
 
-def test_all_unique_rejects_every_kind_of_one_shot_iterator(subtests):
+def test_all_unique_rejects_every_kind_of_one_shot_iterator(subtests: Any) -> None:
     """Verify generators and the common iterator-returning builtins are all rejected."""
     rule = AllUnique()
     factories = {
@@ -165,7 +166,7 @@ def test_all_unique_rejects_every_kind_of_one_shot_iterator(subtests):
             assert rule.is_valid(factory()) is False
 
 
-def test_all_unique_accepts_non_list_reiterable_containers(subtests):
+def test_all_unique_accepts_non_list_reiterable_containers(subtests: Any) -> None:
     """Verify re-iterable containers other than list/tuple/set are still validated by their items."""
     rule = AllUnique()
 
@@ -182,6 +183,6 @@ def test_all_unique_accepts_non_list_reiterable_containers(subtests):
         assert rule.is_valid({"a": 1, "b": 1}.values()) is False
 
 
-def test_all_unique_class_object_is_not_iterable_and_does_not_raise():
+def test_all_unique_class_object_is_not_iterable_and_does_not_raise() -> None:
     """Verify a class object (hasattr(list, '__iter__') is True) is rejected instead of raising."""
     assert AllUnique().is_valid(list) is False

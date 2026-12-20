@@ -7,6 +7,7 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.collections import IsSubsetOf
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 def _generator(*items):
@@ -17,7 +18,7 @@ def _generator(*items):
 # 1. CONTRACT TEST (Master Contract)
 # ==============================================================================
 
-def test_is_subset_of_contract(subtests):
+def test_is_subset_of_contract(subtests: Any) -> None:
     """Verify the complete contract of IsSubsetOf rule using master orchestrator."""
     rule = IsSubsetOf({"admin", "editor", "viewer"})
 
@@ -54,7 +55,7 @@ def test_is_subset_of_contract(subtests):
 # 2. DETAILED DIAGNOSTIC CARD TEST
 # ==============================================================================
 
-def test_is_subset_of_extra_elements_exception(subtests):
+def test_is_subset_of_extra_elements_exception(subtests: Any) -> None:
     """Verify diagnosis (ValueError) when the collection contains elements outside reference."""
     rule = IsSubsetOf([1, 2, 3, 4, 5])
 
@@ -65,16 +66,16 @@ def test_is_subset_of_extra_elements_exception(subtests):
         exception_type=ValidationError,
         label="selected_ids",
         value=[1, 2, 99],
-        error_name="IS_SUBSET_OF_ERROR",
+        error_name="RULES_IS_SUBSET_OF_ERROR",
         expected="subset of {1, 2, 3, 4, 5}",
         problem="Value contains element(s) not in reference: {99}.",
         how_to_fix="Remove element(s) not in {1, 2, 3, 4, 5}: {99}.",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_is_subset_of_non_iterable_exception(subtests):
+def test_is_subset_of_non_iterable_exception(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when the object is not iterable."""
     rule = IsSubsetOf(["a", "b", "c"])
 
@@ -85,16 +86,16 @@ def test_is_subset_of_non_iterable_exception(subtests):
         exception_type=ValidationError,
         label="input_val",
         value=50,
-        error_name="IS_SUBSET_OF_ERROR",
+        error_name="RULES_IS_SUBSET_OF_ERROR",
         expected="subset of {'a', 'b', 'c'}",
         problem="Value 50 of type 'int' is not iterable.",
         how_to_fix="Provide an iterable container (e.g., list, tuple, set).",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_is_subset_of_unhashable_elements_exception(subtests):
+def test_is_subset_of_unhashable_elements_exception(subtests: Any) -> None:
     """Verify diagnosis (ValueError) when the value contains unhashable elements."""
     rule = IsSubsetOf([1, 2, 3])
 
@@ -105,16 +106,16 @@ def test_is_subset_of_unhashable_elements_exception(subtests):
         exception_type=ValidationError,
         label="nested_lists",
         value=[[1, 2]],
-        error_name="IS_SUBSET_OF_ERROR",
+        error_name="RULES_IS_SUBSET_OF_ERROR",
         expected="subset of {1, 2, 3}",
         problem="Value [[1, 2]] contains unhashable elements that cannot be compared as a set.",
         how_to_fix="Ensure all elements in the container are hashable (e.g., strings, numbers, tuples).",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_is_subset_of_one_shot_iterator_exception(subtests):
+def test_is_subset_of_one_shot_iterator_exception(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when the value is a one-shot iterator."""
     rule = IsSubsetOf({1, 2, 3})
     generator = _generator(1, 9)
@@ -125,20 +126,20 @@ def test_is_subset_of_one_shot_iterator_exception(subtests):
         invalid_params=(generator, Kwargs(value_name="items")),
         exception_type=ValidationError,
         label="items",
-        error_name="IS_SUBSET_OF_ERROR",
+        error_name="RULES_IS_SUBSET_OF_ERROR",
         expected="subset of {1, 2, 3}",
         problem=(
             "Value of type 'generator' is a one-shot iterator: "
             "checking its items would consume it."
         ),
         how_to_fix="Pass a list, tuple or set (e.g. list(value)) instead of the iterator.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
     assert list(generator) == [1, 9]   # still untouched after the failed validation
 
 
-def test_is_subset_of_describe():
+def test_is_subset_of_describe() -> None:
     """Verify the description phrase."""
     assert IsSubsetOf({"a", "b"}).describe() == "subset of {'a', 'b'}"
 
@@ -147,7 +148,7 @@ def test_is_subset_of_describe():
 # 3. ONE-SHOT ITERATORS & NON-LIST CONTAINERS
 # ==============================================================================
 
-def test_is_subset_of_rejects_one_shot_iterator_untouched():
+def test_is_subset_of_rejects_one_shot_iterator_untouched() -> None:
     """Verify an iterator is rejected before it is consumed (even when its items fit the reference)."""
     rule = IsSubsetOf({1, 2, 3})
     generator = _generator(1, 2)
@@ -156,7 +157,7 @@ def test_is_subset_of_rejects_one_shot_iterator_untouched():
     assert list(generator) == [1, 2]
 
 
-def test_is_subset_of_rejects_every_kind_of_one_shot_iterator(subtests):
+def test_is_subset_of_rejects_every_kind_of_one_shot_iterator(subtests: Any) -> None:
     """Verify generators and the common iterator-returning builtins are all rejected."""
     rule = IsSubsetOf({1, 2, 3})
     factories = {
@@ -171,7 +172,7 @@ def test_is_subset_of_rejects_every_kind_of_one_shot_iterator(subtests):
             assert rule.is_valid(factory()) is False
 
 
-def test_is_subset_of_accepts_non_list_reiterable_containers(subtests):
+def test_is_subset_of_accepts_non_list_reiterable_containers(subtests: Any) -> None:
     """Verify re-iterable containers other than list/tuple/set are still validated by their items."""
     rule = IsSubsetOf({1, 2, 3, 4})
 
@@ -188,7 +189,7 @@ def test_is_subset_of_accepts_non_list_reiterable_containers(subtests):
         assert rule.is_valid({"a": 99}.values()) is False
 
 
-def test_is_subset_of_class_object_is_rejected():
+def test_is_subset_of_class_object_is_rejected() -> None:
     """Verify a class object is not treated as an iterable value."""
     assert IsSubsetOf({1}).is_valid(list) is False
 

@@ -1,9 +1,6 @@
-from types import SimpleNamespace
-
-# Base class
+from types import SimpleNamespace as _SimpleNamespace
 from .base_class import Rule
-
-# Containers
+from .exceptions import SimplibsRulesError
 from .containers import (
     AllOf,
     AnyOf,
@@ -15,15 +12,11 @@ from .containers import (
     Not,
     Described
 )
-
-# Predicates — arithmetic
 from .predicates.arithmetic import (
     CloseTo,
     DivisibleBy,
     HasRemainder,
 )
-
-# Predicates — checkers
 from .predicates.checkers import (
     IsEmpty,
     IsFalse,
@@ -31,8 +24,6 @@ from .predicates.checkers import (
     IsTrue,
     NotEmpty,
 )
-
-# Predicates — collections
 from .predicates.collections import (
     AllUnique,
     HasItem,
@@ -42,8 +33,6 @@ from .predicates.collections import (
     IsSubsetOf,
     IsSupersetOf,
 )
-
-# Predicates — comparisons
 from .predicates.comparisons import (
     Equals,
     GreaterOrEqual,
@@ -53,8 +42,6 @@ from .predicates.comparisons import (
     LessThan,
     NotEquals,
 )
-
-# Predicates — introspection
 from .predicates.introspection import (
     HasAttribute,
     HasLength,
@@ -67,8 +54,6 @@ from .predicates.introspection import (
     IsSubclass,
     IsType,
 )
-
-# Predicates — logic
 from .predicates.logic import (
     Is,
     IsIn,
@@ -76,8 +61,6 @@ from .predicates.logic import (
     NotIn,
     UserRule,
 )
-
-# Predicates — numeric
 from .predicates.numeric import (
     IsBool,
     IsDecimal,
@@ -93,8 +76,6 @@ from .predicates.numeric import (
     IsOdd,
     IsFinite
 )
-
-# Predicates — strings
 from .predicates.strings import (
     Contains,
     EndsWith,
@@ -115,8 +96,6 @@ from .predicates.strings import (
     IsPrintable,
     IsWhitespace,
 )
-
-# Predicates — typing
 from .predicates.typing import (
     IsAny,
     IsTyping,
@@ -269,7 +248,7 @@ is_typing            = IsTyping
 # Useful when the class itself is required, for example for subclassing,
 # isinstance checks, introspection, or programmatic rule construction.
 
-rule_class = SimpleNamespace(
+rule_class = _SimpleNamespace(
     # containers
     AllOf=AllOf,
     AnyOf=AnyOf,
@@ -377,7 +356,7 @@ rule_class = SimpleNamespace(
 # shortcut. Zero-parameter rules are shared instances; parameterized rules
 # refer to their classes.
 
-rules = SimpleNamespace(
+rules = _SimpleNamespace(
     # containers
     all_of=all_of,
     any_of=any_of,
@@ -497,6 +476,7 @@ rules = SimpleNamespace(
 
 __all__ = [
     "Rule",
+    "SimplibsRulesError",
     "rule_class",
     "rules",
 
@@ -702,12 +682,30 @@ __all__ = [
 # ============================================================================
 
 _DESIGN_NOTES = """
-# rules — Central Rule Namespace
+# rules — Package Root
 
-This module is the main public entry point for the validation rules provided
-by `simplibs-validate`.
+## Purpose
+The public entry point of simplibs-rules: the composable validation rules and
+the tools around them. It exposes the rule classes, readable snake_case
+shortcuts and two grouped namespaces, plus the origin marker of every
+exception the library raises.
 
-It exposes three complementary interfaces:
+## Internal Components Registry
+
+| Component              | Type        | Description                                                                 |
+| :--------------------- | :---------- | :-------------------------------------------------------------------------- |
+| `Rule`                 | Class       | Abstract base class of every rule.                                          |
+| `SimplibsRulesError`   | Class       | Marker mixed into every exception the library raises.                       |
+| `rule_class`           | Namespace   | Every concrete rule class under its class name.                             |
+| `rules`                | Namespace   | Every public snake_case shortcut.                                           |
+| `base_class`           | Sub-Package | The `Rule` base class.                                                      |
+| `containers`           | Sub-Package | Rules that combine or transform other rules.                                |
+| `exceptions`           | Sub-Package | `SimplibsRulesError`, the origin marker of the library.                     |
+| `predicates`           | Sub-Package | Single-purpose rules, grouped by domain, and the `typing` builders.         |
+| `testing`              | Sub-Package | Public test helpers for verifying rule implementations.                     |
+| `py.typed`             | Marker      | PEP 561 marker: the package ships its type information.                     |
+
+The module exposes three complementary interfaces:
 
 1. Concrete rule classes
 2. Readable snake_case shortcuts
@@ -827,8 +825,6 @@ are compound names rather than the keywords themselves.
 
 
 ## 6. Rule reference tables
-
-### `containers/`
 
 ### `containers/`
 

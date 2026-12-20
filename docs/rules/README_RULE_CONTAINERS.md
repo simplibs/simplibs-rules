@@ -105,6 +105,10 @@ nested `AllOf(AllOf(a, b), c)`.
 * `*rules` (*Rule | Callable[[Any], bool]*): One or more rules or callables. At least
   one is required.
 
+**Raises:**
+* `ParamError` (`RULES_REQUIRES_AT_LEAST_ONE_RULE_ERROR`): The container is created without any rule.
+* `ParamError` (`RULES_SINGLE_RULE_PARAM_NOT_CALLABLE_ERROR`): The child rule is neither a `Rule` nor a callable.
+
 **Example usage:**
 ```python
 validate(value, AllOf(IsInteger(), GreaterThan(0)))
@@ -141,6 +145,11 @@ self-flattening behavior as `AllOf`, mirrored for `|`-chained expressions.
 **Parameters:**
 * `*rules` (*Rule | Callable[[Any], bool]*): One or more rules or callables. At least
   one is required.
+
+**Raises:**
+* `ValidationError` (`RULES_ANY_OF_ERROR`): A value satisfies none of the rules of `AnyOf`.
+* `ParamError` (`RULES_REQUIRES_AT_LEAST_ONE_RULE_ERROR`): The container is created without any rule.
+* `ParamError` (`RULES_SINGLE_RULE_PARAM_NOT_CALLABLE_ERROR`): The child rule is neither a `Rule` nor a callable.
 
 **Example usage:**
 ```python
@@ -183,6 +192,11 @@ one separately (`~IsZero() & ~IsNone()` vs. `NoneOf(IsZero(), IsNone())`).
 * `*rules` (*Rule | Callable[[Any], bool]*): One or more rules or callables. At least
   one is required.
 
+**Raises:**
+* `ValidationError` (`RULES_NONE_OF_ERROR`): A value satisfies one of the rules of `NoneOf`.
+* `ParamError` (`RULES_REQUIRES_AT_LEAST_ONE_RULE_ERROR`): The container is created without any rule.
+* `ParamError` (`RULES_SINGLE_RULE_PARAM_NOT_CALLABLE_ERROR`): The child rule is neither a `Rule` nor a callable.
+
 **Example usage:**
 ```python
 validate(value, NoneOf(IsZero(), IsNone()))
@@ -214,6 +228,10 @@ variadic list.
 **Parameters:**
 * `rule` (*Rule | Callable[[Any], bool]*): The single rule or callable to negate.
 
+**Raises:**
+* `ValidationError` (`RULES_NOT_RULE_ERROR`): A value satisfies the rule wrapped by `Not`.
+* `ParamError` (`RULES_SINGLE_RULE_PARAM_NOT_CALLABLE_ERROR`): The child rule is neither a `Rule` nor a callable.
+
 **Example usage:**
 ```python
 validate(value, Not(IsNone()))
@@ -241,6 +259,10 @@ one shared item rule.
 
 **Parameters:**
 * `rule` (*Rule | Callable[[Any], bool]*): The rule every item must satisfy.
+
+**Raises:**
+* `ValidationError` (`RULES_FOR_EACH_CONSUMED_ITERATOR_ERROR`): `ForEach` fails on a one-shot iterator that validation has already consumed, so the failing item cannot be found.
+* `ParamError` (`RULES_SINGLE_RULE_PARAM_NOT_CALLABLE_ERROR`): The child rule is neither a `Rule` nor a callable.
 
 **Example usage:**
 ```python
@@ -292,6 +314,9 @@ cannot be mistaken for a value.
 **Parameters:**
 * `rule` (*Rule | Callable[[Any], bool]*): The rule every key must satisfy.
 
+**Raises:**
+* `ParamError` (`RULES_SINGLE_RULE_PARAM_NOT_CALLABLE_ERROR`): The child rule is neither a `Rule` nor a callable.
+
 **Example usage:**
 ```python
 validate({"host": "localhost", "port": 8080}, ForEachKey(IsString()))
@@ -337,6 +362,9 @@ offending parameter by name.
 
 **Parameters:**
 * `rule` (*Rule | Callable[[Any], bool]*): The rule every value must satisfy.
+
+**Raises:**
+* `ParamError` (`RULES_SINGLE_RULE_PARAM_NOT_CALLABLE_ERROR`): The child rule is neither a `Rule` nor a callable.
 
 **Example usage:**
 ```python
@@ -392,6 +420,10 @@ its own.
 * `validator` (*Rule | Callable[[Any], bool]*): The rule or callable applied to the
   *transformed* result.
 
+**Raises:**
+* `ValidationError` (`RULES_COMPOSE_TRANSFORM_FAILED_ERROR`): The transformer of `Compose` itself raises an exception.
+* `ParamError` (`RULES_COMPOSE_PARAM_NOT_CALLABLE_ERROR`): A `Compose` transformer or validator is not callable.
+
 **Example usage:**
 ```python
 validate(value, Compose(str.strip, HasLength(min_length=1)))
@@ -414,7 +446,7 @@ wrap it in parentheses.
 
 `build_exception` distinguishes two different failure points and reports each with its
 own diagnostic: a `transformer` that itself raises produces a
-`COMPOSE_TRANSFORM_FAILED_ERROR` naming the exception it raised, while a `transformer`
+`RULES_COMPOSE_TRANSFORM_FAILED_ERROR` naming the exception it raised, while a `transformer`
 that succeeds but whose result fails `validator` delegates to that validator's own
 `build_exception` against the *transformed* value — so the reported diagnostic always
 matches what actually went wrong, not just "Compose failed."
@@ -435,6 +467,10 @@ the annotation's own spelling (`"list[int]"`), so a Union of them reads
 **Parameters:**
 * `rule` (*Rule | Callable[[Any], bool]*): The rule or callable to wrap.
 * `text` (*str*): The description to report. Trusted input — it is not validated.
+
+**Raises:**
+* `ParamError` (`RULES_SINGLE_RULE_PARAM_NOT_CALLABLE_ERROR`): The child rule is neither a `Rule` nor a callable.
+* `ParamError` (`RULES_PARAM_NOT_TYPE_ERROR`): The description text is not a string.
 
 **Example usage:**
 ```python

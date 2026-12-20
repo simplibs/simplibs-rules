@@ -1,7 +1,9 @@
 import types
-from typing import Annotated, Any, Literal, Union, get_args, get_origin
-# Outers
-from ....base_class import Rule
+from typing import Annotated, Any, Literal, Tuple, Union, get_args, get_origin
+# Inners
+from ._describe_metadata import _describe_metadata
+from ._format_plain import _format_plain
+from .is_validating_metadata import is_validating_metadata
 
 
 def format_annotation(annotation: Any) -> str:
@@ -47,65 +49,31 @@ def format_annotation(annotation: Any) -> str:
     if origin is Literal:
         return "Literal[" + ", ".join(repr(value) for value in get_args(annotation)) + "]"
 
-    # 6. Annotated
+    # 6. Annotated — the underlying type plus only the metadata that acts as a rule
     if origin is Annotated:
-        return _format_annotated(annotation)
+
+        # 6.1 get_args(Annotated[X, *meta]) == (X, *meta)
+        underlying, *metadata = get_args(annotation)
+
+        # 6.2 Keep only metadata build_annotated_rule also treats as validation
+        #     (a Rule or a callable taking the value) — everything else is ignored there too
+        parts = [
+            _describe_metadata(item)
+            for item in metadata
+            if is_validating_metadata(item)
+        ]
+
+        # 6.3 Without validating metadata, Annotated[X, ...] reads as plain X
+        base = format_annotation(underlying)
+        return f"Annotated[{base}, {', '.join(parts)}]" if parts else base
 
     # 7. Any other generic — list[int], dict[str, int], Callable[[int], str], ...
     name = getattr(origin, "__name__", None) or repr(origin)
     args = get_args(annotation)
     if not args:
-        return name
+        # 7.1 `tuple[()]` has no args either, but it is not the bare `typing.Tuple`
+        return "tuple[()]" if origin is tuple and annotation is not Tuple else name
     return f"{name}[{', '.join(format_annotation(arg) for arg in args)}]"
-
-
-def _format_plain(annotation: Any) -> str:
-    """Format an annotation that has no typing origin."""
-
-    # 1. Rule instance used directly as an annotation
-    if isinstance(annotation, Rule):
-        return annotation.describe()
-
-    # 2. Plain class
-    if isinstance(annotation, type):
-        return annotation.__name__
-
-    # 3. NewType and other named objects
-    name = getattr(annotation, "__name__", None)
-    if isinstance(name, str) and name:
-        return name
-
-    # 4. Anything else
-    return repr(annotation)
-
-
-def _format_annotated(annotation: Any) -> str:
-    """Format Annotated[X, ...] — X plus only the metadata that acts as a rule."""
-
-    # 1. get_args(Annotated[X, *meta]) == (X, *meta)
-    underlying, *metadata = get_args(annotation)
-
-    # 2. Keep only metadata build_annotated_rule also treats as validation
-    #    (a Rule or a callable) — everything else is ignored there too
-    parts = [
-        _describe_metadata(item)
-        for item in metadata
-        if isinstance(item, Rule) or callable(item)
-    ]
-
-    # 3. Without validating metadata, Annotated[X, ...] reads as plain X
-    base = format_annotation(underlying)
-    if not parts:
-        return base
-    return f"Annotated[{base}, {', '.join(parts)}]"
-
-
-def _describe_metadata(item: Any) -> str:
-    """Describe one Annotated metadata item."""
-    if isinstance(item, Rule):
-        return item.describe()
-    return getattr(item, "__name__", repr(item))
-
 
 _DESIGN_NOTES = """
 # format_annotation — Readable Annotation Spelling
@@ -131,13 +99,33 @@ format correctly.
 ## 2. Mirrors build_annotated_rule's Metadata Filter
 
 Annotated metadata appears in the text only if `build_annotated_rule`
-would also treat it as validation (a Rule or a callable). Other metadata
-(strings, framework objects) is invisible to both, so the text never
+would also treat it as validation (`is_validating_metadata`: a Rule, or a
+callable taking the value). Other metadata (strings, framework objects, a
+callable with another signature) is invisible to both, so the text never
 mentions something that does not take part in validation.
 
 ---
 
-## 3. Falls Back Instead of Failing
+## 3. The Empty Tuple
+
+`get_args` returns `()` both for the bare `typing.Tuple` and for `tuple[()]`
+(the empty tuple), so empty args alone would print the empty tuple as plain
+"tuple". The bare form is recognized by identity (`annotation is Tuple`) and
+everything else with origin `tuple` and no args is spelled "tuple[()]",
+matching what `build_tuple_rule` validates.
+
+---
+
+## 4. Leaf Helpers in Their Own Files
+
+`_format_plain` (annotations without an origin) and `_describe_metadata` (one
+metadata item) never call back into `format_annotation`, so they sit in their
+own files without a cycle. The `Annotated` branch stays inline because it
+recurses into `format_annotation` for the underlying type.
+
+---
+
+## 5. Falls Back Instead of Failing
 
 Anything unrecognized falls back to `repr()`. This runs while a rule tree is
 built, and an exotic annotation must not break construction just because

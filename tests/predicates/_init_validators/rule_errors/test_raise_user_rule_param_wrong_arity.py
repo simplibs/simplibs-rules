@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import assert_exception_function
@@ -6,6 +7,7 @@ from simplibs.exception import ParamError
 from simplibs.rules.predicates._init_validators.rule_errors import (
     raise_user_rule_param_wrong_arity,
 )
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 def sample_func_two_args(a, b):
@@ -21,9 +23,9 @@ def sample_func_two_args(a, b):
     ],
 )
 def test_raise_user_rule_param_wrong_arity_contract(
-    subtests,
-    rule,
-    callable_desc,
+    subtests: Any,
+    rule: Any,
+    callable_desc: Any,
 ) -> None:
     """Verify that raise_user_rule_param_wrong_arity raises ParamError wrapping ValueError with correct diagnostic details."""
     rule_name = "UserRule"
@@ -33,7 +35,7 @@ def test_raise_user_rule_param_wrong_arity_contract(
         raise_user_rule_param_wrong_arity,
         invalid_params=(rule_name, rule),
         exception_type=ParamError,
-        error_name="RULE_PARAM_WRONG_ARITY_ERROR",
+        error_name="RULES_RULE_PARAM_WRONG_ARITY_ERROR",
         label=f"{rule_name}.rule",
         expected="a callable accepting exactly one positional argument 'value'",
         value=rule,
@@ -46,6 +48,6 @@ def test_raise_user_rule_param_wrong_arity_contract(
             f"Example: {rule_name}(lambda v: v > 0)",
             f"Or with default parameters: {rule_name}(lambda v, limit=10: v < limit)",
         ),
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )

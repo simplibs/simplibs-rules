@@ -1,14 +1,16 @@
 """Tests for the IsLowercase rule."""
 
+from typing import Any
 import pytest
 
 from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.strings import IsLowercase
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_is_lowercase_contract(subtests):
+def test_is_lowercase_contract(subtests: Any) -> None:
     """Verify the complete contract of the IsLowercase rule."""
     rule = IsLowercase()
 
@@ -24,7 +26,7 @@ def test_is_lowercase_contract(subtests):
     )
 
 
-def test_is_lowercase_exception_type_error(subtests):
+def test_is_lowercase_exception_type_error(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when input value is not a string."""
     rule = IsLowercase()
 
@@ -35,16 +37,16 @@ def test_is_lowercase_exception_type_error(subtests):
         exception_type=ValidationError,
         label="username",
         value=None,
-        error_name="IS_LOWERCASE_ERROR",
+        error_name="RULES_IS_LOWERCASE_ERROR",
         expected="an entirely lowercase string",
         problem="Value None of type 'NoneType' is not a string.",
         how_to_fix="Provide a string value.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_is_lowercase_exception_value_error(subtests):
+def test_is_lowercase_exception_value_error(subtests: Any) -> None:
     """Verify diagnosis (ValueError) when string contains uppercase characters or has no cased characters."""
     rule = IsLowercase()
 
@@ -55,15 +57,15 @@ def test_is_lowercase_exception_value_error(subtests):
         exception_type=ValidationError,
         label="username",
         value="User",
-        error_name="IS_LOWERCASE_ERROR",
+        error_name="RULES_IS_LOWERCASE_ERROR",
         expected="an entirely lowercase string",
         problem="Value 'User' contains an uppercase character or has no cased characters.",
         how_to_fix="Provide a string that is entirely lowercase (with at least one letter).",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_is_lowercase_describe():
+def test_is_lowercase_describe() -> None:
     """Verify the description phrase."""
     assert IsLowercase().describe() == "lowercase string"

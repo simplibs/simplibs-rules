@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from .._init_validators import raise_param_missing_error
+from ...exceptions import SimplibsRulesError
 
 
 class HasKeys(Rule):
@@ -78,14 +79,14 @@ class HasKeys(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="HAS_KEYS_ERROR",
+            error_name="RULES_HAS_KEYS_ERROR",
             label=value_name,
             expected=f"mapping with keys {self.keys!r}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -109,7 +110,7 @@ specified keys.
 * **Dual Diagnostic Path (`build_exception`):**
   Uses internal `if/else` branching to assemble:
   * A `TypeError` when the input lacks `__contains__`.
-  * A `KeyError` (`HAS_KEYS_ERROR`) when the target container is missing
+  * A `KeyError` (`RULES_HAS_KEYS_ERROR`) when the target container is missing
     required keys, dynamically listing all missing keys.
 
 ---
@@ -119,7 +120,7 @@ specified keys.
 * **Type Failures:** Evaluated inputs without container lookup support
   format problem/fix strings as `TypeError`.
 * **Missing Keys Diagnostic:** Dynamically computes and presents missing
-  keys in both `problem` and `how_to_fix` as `KeyError` (`HAS_KEYS_ERROR`).
+  keys in both `problem` and `how_to_fix` as `KeyError` (`RULES_HAS_KEYS_ERROR`).
 
 ---
 

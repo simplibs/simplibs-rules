@@ -64,6 +64,9 @@ Value must be identical (`is`) to a specific object.
 **Parameters:**
 * `expected` (*Any*): The object to compare identity against.
 
+**Raises:**
+* `ValidationError` (`RULES_IS_ERROR`): The value fails the check — value must be identical to a specific object (identity, not equality).
+
 **Example usage:**
 ```python
 validate(value, Is(None))
@@ -87,6 +90,9 @@ Value must **not** be identical (`is not`) to a specific object.
 
 **Parameters:**
 * `forbidden` (*Any*): The object the value must not be identical to.
+
+**Raises:**
+* `ValidationError` (`RULES_IS_NOT_ERROR`): The value fails the check — value must NOT be identical to a specific object (identity check).
 
 **Example usage:**
 ```python
@@ -114,6 +120,10 @@ is an actual container.
 * `options` (*Container[Any]*): The collection the value must belong to.
 * `strict` (*bool*, default `False`): If `True`, requires both exact type match and
   equality against a member — see the note above.
+
+**Raises:**
+* `ValidationError` (`RULES_IS_IN_ERROR`): The value fails the check — value must be a member of the given collection.
+* `ParamError` (`RULES_PARAM_NOT_CONTAINER_ERROR`): A parameter is not a container (a collection that is not a string).
 
 **Example usage:**
 ```python
@@ -158,6 +168,10 @@ sharing the same `strict` semantics and construction-time container validation.
 **Parameters:**
 * `options` (*Container[Any]*): The collection the value must not belong to.
 * `strict` (*bool*, default `False`): Same meaning as `IsIn`'s.
+
+**Raises:**
+* `ValidationError` (`RULES_NOT_IN_ERROR`): The value fails the check — value must NOT be a member of the given collection.
+* `ParamError` (`RULES_PARAM_NOT_CONTAINER_ERROR`): A parameter is not a container (a collection that is not a string).
 
 **Example usage:**
 ```python
@@ -205,6 +219,11 @@ every purpose-built rule in this library, without needing to be written as a for
 * `rule` (*Callable[[Any], bool]*): The callable to wrap. Must be callable with exactly
   one positional argument and nothing else mandatory — checked at construction (see
   below).
+
+**Raises:**
+* `ValidationError` (`RULES_USER_RULE_ERROR`): The predicate wrapped by `UserRule` returns a falsy result.
+* `ParamError` (`RULES_PARAM_NOT_CALLABLE_ERROR`): A parameter that must be callable is not.
+* `ParamError` (`RULES_RULE_PARAM_WRONG_ARITY_ERROR`): The callable cannot accept exactly one positional argument.
 
 **Example usage:**
 ```python

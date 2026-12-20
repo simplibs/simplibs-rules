@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 # Test tools
 from simplibs.exception.testing import assert_exception_function
@@ -6,6 +7,7 @@ from simplibs.exception import ParamError
 from simplibs.rules.predicates._init_validators.shared_errors import (
     raise_param_not_callable_error,
 )
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 @pytest.mark.parametrize(
@@ -18,11 +20,11 @@ from simplibs.rules.predicates._init_validators.shared_errors import (
     ],
 )
 def test_raise_param_not_callable_error_contract(
-    subtests,
-    rule_name,
-    param_name,
-    value,
-    expected_type_name,
+    subtests: Any,
+    rule_name: Any,
+    param_name: Any,
+    value: Any,
+    expected_type_name: Any,
 ) -> None:
     """Verify that raise_param_not_callable_error raises ParamError wrapping ValueError with accurate type diagnostics."""
 
@@ -31,7 +33,7 @@ def test_raise_param_not_callable_error_contract(
         raise_param_not_callable_error,
         invalid_params=(rule_name, param_name, value),
         exception_type=ParamError,
-        error_name="PARAM_NOT_CALLABLE_ERROR",
+        error_name="RULES_PARAM_NOT_CALLABLE_ERROR",
         label=f"{rule_name}.{param_name}",
         expected="a callable object (function, lambda, or predicate)",
         value=value,
@@ -43,6 +45,6 @@ def test_raise_param_not_callable_error_contract(
             f"Provide a valid function or lambda to '{rule_name}'.",
             f"Example: {rule_name}(lambda v: v > 0)",
         ),
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )

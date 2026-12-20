@@ -2,11 +2,12 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
-from ..numeric.IsInteger import is_integer
+from ..numeric import is_integer
 from .._init_validators import (
     validate_param_is_integer,
     validate_param_is_not_zero
 )
+from ...exceptions import SimplibsRulesError
 
 class DivisibleBy(Rule):
     """Value must be evenly divisible by the given divisor.
@@ -85,14 +86,14 @@ class DivisibleBy(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="DIVISIBLE_BY_ERROR",
+            error_name="RULES_DIVISIBLE_BY_ERROR",
             label=value_name,
             expected=f"multiple of {self.divisor}",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -123,7 +124,7 @@ divisible (`value % divisor == 0`) by a target divisor.
 * **Type Failures:** Evaluated non-integer inputs format problem/fix
   strings as `TypeError`.
 * **Divisibility Failures:** Evaluated inputs that fail divisibility format
-  problem/fix strings as `ValueError` (`DIVISIBLE_BY_ERROR`) with concrete
+  problem/fix strings as `ValueError` (`RULES_DIVISIBLE_BY_ERROR`) with concrete
   examples of multiples.
 
 ---

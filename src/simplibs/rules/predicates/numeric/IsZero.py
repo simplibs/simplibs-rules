@@ -3,6 +3,7 @@ from decimal import Decimal
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 # Inners
 from .IsNumber import is_number
 
@@ -69,14 +70,14 @@ class IsZero(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_ZERO_ERROR",
+            error_name="RULES_IS_ZERO_ERROR",
             label=value_name,
             expected=expected,
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -96,7 +97,7 @@ The `IsZero` rule validates that a numeric value is equal to zero
   the `value == 0` check in `build_exception`.
 * **Dual Diagnostic Path (`build_exception`):**
   * `TypeError` when the evaluated input is not a number.
-  * `ValueError` (`IS_ZERO_ERROR`) when the numeric input is non-zero.
+  * `ValueError` (`RULES_IS_ZERO_ERROR`) when the numeric input is non-zero.
 
 ---
 
@@ -105,7 +106,7 @@ The `IsZero` rule validates that a numeric value is equal to zero
 * **Type Failures:** Non-numeric inputs format problem/fix strings as
   `TypeError`.
 * **Value Failures:** Non-zero numbers format problem/fix strings as
-  `ValueError` (`IS_ZERO_ERROR`).
+  `ValueError` (`RULES_IS_ZERO_ERROR`).
 
 ---
 

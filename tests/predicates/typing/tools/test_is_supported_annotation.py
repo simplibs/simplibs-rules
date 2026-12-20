@@ -39,3 +39,23 @@ def test_is_supported_annotation_returns_false_for_invalid_annotations() -> None
 
     for annotation in invalid_annotations:
         assert is_supported_annotation(annotation) is False
+
+
+def test_is_supported_annotation_accepts_none_and_the_added_origins() -> None:
+    """Verify None and the 1.0.0 additions count as supported, malformed generics do not."""
+    import collections
+    import collections.abc
+
+    for annotation in (
+        None,
+        list[None],
+        tuple[()],
+        collections.deque[int],
+        collections.abc.Set[int],
+        collections.OrderedDict[str, int],
+        collections.abc.Iterator[int],
+    ):
+        assert is_supported_annotation(annotation) is True, annotation
+
+    for annotation in (list[int, str], dict[str]):
+        assert is_supported_annotation(annotation) is False, annotation

@@ -1,5 +1,7 @@
-from typing import Any
+from typing import Any, NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRulesError
 
 _PARAM_CONFIG: dict[str, dict[str, str]] = {
     "IsSubclass.types": {
@@ -17,7 +19,7 @@ def raise_param_not_type_error(
     rule_name: str,
     param_name: str,
     value: Any,
-) -> None:
+) -> NoReturn:
     """Raise a ParamError (TypeError) when a parameter is not a 'type' object (class)."""
 
     # 1. Look up the specific config by rule and parameter name
@@ -32,7 +34,7 @@ def raise_param_not_type_error(
 
     # 2. Build and raise the exception
     raise ParamError(
-        error_name="PARAM_NOT_TYPE_ERROR",
+        error_name="RULES_PARAM_NOT_TYPE_ERROR",
         label=lookup_key,
         expected="type (class)",
         value=value,
@@ -41,7 +43,7 @@ def raise_param_not_type_error(
             config["fix"],
             f"Example: {config['example']}",
         ),
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
     )
 
 

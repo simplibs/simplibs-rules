@@ -1,12 +1,15 @@
+from typing import NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ...exceptions import SimplibsRulesError
 
 
-def raise_requires_at_least_one_rule_error(rule_name: str) -> None:
+def raise_requires_at_least_one_rule_error(rule_name: str) -> NoReturn:
     """Raise a ParamError when a container was initialized without any rules."""
 
     # 1. Build and raise the exception
     raise ParamError(
-        error_name="REQUIRES_AT_LEAST_ONE_RULE_ERROR",
+        error_name="RULES_REQUIRES_AT_LEAST_ONE_RULE_ERROR",
         label=f"{rule_name}.*rules",
         expected="at least one rule or predicate argument",
         value=None,
@@ -14,6 +17,7 @@ def raise_requires_at_least_one_rule_error(rule_name: str) -> None:
         how_to_fix=(
             f"Pass at least one Rule or callable function to '{rule_name}' (e.g., {rule_name}(IsInteger())).",
         ),
+        exception=(SimplibsRulesError, TypeError),
     )
 
 

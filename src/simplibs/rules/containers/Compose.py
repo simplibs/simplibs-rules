@@ -2,6 +2,7 @@ from typing import Any, Callable
 from simplibs.exception import ValidationError
 # Outers
 from ..base_class import Rule
+from ..exceptions import SimplibsRulesError
 # Inners
 from ._helpers import as_predicate, build_child_exception, describe_rule
 from ._init_validators import validate_compose_param_is_callable
@@ -75,7 +76,7 @@ class Compose(Rule):
         except Exception as transform_error:
             transformer_name = describe_rule(self.transformer)
             return ValidationError(
-                error_name="COMPOSE_TRANSFORM_FAILED_ERROR",
+                error_name="RULES_COMPOSE_TRANSFORM_FAILED_ERROR",
                 label=value_name,
                 expected=f"value compatible with transformer '{transformer_name}'",
                 value=value,
@@ -87,7 +88,7 @@ class Compose(Rule):
                 how_to_fix=(
                     f"Provide a value that can be transformed by '{transformer_name}'.",
                 ),
-                exception=TypeError,
+                exception=(SimplibsRulesError, TypeError),
             )
 
         # 2. Evaluate the validator on the transformed value
@@ -102,14 +103,14 @@ class Compose(Rule):
         # 3. Fallback (build exception if both transformation and validation
         #    unexpectedly passed)
         return ValidationError(
-            error_name="COMPOSE_UNREACHABLE_ERROR",
+            error_name="RULES_COMPOSE_UNREACHABLE_ERROR",
             label=value_name,
             expected="value passing both transformation and validation",
             value=value,
             problem="Transformation and validation unexpectedly passed during error construction.",
             context=context,
             how_to_fix=("Check transformer or validator logic state.",),
-            exception=RuntimeError,
+            exception=(SimplibsRulesError, RuntimeError),
         )
 
 
@@ -133,7 +134,7 @@ predicate.
   `build_exception` replays the transformation steps on failure to maintain
   statelessness.
 * **Inline Transformation Diagnostics:**
-  Directly constructs `COMPOSE_TRANSFORM_FAILED_ERROR` within
+  Directly constructs `RULES_COMPOSE_TRANSFORM_FAILED_ERROR` within
   `build_exception` when `self.transformer(value)` raises an exception,
   safely retrieving function signatures via `describe_rule`.
 * **Validation Failure Delegation:**

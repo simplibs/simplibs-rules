@@ -31,4 +31,6 @@ predicate rules.
 | `ForEachValue` | Class | Applies a rule to every value of a mapping; a failure is named by its key.  |
 | `Compose`  | Class | Transforms the value, then validates the transformed result.                    |
 | `Described` | Class | Behaves like the wrapped rule, but describes itself with a fixed text.         |
+| `_helpers` | Sub-Package | Internal helpers shared by the containers (predicate normalization, labels, descriptions). |
+| `_init_validators` | Sub-Package | Internal constructor guards of the containers. |
 """

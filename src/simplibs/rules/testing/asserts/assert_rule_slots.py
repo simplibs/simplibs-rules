@@ -19,10 +19,13 @@ def assert_rule_slots(
         verbose: Enables isolated pytest subtest tracking for the check.
         intro: Optional prefix string added to generated subtest identity names.
     """
+
+    # 1. Only a Rule instance can be checked
     assert isinstance(rule, Rule), (
         f"assert_rule_slots expects a Rule instance, got {type(rule).__name__}."
     )
 
+    # 2. A rule must not carry a per-instance __dict__
     with maybe_subtest(
         subtests,
         name=f"{intro}test_no_instance_dict",

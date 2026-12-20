@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsOdd(Rule):
@@ -61,14 +62,14 @@ class IsOdd(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_ODD_ERROR",
+            error_name="RULES_IS_ODD_ERROR",
             label=value_name,
             expected="an odd integer",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -97,7 +98,7 @@ diagnostic ("is an even integer") beats a generic negated one.
 ## 2. Exception Card Design
 
 * **Dual Diagnostic Path:** `TypeError` when the value isn't an integer
-  at all; `ValueError` (`IS_ODD_ERROR`) when it is an integer, just an
+  at all; `ValueError` (`RULES_IS_ODD_ERROR`) when it is an integer, just an
   even one.
 
 ---

@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsBlank(Rule):
@@ -64,14 +65,14 @@ class IsBlank(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_BLANK_ERROR",
+            error_name="RULES_IS_BLANK_ERROR",
             label=value_name,
             expected="empty or whitespace-only string",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -92,7 +93,7 @@ empty or consists entirely of whitespace characters.
 * **Dual Diagnostic Path (`build_exception`):**
   Uses internal `if/else` branching to assemble:
   * A `TypeError` when the evaluated input is not a string.
-  * A `ValueError` (`IS_BLANK_ERROR`) when the string contains
+  * A `ValueError` (`RULES_IS_BLANK_ERROR`) when the string contains
     non-whitespace characters.
 
 ---
@@ -102,7 +103,7 @@ empty or consists entirely of whitespace characters.
 * **Type Failures:** Non-string inputs format problem/fix strings as
   `TypeError`.
 * **Value Failures:** Strings with content format problem/fix strings as
-  `ValueError` (`IS_BLANK_ERROR`).
+  `ValueError` (`RULES_IS_BLANK_ERROR`).
 
 ---
 

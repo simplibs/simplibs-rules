@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsTitlecase(Rule):
@@ -65,14 +66,14 @@ class IsTitlecase(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_TITLECASE_ERROR",
+            error_name="RULES_IS_TITLECASE_ERROR",
             label=value_name,
             expected="a title-cased string",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -110,11 +111,11 @@ def is_valid(self, value: Any) -> bool:
 Each was still written as its own full `Rule` subclass — its own file,
 its own `build_exception`, its own `_DESIGN_NOTES` — rather than
 generated from one shared factory (e.g. `_build_str_method_rule("istitle",
-error_name="IS_TITLECASE_ERROR", ...)`), for the same reason every other
+error_name="RULES_IS_TITLECASE_ERROR", ...)`), for the same reason every other
 predicate in this library gets its own file: each rule is independently
 discoverable (`from simplibs.rules.presets import is_titlecase`),
 independently documented, and produces its own specific, named exception
-(`IS_TITLECASE_ERROR`, not a generic "string method check failed").
+(`RULES_IS_TITLECASE_ERROR`, not a generic "string method check failed").
 
 **This is flagged as a real, open trade-off, not settled either way.** A
 factory function would remove seven near-identical class bodies and
@@ -133,7 +134,7 @@ the discoverability benefit, and a factory becomes the better trade.
 ## 3. Exception Card Design
 
 * **Dual Diagnostic Path:** `TypeError` when the value isn't a string at
-  all; `ValueError` (`IS_TITLECASE_ERROR`) when it is a string but isn't
+  all; `ValueError` (`RULES_IS_TITLECASE_ERROR`) when it is a string but isn't
   title-cased.
 
 ---

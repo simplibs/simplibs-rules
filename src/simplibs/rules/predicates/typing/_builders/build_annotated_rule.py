@@ -3,6 +3,7 @@ from typing import Any, get_args
 from ....base_class import Rule
 from ....containers import AllOf
 from ....predicates.logic import UserRule
+from .._helpers import is_validating_metadata
 
 
 def build_annotated_rule(annotation: Any) -> Rule:
@@ -17,9 +18,10 @@ def build_annotated_rule(annotation: Any) -> Rule:
         Annotated[int, greater_than(0)]
         Annotated[str, is_string & has_length(min_length=1)]
 
-    Metadata items that are neither a Rule nor callable (plain strings,
-    framework-specific objects like a Pydantic Field(), ...) are ignored
-    — they carry no validation meaning for this library.
+    Metadata items that are neither a Rule nor a callable taking one value
+    (plain strings, framework-specific objects like a Pydantic Field(), a
+    callable with another signature, ...) are ignored — they carry no
+    validation meaning for this library.
 
     Args:
         annotation: The full Annotated construct.
@@ -29,25 +31,24 @@ def build_annotated_rule(annotation: Any) -> Rule:
         otherwise an AllOf combining it with every such metadata item.
     """
 
-    # 1. Recursive build_typing_rule import — deferred, see elements_builder's notes
+    # Local import of build_typing_rule — circle: build_typing_rule -> build_annotated_rule -> build_typing_rule
     from ..build_typing_rule import build_typing_rule
 
-    # 2. get_args(Annotated[X, *meta]) == (X, *meta) — the real
+    # 1. get_args(Annotated[X, *meta]) == (X, *meta) — the real
     #    annotation is always the first element; the rest is metadata
     underlying, *metadata = get_args(annotation)
 
-    # 3. Base rule from the underlying (unwrapped) annotation
+    # 2. Base rule from the underlying (unwrapped) annotation
     parts: list[Rule] = [build_typing_rule(underlying)]
 
-    # 4. Extract any metadata items that are validation predicates:
-    #    a Rule instance, or a plain callable (lambda / function)
+    # 3. Extract any metadata items that are validation predicates:
+    #    a Rule instance, or a plain callable taking the value (lambda / function)
     for item in metadata:
-        if isinstance(item, Rule):
-            parts.append(item)
-        elif callable(item):
-            parts.append(UserRule(item))
+        if not is_validating_metadata(item):
+            continue
+        parts.append(item if isinstance(item, Rule) else UserRule(item))
 
-    # 5. Collapse to a single Rule
+    # 4. Collapse to a single Rule
     return (
         AllOf(*parts)
         if len(parts) > 1
@@ -56,7 +57,7 @@ def build_annotated_rule(annotation: Any) -> Rule:
 
 
 _DESIGN_NOTES = """
-# annotated_builder — ANNOTATED Process
+# build_annotated_rule — ANNOTATED Process
 
 ## Purpose
 `Annotated[X, ...]` attaches arbitrary metadata to an annotation — see
@@ -102,9 +103,16 @@ correction `compile_parameter_rules` already made for `overrides`.)
 `Annotated[int, "some docstring", SomeOtherFrameworksField(...)]` is
 valid and common — other tools attach their own metadata to the same
 annotation, and this library has no business rejecting or erroring on
-metadata it doesn't understand. Only items that are a `Rule` or callable
-are treated as validation predicates; everything else passes through
-untouched, exactly as PEP 593 intends.
+metadata it doesn't understand. Only items that are a `Rule` or a callable
+that accepts the single value (`is_validating_metadata`) are treated as
+validation predicates; everything else passes through untouched, exactly as
+PEP 593 intends.
+
+This includes a callable with an unusable signature — a zero-argument lambda,
+or an object whose `__call__` needs two arguments. Such an object belongs to
+another tool's metadata far more likely than to this library, and the
+alternative (`UserRule` raising `ParamError` for it) would make the whole
+annotation unsupported because of metadata that was never meant for us.
 
 ---
 
@@ -121,4 +129,15 @@ AND is always well-defined.
 The result is not wrapped in `Described`: `AllOf` already describes itself
 as "int & > 0" from its children, and a Union as the underlying type is
 parenthesized by `AllOf` ("(int | str) & > 0").
+
+---
+
+## 6. Local Import
+
+`build_typing_rule` is imported inside the function. The circle is
+`build_typing_rule` -> `build_annotated_rule` -> `build_typing_rule`: every nested
+annotation is built by the dispatcher again, and the dispatcher imports every
+builder (through the origin table) when the module loads. A top-level import
+here would be a genuine circular import; inside the function body it resolves
+the first time the builder actually runs.
 """

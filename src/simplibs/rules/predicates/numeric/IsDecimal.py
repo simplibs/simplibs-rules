@@ -3,6 +3,7 @@ from decimal import Decimal
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsDecimal(Rule):
@@ -50,14 +51,14 @@ class IsDecimal(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_DECIMAL_ERROR",
+            error_name="RULES_IS_DECIMAL_ERROR",
             label=value_name,
             expected="decimal.Decimal",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -84,7 +85,7 @@ of Python's standard `decimal.Decimal`.
 
 ## 2. Exception Card Design
 
-* **Error Classification:** Uses `IS_DECIMAL_ERROR` wrapping a
+* **Error Classification:** Uses `RULES_IS_DECIMAL_ERROR` wrapping a
   `TypeError`.
 * **Fix Guidance:** Recommends constructing a `Decimal` instance (e.g.
   using string representations like `Decimal('10.5')`).

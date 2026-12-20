@@ -1,5 +1,6 @@
 """Tests for the IsZero rule."""
 
+from typing import Any
 from decimal import Decimal
 import pytest
 
@@ -7,9 +8,10 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.numeric import IsZero
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_is_zero_contract(subtests):
+def test_is_zero_contract(subtests: Any) -> None:
     """Verify the complete contract of the IsZero rule."""
     rule = IsZero()
 
@@ -25,7 +27,7 @@ def test_is_zero_contract(subtests):
     )
 
 
-def test_is_zero_exception_type_error(subtests):
+def test_is_zero_exception_type_error(subtests: Any) -> None:
     """Verify diagnosis (TypeError) for non-numeric type."""
     rule = IsZero()
 
@@ -36,16 +38,16 @@ def test_is_zero_exception_type_error(subtests):
         exception_type=ValidationError,
         label="balance",
         value="0",
-        error_name="IS_ZERO_ERROR",
+        error_name="RULES_IS_ZERO_ERROR",
         expected="numeric zero",
         problem="Value '0' of type 'str' is not a numeric value.",
         how_to_fix="Provide a numeric value equal to 0 (int, float, Decimal, or complex).",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_is_zero_exception_value_error(subtests):
+def test_is_zero_exception_value_error(subtests: Any) -> None:
     """Verify diagnosis (ValueError) for non-zero number."""
     rule = IsZero()
 
@@ -56,15 +58,15 @@ def test_is_zero_exception_value_error(subtests):
         exception_type=ValidationError,
         label="offset",
         value=42,
-        error_name="IS_ZERO_ERROR",
+        error_name="RULES_IS_ZERO_ERROR",
         expected="zero",
         problem="Value 42 is not zero.",
         how_to_fix="Provide a numeric value equal to 0.",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_is_zero_describe():
+def test_is_zero_describe() -> None:
     """Verify the description phrase."""
     assert IsZero().describe() == "zero"

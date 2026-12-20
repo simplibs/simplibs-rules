@@ -1,3 +1,4 @@
+from typing import Any
 import pytest
 from simplibs.rules.containers._helpers.format_value_label import format_value_label
 
@@ -14,7 +15,7 @@ from simplibs.rules.containers._helpers.format_value_label import format_value_l
     ],
     ids=["str key", "int key", "tuple key", "None key", "float key", "nested name"],
 )
-def test_format_value_label_spells_the_access_in_python(key, value_name, expected) -> None:
+def test_format_value_label_spells_the_access_in_python(key: Any, value_name: Any, expected: Any) -> None:
     """Verify the label reads like indexing the mapping: name followed by the repr of the key."""
     assert format_value_label(key, value_name) == expected
 
@@ -27,7 +28,7 @@ def test_format_value_label_spells_the_access_in_python(key, value_name, expecte
         (("x", 1), "[('x', 1)]"),
     ],
 )
-def test_format_value_label_without_a_name_keeps_only_the_bracket(key, expected) -> None:
+def test_format_value_label_without_a_name_keeps_only_the_bracket(key: Any, expected: Any) -> None:
     """Verify the bracket part stands alone when there is no name."""
     assert format_value_label(key) == expected
     assert format_value_label(key, None) == expected

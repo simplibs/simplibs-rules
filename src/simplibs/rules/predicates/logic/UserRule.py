@@ -1,7 +1,8 @@
 from typing import Any, Callable
+from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
-from simplibs.exception import ValidationError
+from ...exceptions import SimplibsRulesError
 from .._helpers import accepts_one_positional_argument
 from .._init_validators import (
     raise_user_rule_param_wrong_arity,
@@ -73,14 +74,14 @@ class UserRule(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="USER_RULE_ERROR",
+            error_name="RULES_USER_RULE_ERROR",
             label=value_name,
             expected=f"value satisfying callable condition '{rule_name}'",
             value=value,
             problem=f"Value failed (or raised inside) callable '{rule_name}'.",
             context=context,
             how_to_fix=(f"Provide a value accepted by '{rule_name}'.",),
-            exception=ValueError,
+            exception=(SimplibsRulesError, ValueError),
         )
 
 

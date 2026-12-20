@@ -1,14 +1,16 @@
 """Tests for the Regex rule."""
 
+from typing import Any
 import pytest
 
 from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.strings import Regex
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_regex_contract(subtests):
+def test_regex_contract(subtests: Any) -> None:
     """Verify the complete contract of the Regex rule."""
     rule = Regex(r"^[a-z]+$")
 
@@ -29,13 +31,13 @@ def test_regex_contract(subtests):
     )
 
 
-def test_regex_describe():
+def test_regex_describe() -> None:
     """Verify the description returned by Regex."""
     rule = Regex(r"^\d+$")
     assert rule.describe() == "string matching /^\\d+$/"
 
 
-def test_regex_exception_type_error(subtests):
+def test_regex_exception_type_error(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when input value is not a string."""
     rule = Regex(r"^\d+$")
 
@@ -46,16 +48,16 @@ def test_regex_exception_type_error(subtests):
         exception_type=ValidationError,
         label="zip_code",
         value=123,
-        error_name="REGEX_ERROR",
+        error_name="RULES_REGEX_ERROR",
         expected="string matching pattern /^\\d+$/",
         problem="Value 123 of type 'int' is not a string.",
         how_to_fix="Provide a string matching pattern /^\\d+$/.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_regex_exception_value_error(subtests):
+def test_regex_exception_value_error(subtests: Any) -> None:
     """Verify diagnosis (ValueError) when string does not match the regular expression."""
     rule = Regex(r"^\d+$")
 
@@ -66,10 +68,10 @@ def test_regex_exception_value_error(subtests):
         exception_type=ValidationError,
         label="zip_code",
         value="abc",
-        error_name="REGEX_ERROR",
+        error_name="RULES_REGEX_ERROR",
         expected="string matching pattern /^\\d+$/",
         problem="Value 'abc' does not match pattern /^\\d+$/.",
         how_to_fix="Ensure the string format matches regex pattern /^\\d+$/.",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )

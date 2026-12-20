@@ -59,7 +59,7 @@ class DummyRaisingRule(Rule):
 # Tests for assert_rule_is_valid
 # ----------------------------------------------------------------------
 
-def test_assert_rule_is_valid_success(subtests):
+def test_assert_rule_is_valid_success(subtests: Any) -> None:
     """Verify that a compliant Rule passes all positive and negative checks."""
     rule = DummyValidRule()
 
@@ -69,10 +69,11 @@ def test_assert_rule_is_valid_success(subtests):
         rule=rule,
         valid_values=["valid"],
         invalid_values=["invalid", 123, None],
+        verbose=False,
     )
 
 
-def test_assert_rule_is_valid_type_guard_fails(subtests):
+def test_assert_rule_is_valid_type_guard_fails(subtests: Any) -> None:
     """Verify fail-fast type guard when rule is not a Rule instance."""
     with pytest.raises(AssertionError, match="expects a Rule instance"):
         assert_rule_is_valid(
@@ -84,7 +85,7 @@ def test_assert_rule_is_valid_type_guard_fails(subtests):
         )
 
 
-def test_assert_rule_is_valid_non_strict_bool_fails(subtests):
+def test_assert_rule_is_valid_non_strict_bool_fails(subtests: Any) -> None:
     """Verify failure when is_valid returns truthy non-bool values (e.g. 1 instead of True)."""
     rule = DummyTruthyRule()
 
@@ -98,7 +99,7 @@ def test_assert_rule_is_valid_non_strict_bool_fails(subtests):
         )
 
 
-def test_assert_rule_is_valid_inconsistent_call_fails(subtests):
+def test_assert_rule_is_valid_inconsistent_call_fails(subtests: Any) -> None:
     """Verify failure when __call__ shortcut behaves differently than is_valid()."""
     rule = DummyInconsistentCallRule()
 
@@ -112,7 +113,7 @@ def test_assert_rule_is_valid_inconsistent_call_fails(subtests):
         )
 
 
-def test_assert_rule_is_valid_unexpected_raise_fails(subtests):
+def test_assert_rule_is_valid_unexpected_raise_fails(subtests: Any) -> None:
     """Verify failure when is_valid() raises an unhandled exception for an invalid value."""
     rule = DummyRaisingRule()
 

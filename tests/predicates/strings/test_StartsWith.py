@@ -1,14 +1,16 @@
 """Tests for the StartsWith rule."""
 
+from typing import Any
 import pytest
 
 from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.strings import StartsWith
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_starts_with_contract(subtests):
+def test_starts_with_contract(subtests: Any) -> None:
     """Verify the complete contract of the StartsWith rule."""
     rule = StartsWith("https://")
 
@@ -30,13 +32,13 @@ def test_starts_with_contract(subtests):
     )
 
 
-def test_starts_with_describe():
+def test_starts_with_describe() -> None:
     """Verify the description returned by StartsWith."""
     rule = StartsWith("prefix_")
     assert rule.describe() == "string starting with 'prefix_'"
 
 
-def test_starts_with_exception_type_error(subtests):
+def test_starts_with_exception_type_error(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when input value is not a string."""
     rule = StartsWith("https://")
 
@@ -47,16 +49,16 @@ def test_starts_with_exception_type_error(subtests):
         exception_type=ValidationError,
         label="url",
         value=404,
-        error_name="STARTS_WITH_ERROR",
+        error_name="RULES_STARTS_WITH_ERROR",
         expected="string starting with 'https://'",
         problem="Value 404 of type 'int' is not a string.",
         how_to_fix="Provide a string value.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_starts_with_exception_value_error(subtests):
+def test_starts_with_exception_value_error(subtests: Any) -> None:
     """Verify diagnosis (ValueError) when string does not start with the required prefix."""
     rule = StartsWith("https://")
 
@@ -67,10 +69,10 @@ def test_starts_with_exception_value_error(subtests):
         exception_type=ValidationError,
         label="url",
         value="http://example.com",
-        error_name="STARTS_WITH_ERROR",
+        error_name="RULES_STARTS_WITH_ERROR",
         expected="string starting with 'https://'",
         problem="Value 'http://example.com' does not start with 'https://'.",
         how_to_fix="Provide a string starting with 'https://'.",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )

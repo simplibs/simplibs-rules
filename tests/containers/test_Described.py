@@ -7,7 +7,7 @@ import pytest
 from simplibs.rules.testing import assert_rule_contract
 
 # Exceptions
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError, ValidationError
 
 # Rules
 from simplibs.rules.containers import AllOf, AnyOf, Described
@@ -30,7 +30,7 @@ def is_c(value: Any) -> bool:
 # 1. MASTER CONTRACT TEST
 # ==============================================================================
 
-def test_described_contract(subtests):
+def test_described_contract(subtests: Any) -> None:
     """Verify the complete contract of Described using the master orchestrator."""
     rule = Described(IsInteger(), "whole number")
 
@@ -45,6 +45,8 @@ def test_described_contract(subtests):
             ((5, "text"), {}),             # Non-callable rule raises ParamError
             (("not_callable", "text"), {}),  # Non-callable rule raises ParamError
             ((None, "text"), {}),          # None instead of rule raises ParamError
+            ((IsInteger(), 5), {}),        # Non-string text raises
+            ((IsInteger(), None), {}),     # None instead of text raises
         ],
         deep_check=True,
         verbose=False,
@@ -55,7 +57,7 @@ def test_described_contract(subtests):
 # 2. DELEGATION TESTS
 # ==============================================================================
 
-def test_described_describe_returns_fixed_text(subtests):
+def test_described_describe_returns_fixed_text(subtests: Any) -> None:
     """Verify that describe() returns the given text instead of the wrapped rule's own."""
 
     with subtests.test("wrapped Rule"):
@@ -65,7 +67,7 @@ def test_described_describe_returns_fixed_text(subtests):
         assert Described(is_a, "something").describe() == "something"
 
 
-def test_described_is_valid_delegates_to_wrapped_rule(subtests):
+def test_described_is_valid_delegates_to_wrapped_rule(subtests: Any) -> None:
     """Verify that evaluation is identical to the wrapped rule or callable."""
 
     with subtests.test("wrapped Rule"):
@@ -79,7 +81,7 @@ def test_described_is_valid_delegates_to_wrapped_rule(subtests):
         assert rule.is_valid(-5) is False
 
 
-def test_described_build_exception_delegates_to_wrapped_rule(subtests):
+def test_described_build_exception_delegates_to_wrapped_rule(subtests: Any) -> None:
     """Verify that the failure card is the wrapped rule's own card."""
     inner = IsInteger()
     outer = Described(inner, "whole number")
@@ -100,7 +102,7 @@ def test_described_build_exception_delegates_to_wrapped_rule(subtests):
         assert actual_card.value == "abc"
 
 
-def test_described_build_exception_for_plain_callable():
+def test_described_build_exception_for_plain_callable() -> None:
     """Verify that a wrapped plain callable gets the shared fallback card."""
     rule = Described(lambda v: v > 0, "positive")
 
@@ -115,7 +117,7 @@ def test_described_build_exception_for_plain_callable():
 # 3. INTERACTION WITH CONTAINERS
 # ==============================================================================
 
-def test_described_is_not_flattened_by_containers(subtests):
+def test_described_is_not_flattened_by_containers(subtests: Any) -> None:
     """Verify that AllOf / AnyOf keep a Described operand whole instead of unwrapping it."""
 
     with subtests.test("AllOf"):
@@ -129,7 +131,7 @@ def test_described_is_not_flattened_by_containers(subtests):
         assert rule.rules == (described, is_c)
 
 
-def test_described_text_is_used_by_containers(subtests):
+def test_described_text_is_used_by_containers(subtests: Any) -> None:
     """Verify that containers describe a Described operand by its text."""
     described = Described(AllOf(is_a, is_b), "list[int]")
 
@@ -138,3 +140,11 @@ def test_described_text_is_used_by_containers(subtests):
 
     with subtests.test("AnyOf"):
         assert AnyOf(described, is_c).describe() == "list[int] | is_c"
+
+
+def test_described_text_must_be_a_string() -> None:
+    """Verify a non-string text is rejected in the constructor, and an empty string is accepted."""
+    with pytest.raises(ParamError):
+        Described(IsInteger(), 5)
+
+    assert Described(IsInteger(), "").describe() == ""

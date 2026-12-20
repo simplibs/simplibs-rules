@@ -2,6 +2,7 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 class IsType(Rule):
@@ -49,14 +50,14 @@ class IsType(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="IS_TYPE_ERROR",
+            error_name="RULES_IS_TYPE_ERROR",
             label=value_name,
             expected="a class (type object)",
             value=value,
             problem=problem,
             context=context,
             how_to_fix=how_to_fix,
-            exception=exception_type,
+            exception=(SimplibsRulesError, exception_type),
         )
 
 
@@ -84,7 +85,7 @@ class.
 
 ## 2. Exception Card Design
 
-* **Error Classification:** Uses `IS_TYPE_ERROR` wrapping a `TypeError`.
+* **Error Classification:** Uses `RULES_IS_TYPE_ERROR` wrapping a `TypeError`.
 * **Fix Guidance:** Clear instruction requiring a class/type object
   instead of an instantiated object.
 

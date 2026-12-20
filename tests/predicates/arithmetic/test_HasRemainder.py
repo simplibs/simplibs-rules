@@ -7,9 +7,10 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.arithmetic import HasRemainder
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
-def test_has_remainder_contract(subtests):
+def test_has_remainder_contract(subtests: Any) -> None:
     """Verify the complete contract of HasRemainder rule using master orchestrator."""
     rule = HasRemainder(divisor=3, remainder=1)
 
@@ -34,7 +35,7 @@ def test_has_remainder_contract(subtests):
     )
 
 
-def test_has_remainder_unexpected_remainder_exception(subtests):
+def test_has_remainder_unexpected_remainder_exception(subtests: Any) -> None:
     """Verify diagnosis upon remainder failure for an integer (ValueError)."""
     rule = HasRemainder(divisor=5, remainder=2)
 
@@ -45,16 +46,16 @@ def test_has_remainder_unexpected_remainder_exception(subtests):
         exception_type=ValidationError,
         label="number",
         value=14,
-        error_name="HAS_REMAINDER_ERROR",
+        error_name="RULES_HAS_REMAINDER_ERROR",
         expected="remainder 2 when divided by 5",
         problem="Value 14 has remainder 4 when divided by 5, but expected 2.",
         how_to_fix="Provide an integer 'n' where n % 5 == 2 (e.g., 2, 7).",
-        exception=ValueError,
+        exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
 
 
-def test_has_remainder_type_error_exception(subtests):
+def test_has_remainder_type_error_exception(subtests: Any) -> None:
     """Verify that passing a non-integer value raises an exception wrapped in TypeError."""
     rule = HasRemainder(divisor=3, remainder=1)
 
@@ -65,16 +66,16 @@ def test_has_remainder_type_error_exception(subtests):
         exception_type=ValidationError,
         label="input_val",
         value="4",
-        error_name="HAS_REMAINDER_ERROR",
+        error_name="RULES_HAS_REMAINDER_ERROR",
         expected="remainder 1 when divided by 3",
         problem="Value '4' of type 'str' is not an integer.",
         how_to_fix="Provide an integer value.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_has_remainder_with_negative_divisor():
+def test_has_remainder_with_negative_divisor() -> None:
     """Verify functionality with negative divisor."""
     rule = HasRemainder(divisor=-5, remainder=2)
 
@@ -83,7 +84,7 @@ def test_has_remainder_with_negative_divisor():
     assert rule.is_valid(2) is False
 
 
-def test_has_remainder_rejects_booleans():
+def test_has_remainder_rejects_booleans() -> None:
     """Verify that True/False are strictly rejected."""
     rule = HasRemainder(divisor=2, remainder=1)
 
@@ -91,7 +92,7 @@ def test_has_remainder_rejects_booleans():
     assert rule.is_valid(False) is False
 
 
-def test_has_remainder_describe():
+def test_has_remainder_describe() -> None:
     """Verify the description phrase built from divisor and remainder parameters."""
     assert HasRemainder(3, 1).describe() == "remainder 1 when divided by 3"
     assert HasRemainder(5, 2).describe() == "remainder 2 when divided by 5"

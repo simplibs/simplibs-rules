@@ -7,13 +7,14 @@ from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
 from simplibs.exception import ValidationError
 from simplibs.rules.predicates.introspection import IsType
+from simplibs.rules.exceptions import SimplibsRulesError
 
 
 class DummyClass:
     pass
 
 
-def test_is_type_contract(subtests):
+def test_is_type_contract(subtests: Any) -> None:
     """Verify the complete contract of the IsType rule."""
     rule = IsType()
 
@@ -29,7 +30,7 @@ def test_is_type_contract(subtests):
     )
 
 
-def test_is_type_exception(subtests):
+def test_is_type_exception(subtests: Any) -> None:
     """Verify diagnosis (TypeError) when value is not a type/class."""
     rule = IsType()
     instance = DummyClass()
@@ -41,15 +42,15 @@ def test_is_type_exception(subtests):
         exception_type=ValidationError,
         label="target_cls",
         value=instance,
-        error_name="IS_TYPE_ERROR",
+        error_name="RULES_IS_TYPE_ERROR",
         expected="a class (type object)",
         problem=f"Value {instance!r} is an instance of 'DummyClass', not a class object itself.",
         how_to_fix="Provide a class object (type), not an instance.",
-        exception=TypeError,
+        exception=(SimplibsRulesError, TypeError),
         verbose=False,
     )
 
 
-def test_is_type_describe():
+def test_is_type_describe() -> None:
     """Verify the description phrase."""
     assert IsType().describe() == "class"

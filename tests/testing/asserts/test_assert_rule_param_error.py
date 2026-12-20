@@ -33,7 +33,7 @@ def dummy_rule_factory_no_raise(min_val: int) -> None:
 
 # --- Tests ---
 
-def test_assert_rule_param_error_success(subtests):
+def test_assert_rule_param_error_success(subtests: Any) -> None:
     """Verify that a constructor error raising ParamError passes correctly."""
     invalid_params = [
         (("not_an_int",), {}),          # Invalid type passed via positional arg
@@ -43,10 +43,11 @@ def test_assert_rule_param_error_success(subtests):
         subtests,
         rule_factory=dummy_rule_factory_correct,
         invalid_init_params=invalid_params,
+        verbose=False,
     )
 
 
-def test_assert_rule_param_error_fails_on_wrong_exception_type(subtests):
+def test_assert_rule_param_error_fails_on_wrong_exception_type(subtests: Any) -> None:
     """Verify failure when constructor raises an exception type other than ParamError."""
     invalid_params = [
         (("not_an_int",), {}),
@@ -60,7 +61,7 @@ def test_assert_rule_param_error_fails_on_wrong_exception_type(subtests):
         )
 
 
-def test_assert_rule_param_error_fails_when_no_exception_raised(subtests):
+def test_assert_rule_param_error_fails_when_no_exception_raised(subtests: Any) -> None:
     """Verify failure when constructor raises no exception for invalid inputs."""
     invalid_params = [
         (("invalid_val",), {}),

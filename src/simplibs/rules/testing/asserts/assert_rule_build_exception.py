@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 from simplibs.exception.testing import assert_exception_function, maybe_subtest
 # Outers
 from ...base_class import Rule
+from ...exceptions import SimplibsRulesError
 
 
 # noinspection PyUnresolvedReferences
@@ -92,7 +93,8 @@ def assert_rule_build_exception(
                 current_exception_type = expected_exception_type
 
             if current_exception_type is not None:
-                kwargs["exception"] = current_exception_type
+                # 2.1 Every card carries the library marker next to the builtin
+                kwargs["exception"] = (SimplibsRulesError, current_exception_type)
 
         exc = assert_exception_function(
             subtests,

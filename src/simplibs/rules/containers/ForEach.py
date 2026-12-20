@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ..base_class import Rule
 from ..predicates.introspection import IsIterable
+from ..exceptions import SimplibsRulesError
 # Inners
 from ._helpers import as_predicate, build_child_exception, describe_rule
 from .AllOf import AllOf
@@ -70,29 +71,49 @@ class ForEach(Rule):
 
         # 1. Check whether the value is iterable
         try:
-            items = list(value)
+            iterator = iter(value)
         except TypeError:
             return IsIterable().build_exception(value, value_name, context)
 
-        # 2. Find the first item that fails the rule and build a child exception
+        # 2. A one-shot iterator was already consumed by is_valid — the failing
+        #    item cannot be found any more, so say that instead of "unreachable"
+        if iterator is value:
+            return ValidationError(
+                error_name="RULES_FOR_EACH_CONSUMED_ITERATOR_ERROR",
+                label=value_name,
+                expected="re-iterable collection with all items passing the rule",
+                value=value,
+                problem=(
+                    f"Value of type '{type(value).__name__}' is a one-shot iterator that "
+                    "validation has already consumed, so the failing item can no longer be located."
+                ),
+                context=context,
+                how_to_fix=(
+                    "Pass a list, tuple or set instead of an iterator.",
+                    "Put IsReiterable() in front: IsReiterable() & ForEach(rule).",
+                ),
+                exception=(SimplibsRulesError, TypeError),
+            )
+
+        # 3. Find the first item that fails the rule and build a child exception
         predicate = as_predicate(self.rule)
-        for index, item in enumerate(items):
+        for index, item in enumerate(list(iterator)):
             if not predicate(item):
                 item_name = (
                     f"{value_name}[{index}]" if value_name else f"[{index}]"
                 )
                 return build_child_exception(self.rule, item, item_name, context)
 
-        # 3. Fallback (build exception if all items unexpectedly passed)
+        # 4. Fallback (build exception if all items unexpectedly passed)
         return ValidationError(
-            error_name="FOR_EACH_UNREACHABLE_ERROR",
+            error_name="RULES_FOR_EACH_UNREACHABLE_ERROR",
             label=value_name,
             expected="iterable with all items passing the rule",
             value=value,
             problem="All items unexpectedly passed during error construction.",
             context=context,
             how_to_fix=("Check collection items state.",),
-            exception=RuntimeError,
+            exception=(SimplibsRulesError, RuntimeError),
         )
 
 
@@ -147,10 +168,15 @@ every individual element within an input iterable container.
 ## 4. One-Shot Iterators Are Consumed
 
 `ForEach` walks the value with `iter(value)`, so a generator or any other iterator is
-exhausted by validation (and `build_exception` then re-reads an already consumed value).
-This is inherent to checking items. Callers that must keep such a value intact put
-`IsReiterable` in front (`IsReiterable() & ForEach(rule)`); `Iterable[T]` does this
-automatically in the typing layer.
+exhausted by validation. This is inherent to checking items. Callers that must keep such
+a value intact put `IsReiterable` in front (`IsReiterable() & ForEach(rule)`);
+`Iterable[T]` does this automatically in the typing layer.
+
+`build_exception` cannot find the failing item of an iterator that `is_valid` already
+consumed (`iter(value) is value`). It used to find nothing and report the misleading
+`RULES_FOR_EACH_UNREACHABLE_ERROR` (a `RuntimeError`, as if the library were broken); it now
+returns `RULES_FOR_EACH_CONSUMED_ITERATOR_ERROR` (`TypeError`), which says what happened and
+how to avoid it.
 
 ---
 

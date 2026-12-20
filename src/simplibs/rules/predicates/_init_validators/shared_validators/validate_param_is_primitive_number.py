@@ -1,5 +1,7 @@
 from typing import Any
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRulesError
 
 _PARAM_CONFIG: dict[str, dict[str, str]] = {
     "CloseTo.target": {
@@ -43,7 +45,7 @@ def validate_param_is_primitive_number(
 
     # 3. Build and raise the exception
     raise ParamError(
-        error_name="PARAM_NOT_TYPE_ERROR",
+        error_name="RULES_PARAM_NOT_TYPE_ERROR",
         label=f"{rule_name}.{param_name}",
         expected=config["expected"],
         value=value,
@@ -52,7 +54,7 @@ def validate_param_is_primitive_number(
             config["fix"],
             f"Example: {config['example']}",
         ),
-        exception=TypeError
+        exception=(SimplibsRulesError, TypeError)
     )
 
 

@@ -71,7 +71,7 @@ _DESIGN_NOTES = """
 The public entry point of this whole sub-package: wraps an arbitrary
 typing annotation and validates values against it, by building — once,
 at construction time — the equivalent composed Rule tree via
-`_dispatch.build_typing_rule()`.
+`build_typing_rule()`.
 
 ---
 

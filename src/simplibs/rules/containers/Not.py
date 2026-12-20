@@ -2,6 +2,7 @@ from typing import Any, Callable
 from simplibs.exception import ValidationError
 # Outers
 from ..base_class import Rule
+from ..exceptions import SimplibsRulesError
 # Inners
 from ._helpers import as_predicate, describe_rule
 from .AllOf import AllOf
@@ -65,7 +66,7 @@ class Not(Rule):
 
         # 2. Build the exception
         return ValidationError(
-            error_name="NOT_RULE_ERROR",
+            error_name="RULES_NOT_RULE_ERROR",
             label=value_name,
             expected=f"value NOT satisfying {description}",
             value=value,
@@ -74,7 +75,7 @@ class Not(Rule):
             how_to_fix=(
                 f"Provide a value that does not satisfy {description}.",
             ),
-            exception=ValueError,
+            exception=(SimplibsRulesError, ValueError),
         )
 
 
@@ -104,7 +105,7 @@ callable predicate function.
   Uses `describe_rule(self.rule)` to embed the exact expectation or
   function name of the forbidden condition directly into `problem` and
   `how_to_fix`.
-* **Error Classification:** Uses `NOT_RULE_ERROR` wrapping a `ValueError`.
+* **Error Classification:** Uses `RULES_NOT_RULE_ERROR` wrapping a `ValueError`.
 
 ---
 
