@@ -15,17 +15,19 @@ class Regex(Rule):
 
     Rule:
         re.compile(pattern).search(value) is not None
+        re.compile(pattern).fullmatch(value) is not None    (full_match=True)
 
     Example:
         validate(value, Regex(r"^[a-z]+$"))
+        validate(value, Regex(r"[a-z]+", full_match=True))
     """
 
-    __slots__ = ("pattern", "compiled")
+    __slots__ = ("pattern", "compiled", "full_match")
 
     # ----------------------------------------------------------------------
     # Constructor initialization
     # ----------------------------------------------------------------------
-    def __init__(self, pattern: str) -> None:
+    def __init__(self, pattern: str, full_match: bool = False) -> None:
 
         # 1. Handle invalid input type error
         if not isinstance(pattern, str):
@@ -37,22 +39,24 @@ class Regex(Rule):
         except re.error as err:
             raise_regex_param_invalid_pattern_error(pattern, err)
 
-        # 3. Store the parameter
+        # 3. Store the parameters
         self.pattern = pattern
+        self.full_match = full_match
 
     # ----------------------------------------------------------------------
     # Rule definition
     # ----------------------------------------------------------------------
     def is_valid(self, value: Any) -> bool:
 
-        # 1. Evaluate the type and search for the pattern
+        # 1. Evaluate the type and apply the pattern
+        match = self.compiled.fullmatch if self.full_match else self.compiled.search
         return (
 
             # 1.1 Check that the value is of type str
             isinstance(value, str)
 
             # 1.2 Check that the value matches the regular expression
-            and self.compiled.search(value) is not None
+            and match(value) is not None
         )
 
     # ----------------------------------------------------------------------
@@ -61,7 +65,8 @@ class Regex(Rule):
     def describe(self) -> str:
 
         # 1. Phrase built from the rule's parameter
-        return f"string matching /{self.pattern}/"
+        verb = "fully matching" if self.full_match else "matching"
+        return f"string {verb} /{self.pattern}/"
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -74,6 +79,8 @@ class Regex(Rule):
     ) -> Exception:
 
         # 1. Prepare data
+        verb = "fully match" if self.full_match else "match"
+
         # 1.1 When value is not a string
         if not isinstance(value, str):
             problem = f"Value {value!r} of type '{type(value).__name__}' is not a string."
@@ -82,15 +89,19 @@ class Regex(Rule):
 
         # 1.2 When the string does not match the regular expression
         else:
-            problem = f"Value {value!r} does not match pattern /{self.pattern}/."
-            how_to_fix = f"Ensure the string format matches regex pattern /{self.pattern}/."
+            problem = f"Value {value!r} does not {verb} pattern /{self.pattern}/."
+            how_to_fix = (
+                f"Ensure the whole string matches regex pattern /{self.pattern}/."
+                if self.full_match else
+                f"Ensure the string format matches regex pattern /{self.pattern}/."
+            )
             exception_type = ValueError
 
         # 2. Build the exception
         return ValidationError(
             error_name="RULES_REGEX_ERROR",
             label=value_name,
-            expected=f"string matching pattern /{self.pattern}/",
+            expected=f"string {verb}ing pattern /{self.pattern}/",
             value=value,
             problem=problem,
             context=context,
@@ -123,6 +134,12 @@ given regular expression pattern.
   * A `ValueError` (`RULES_REGEX_ERROR`) when the string does not match the
     compiled regex pattern.
 
+* **Search vs. Full Match (`full_match`):**
+  The default searches anywhere in the string, and `$` also matches just
+  before a trailing newline, so `^[a-z]+$` accepts `"abc\\n"`. With
+  `full_match=True` the whole string must match (`re.fullmatch`), no anchors
+  needed. The default stays `search`, so existing rules keep their meaning.
+
 ---
 
 ## 2. Exception Card Design
@@ -137,7 +154,8 @@ given regular expression pattern.
 
 ## 3. Description
 
-`describe()` returns "string matching /^[a-z]+$/" — the same phrase the failure card uses as `expected`. A short fragment that containers and
+`describe()` returns "string matching /^[a-z]+$/" (with `full_match=True`
+"string fully matching /.../") — the same phrase the failure card uses as `expected`. A short fragment that containers and
 the typing layer compose into larger texts ("not ...", "... | ..."); the failure
 card keeps its own `expected` sentence.
 """

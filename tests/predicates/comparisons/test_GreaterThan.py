@@ -1,5 +1,6 @@
 """Tests for the GreaterThan comparison rule."""
 
+from decimal import Decimal
 from typing import Any
 import pytest
 
@@ -69,3 +70,14 @@ def test_greater_than_incomparable_type_exception(subtests: Any) -> None:
 def test_greater_than_describe() -> None:
     """Verify the description phrase."""
     assert GreaterThan(10).describe() == "> 10"
+
+
+@pytest.mark.parametrize("value", [float("nan"), Decimal("NaN"), Decimal("sNaN")])
+def test_nan_never_satisfies_the_comparison(value: Any) -> None:
+    """NaN is rejected with an ordinary card, also where ordering it would raise."""
+    rule = GreaterThan(0)
+
+    assert not rule.is_valid(value)
+    card = rule.build_exception(value)
+    assert card.error_name == "RULES_GREATER_THAN_ERROR"
+    assert isinstance(card, ValueError)

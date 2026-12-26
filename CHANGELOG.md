@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.1.0] - 2026-12-26
+
+### ✨ Added
+
+* `regex(pattern, full_match=True)` requires the whole string to match. The default still searches.
+
+### 🐛 Fixed
+
+* `in_range` accepted `NaN`; it is now rejected with `RULES_IN_RANGE_ERROR`.
+* `greater_than`, `greater_or_equal`, `less_than`, `less_or_equal` and `in_range` let `decimal.InvalidOperation`
+  out for a `Decimal` NaN. They now reject it with their usual `ValidationError`.
+
+### ⚠️ Changed
+
+* `is_in` with an empty collection raises `ParamError` (`RULES_IS_IN_EMPTY_OPTIONS_ERROR`) when it is
+  built. Before, such a rule was created and rejected every value.
+* Requires `simplibs-exception>=1.5.0`. The check of the library marker in the tests is done by its
+  `assert_exception_origin()`.
+* Documented that `int` in an annotation accepts `bool`, unlike `is_integer`.
+
+---
+
 ## [1.0.0] - 2026-12-20
 
 ### ⚠️ Breaking Changes

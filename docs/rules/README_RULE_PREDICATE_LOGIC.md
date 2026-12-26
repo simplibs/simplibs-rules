@@ -114,7 +114,7 @@ def is_valid(self, value: Any) -> bool:
 ### `IsIn`
 
 Value must be a member of a given collection. Validates at construction that `options`
-is an actual container.
+is an actual container with at least one option.
 
 **Parameters:**
 * `options` (*Container[Any]*): The collection the value must belong to.
@@ -124,6 +124,7 @@ is an actual container.
 **Raises:**
 * `ValidationError` (`RULES_IS_IN_ERROR`): The value fails the check — value must be a member of the given collection.
 * `ParamError` (`RULES_PARAM_NOT_CONTAINER_ERROR`): A parameter is not a container (a collection that is not a string).
+* `ParamError` (`RULES_IS_IN_EMPTY_OPTIONS_ERROR`): The collection is empty.
 
 **Example usage:**
 ```python

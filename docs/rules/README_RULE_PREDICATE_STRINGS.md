@@ -213,13 +213,17 @@ def is_valid(self, value: Any) -> bool:
 
 ### `Regex`
 
-String value must match a given regular expression pattern — searched anywhere in the
-string (via `re.search`), not required to match from the start or the whole string.
+String value must match a given regular expression pattern. By default the pattern is
+searched anywhere in the string (via `re.search`); with `full_match=True` the whole string
+must match (via `re.fullmatch`).
 The pattern is compiled once at construction, not on every validation, and an invalid
 pattern is rejected immediately rather than failing on first use.
 
 **Parameters:**
-* `pattern` (*str*): The regular expression pattern to search for.
+* `pattern` (*str*): The regular expression pattern.
+* `full_match` (*bool*, default `False`): Require the whole string to match. Anchors are then
+  not needed. Without it, `^[a-z]+$` still accepts `"abc\n"`, because `$` also matches just
+  before a trailing newline.
 
 **Raises:**
 * `ValidationError` (`RULES_REGEX_ERROR`): The value fails the check — string value must match the given regular expression pattern.
@@ -229,18 +233,20 @@ pattern is rejected immediately rather than failing on first use.
 **Example usage:**
 ```python
 validate(value, Regex(r"^[a-z]+$"))
+validate(value, Regex(r"[a-z]+", full_match=True))
 ```
 
 **Under the hood** *(`is_valid`)*:
 ```python
 def is_valid(self, value: Any) -> bool:
+    match = self.compiled.fullmatch if self.full_match else self.compiled.search
     return (
         isinstance(value, str)
-        and self.compiled.search(value) is not None
+        and match(value) is not None
     )
 ```
 
-**Description:** `"string matching /^[a-z]+$/"`.
+**Description:** `"string matching /^[a-z]+$/"`, or `"string fully matching /[a-z]+/"`.
 
 [▲ Back to top](#-table-of-contents)
 

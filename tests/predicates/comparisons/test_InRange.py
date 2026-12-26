@@ -1,5 +1,6 @@
 """Tests for the InRange comparison rule."""
 
+from decimal import Decimal
 from typing import Any
 import pytest
 
@@ -106,3 +107,12 @@ def test_in_range_describe() -> None:
     """Verify the description phrase for different bracket configurations."""
     assert InRange(1, 10).describe() == "in [1, 10]"
     assert InRange(1, 10, include_min=False, include_max=False).describe() == "in (1, 10)"
+
+@pytest.mark.parametrize("value", [float("nan"), Decimal("NaN"), Decimal("sNaN")])
+@pytest.mark.parametrize("inclusive", [True, False])
+def test_in_range_rejects_nan(value: Any, inclusive: bool) -> None:
+    """NaN compares False with everything, yet it lies in no range."""
+    rule = InRange(0, 100, include_min=inclusive, include_max=inclusive)
+
+    assert not rule.is_valid(value)
+    assert rule.build_exception(value).error_name == "RULES_IN_RANGE_ERROR"

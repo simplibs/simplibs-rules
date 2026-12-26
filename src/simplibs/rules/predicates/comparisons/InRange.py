@@ -1,3 +1,4 @@
+from contextlib import suppress
 from typing import Any
 from simplibs.exception import ValidationError
 # Outers
@@ -55,6 +56,11 @@ class InRange(Rule):
         # 1. Evaluate the comparison relation
         try:
 
+            # 1.0 NaN is in no range: every comparison with it is False, so the
+            #     "is it outside?" tests below would never reject it
+            if value != value:
+                return False
+
             # 1.1 Check the lower boundary
             # 1.1.1 Check including the lower value
             if self.include_min:
@@ -81,7 +87,7 @@ class InRange(Rule):
             return True
 
         # 2. Fallback for incomparable input
-        except TypeError:
+        except (TypeError, ArithmeticError):
             return False
 
     # ----------------------------------------------------------------------
@@ -114,7 +120,9 @@ class InRange(Rule):
         # 1. Prepare data
         try:
             # Test comparability of types against both the lower and upper boundary
-            _ = self.min_val <= value <= self.max_val
+            # (a Decimal NaN raises here, yet its type is fine: it is a wrong value)
+            with suppress(ArithmeticError):
+                _ = self.min_val <= value <= self.max_val
 
             # 1.1 When the types are comparable, but the value lies outside the range
             expected_range = self._format_range()
@@ -170,6 +178,11 @@ inclusivity via `include_min` and `include_max`.
   * A `ValueError` (`RULES_IN_RANGE_ERROR`) when the value is comparable but
     falls outside the inclusive/exclusive mathematical bounds.
 
+* **NaN Is Rejected:**
+  `value != value` is true only for NaN (`float`, `Decimal`, and the like).
+  Without this check NaN would pass, because both boundary tests are written
+  as "is the value outside?" and every comparison with NaN is `False`.
+
 ---
 
 ## 2. Exception Card Design
@@ -188,4 +201,13 @@ inclusivity via `include_min` and `include_max`.
 notation that honors `include_min` / `include_max`. `_format_range()` is
 shared with `build_exception`, so the bracketed range in the failure card and
 the summary used by containers can never drift apart.
+
+---
+
+## Decimal NaN
+
+Ordering a `Decimal("NaN")` raises `decimal.InvalidOperation` (an
+`ArithmeticError`) instead of answering `False` as a `float` NaN does.
+`is_valid` treats it as not satisfying the rule, and `build_exception` reports
+it as a `ValueError`: the type is comparable, the value is not acceptable.
 """

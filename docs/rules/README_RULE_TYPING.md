@@ -198,6 +198,18 @@ right after `Any`, and from there it is an ordinary class: `IsInstance(NoneType)
 described as `"None"` and failing with `instance of (None)`, never `NoneType`. The same
 holds for `type[None]` and `Annotated[None, ...]`.
 
+**A note on `bool` and `int`.** An annotation means what it means in Python: `bool` is a
+subclass of `int`, so `x: int` (and `list[int]`, `int | float`) accepts `True`. The numeric
+rules such as `is_integer` are stricter and reject it. Where an integer must not be a `bool`,
+say so in the annotation:
+
+```python
+from typing import Annotated
+
+build_typing_rule(int).is_valid(True)                         # True
+build_typing_rule(Annotated[int, is_integer]).is_valid(True)  # False
+```
+
 **A note on a `Rule` instance used directly as an annotation.** This is what lets `x:
 is_integer` work identically to `x: int` when passed through `validate_call` or any
 other consumer of `build_typing_rule` — the `Rule` is recognized and returned as-is,

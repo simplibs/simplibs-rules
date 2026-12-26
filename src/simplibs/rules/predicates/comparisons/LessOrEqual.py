@@ -1,3 +1,4 @@
+from contextlib import suppress
 from typing import Any
 from simplibs.exception import ValidationError
 # Outers
@@ -33,7 +34,7 @@ class LessOrEqual(Rule):
             return value <= self.threshold
 
         # 2. Fallback for incomparable input
-        except TypeError:
+        except (TypeError, ArithmeticError):
             return False
 
     # ----------------------------------------------------------------------
@@ -57,7 +58,9 @@ class LessOrEqual(Rule):
         # 1. Prepare data
         try:
             # Test whether the types are comparable
-            _ = value <= self.threshold
+            # (a Decimal NaN raises here, yet its type is fine: it is a wrong value)
+            with suppress(ArithmeticError):
+                _ = value <= self.threshold
 
             # 1.1 When the types are comparable, but the value doesn't satisfy the relation
             problem = f"Value {value!r} is greater than {self.threshold!r}."
@@ -120,4 +123,13 @@ order-wise less than or equal to (`<=`) a given threshold.
 `describe()` returns "<= 100" — the operator itself, the shortest faithful spelling. A short fragment that containers and
 the typing layer compose into larger texts ("not ...", "... | ..."); the failure
 card keeps its own `expected` sentence.
+
+---
+
+## Decimal NaN
+
+Ordering a `Decimal("NaN")` raises `decimal.InvalidOperation` (an
+`ArithmeticError`) instead of answering `False` as a `float` NaN does.
+`is_valid` treats it as not satisfying the rule, and `build_exception` reports
+it as a `ValueError`: the type is comparable, the value is not acceptable.
 """

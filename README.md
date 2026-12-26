@@ -66,7 +66,7 @@ pip install simplibs-rules
 ```
 
 Requires Python 3.11+. The only dependency is [`simplibs-exception`](https://pypi.org/project/simplibs-exception/)
-(version 1.3.0 or newer), which provides the structured error cards every rule raises.
+(version 1.5.0 or newer), which provides the structured error cards every rule raises.
 
 ---
 

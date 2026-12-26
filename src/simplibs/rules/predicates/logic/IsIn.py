@@ -3,7 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ..collections import is_container
-from .._init_validators import raise_param_not_container_error
+from .._init_validators import raise_is_in_param_empty_error, raise_param_not_container_error
 from .._helpers import format_container
 from ...exceptions import SimplibsRulesError
 
@@ -30,7 +30,11 @@ class IsIn(Rule):
         if not is_container(options):
             raise_param_not_container_error("IsIn", "options", options)
 
-        # 2. Store parameters
+        # 2. A rule with no options could never pass
+        if not options:
+            raise_is_in_param_empty_error(options)
+
+        # 3. Store parameters
         self.options = options
         self.strict = strict
 
@@ -133,7 +137,9 @@ specific set or sequence of allowed options.
   Restricts `options` to standard collection data structures (`list`,
   `tuple`, `set`, `frozenset`, `dict`), throwing `ParamError` for
   non-container types (like strings or single integers) to prevent logic
-  errors.
+  errors. An empty collection is rejected too: such a rule would accept
+  nothing, which is almost always a mistake made where the options were
+  collected, and it should be reported there.
 * **Strict Type Enforcement (`strict=True`):**
   When `strict=False` (default), standard Python membership semantics apply
   (`True == 1`). When `strict=True`, membership requires both value equality

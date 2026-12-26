@@ -1,5 +1,6 @@
 from .rule_errors import (
     raise_has_length_param_conflict_error,
+    raise_is_in_param_empty_error,
     raise_regex_param_invalid_pattern_error,
     raise_user_rule_param_wrong_arity,
 )
@@ -34,7 +35,7 @@ happy-path validators.
 
 | Sub-Package          | Description                                                                      |
 | :--------------------- | :----------------------------------------------------------------------------------|
-| `rule_errors`          | `ParamError` guards tailored to a single specific rule (`HasLength`, `Regex`).   |
+| `rule_errors`          | `ParamError` guards tailored to a single specific rule (`HasLength`, `IsIn`, `Regex`). |
 | `shared_errors`        | Generic, unconditional `ParamError` guards reused across many rules.            |
 | `shared_validators`    | Generic, happy-path-first checks that delegate to `shared_errors` on failure.   |
 """

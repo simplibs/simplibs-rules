@@ -5,7 +5,7 @@ import pytest
 
 from simplibs.exception.testing import assert_exception_function, Kwargs
 from simplibs.rules.testing import assert_rule_contract
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError, ValidationError
 from simplibs.rules.predicates.logic import IsIn
 from simplibs.rules.exceptions import SimplibsRulesError
 
@@ -124,3 +124,11 @@ def test_is_in_describe() -> None:
     """Verify the description phrase for collection memberships."""
     assert IsIn(["a", "b"]).describe() == "one of ['a', 'b']"
     assert IsIn(list(range(100))).describe() == "one of list(size=100)"
+
+@pytest.mark.parametrize("options", [[], (), set(), frozenset(), {}])
+def test_is_in_rejects_empty_options(options: Any) -> None:
+    """A rule that could accept nothing is refused when it is built."""
+    with pytest.raises(ParamError) as info:
+        IsIn(options)
+
+    assert info.value.error_name == "RULES_IS_IN_EMPTY_OPTIONS_ERROR"

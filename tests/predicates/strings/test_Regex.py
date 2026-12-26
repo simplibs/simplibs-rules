@@ -75,3 +75,28 @@ def test_regex_exception_value_error(subtests: Any) -> None:
         exception=(SimplibsRulesError, ValueError),
         verbose=False,
     )
+
+def test_regex_full_match_contract(subtests: Any) -> None:
+    """With full_match the whole string must match, without anchors."""
+    assert_rule_contract(
+        subtests,
+        rule=Regex(r"[a-z]+", full_match=True),
+        valid_values=["abc"],
+        invalid_values=["abc\n", "abc1", "1abc", "", 123],
+        expected_description="string fully matching /[a-z]+/",
+        deep_check=True,
+        verbose=False,
+    )
+
+
+def test_regex_searches_by_default() -> None:
+    """The default keeps search semantics, including `$` before a trailing newline."""
+    assert Regex(r"[0-9]+").is_valid("abc123")
+    assert Regex(r"^[a-z]+$").is_valid("abc\n")
+
+
+def test_regex_full_match_failure_says_so() -> None:
+    card = Regex(r"[a-z]+", full_match=True).build_exception("abc1")
+
+    assert card.expected == "string fully matching pattern /[a-z]+/"
+    assert card.problem == "Value 'abc1' does not fully match pattern /[a-z]+/."

@@ -125,7 +125,7 @@ validate(value, GreaterThan(0))
 def is_valid(self, value: Any) -> bool:
     try:
         return value > self.threshold
-    except TypeError:
+    except (TypeError, ArithmeticError):
         return False
 ```
 
@@ -155,7 +155,7 @@ validate(value, GreaterOrEqual(0))
 def is_valid(self, value: Any) -> bool:
     try:
         return value >= self.threshold
-    except TypeError:
+    except (TypeError, ArithmeticError):
         return False
 ```
 
@@ -185,7 +185,7 @@ validate(value, LessThan(100))
 def is_valid(self, value: Any) -> bool:
     try:
         return value < self.threshold
-    except TypeError:
+    except (TypeError, ArithmeticError):
         return False
 ```
 
@@ -215,7 +215,7 @@ validate(value, LessOrEqual(100))
 def is_valid(self, value: Any) -> bool:
     try:
         return value <= self.threshold
-    except TypeError:
+    except (TypeError, ArithmeticError):
         return False
 ```
 
@@ -231,7 +231,7 @@ Value must fall within an inclusive or exclusive range, with each boundary's
 inclusivity independently configurable. Rejects an inverted range (`min_val >
 max_val`) at construction — and, if the two boundary values can't even be compared to
 each other, reports that as its own distinct construction-time error rather than
-letting an unrelated `TypeError` surface.
+letting an unrelated `TypeError` surface. `NaN` is rejected by every range.
 
 **Parameters:**
 * `min_val` (*Any*): The lower boundary.
@@ -254,6 +254,9 @@ validate(value, InRange(0.0, 1.0, include_min=True, include_max=False))
 ```python
 def is_valid(self, value: Any) -> bool:
     try:
+        if value != value:  # NaN
+            return False
+
         if self.include_min:
             if value < self.min_val:
                 return False
@@ -269,7 +272,7 @@ def is_valid(self, value: Any) -> bool:
                 return False
 
         return True
-    except TypeError:
+    except (TypeError, ArithmeticError):
         return False
 ```
 
