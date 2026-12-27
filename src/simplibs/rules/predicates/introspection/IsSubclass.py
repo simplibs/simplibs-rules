@@ -8,6 +8,7 @@ from .._init_validators import (
     raise_param_not_type_error
 )
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsSubclass(Rule):
@@ -74,7 +75,7 @@ class IsSubclass(Rule):
         # 1. Prepare data
         # 1.1 When value is not a class at all (it's an instance)
         if not isinstance(value, type):
-            problem = f"Value {value!r} is an instance of '{type(value).__name__}', not a class object."
+            problem = f"Value {safe_repr(value)} is an instance of '{type(value).__name__}', not a class object."
             how_to_fix = f"Provide a class object itself (e.g. ({names})) instead of an instance."
             expected = f"a class (subclass of ({names}))"
         else:

@@ -1,5 +1,6 @@
 """Tests for the IsIn rule."""
 
+from decimal import Decimal
 from typing import Any
 import pytest
 
@@ -132,3 +133,16 @@ def test_is_in_rejects_empty_options(options: Any) -> None:
         IsIn(options)
 
     assert info.value.error_name == "RULES_IS_IN_EMPTY_OPTIONS_ERROR"
+
+
+def test_is_in_signaling_nan_value_is_rejected() -> None:
+    """A signaling NaN fails the rule without leaking InvalidOperation."""
+    rule = IsIn((1, 2))
+
+    assert not rule.is_valid(Decimal("sNaN"))
+    assert rule.build_exception(Decimal("sNaN")).error_name == "RULES_IS_IN_ERROR"
+
+
+def test_is_in_value_refused_by_container() -> None:
+    """-1 in a bytearray raises ValueError; it is simply not contained."""
+    assert IsIn(bytearray(b"ab")).is_valid(-1) is False

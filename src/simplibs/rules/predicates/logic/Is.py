@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class Is(Rule):
@@ -37,7 +38,7 @@ class Is(Rule):
     def describe(self) -> str:
 
         # 1. Identity with the expected object
-        return f"identical to {self.expected!r}"
+        return f"identical to {safe_repr(self.expected)}"
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -50,15 +51,15 @@ class Is(Rule):
     ) -> Exception:
 
         # 1. Prepare data
-        problem = f"Value is not identical to {self.expected!r}."
-        how_to_fix = f"Provide the exact object instance {self.expected!r}."
+        problem = f"Value is not identical to {safe_repr(self.expected)}."
+        how_to_fix = f"Provide the exact object instance {safe_repr(self.expected)}."
         exception_type = ValueError
 
         # 2. Build the exception
         return ValidationError(
             error_name="RULES_IS_ERROR",
             label=value_name,
-            expected=f"value identical to {self.expected!r}",
+            expected=f"value identical to {safe_repr(self.expected)}",
             value=value,
             problem=problem,
             context=context,

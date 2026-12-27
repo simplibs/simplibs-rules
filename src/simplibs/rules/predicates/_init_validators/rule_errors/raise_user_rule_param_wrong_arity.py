@@ -2,6 +2,7 @@ from typing import Any, NoReturn
 from simplibs.exception import ParamError
 # Outers
 from ....exceptions import SimplibsRulesError
+from ...._helpers import safe_repr
 
 
 def raise_user_rule_param_wrong_arity(rule_name: str, rule: Any) -> NoReturn:
@@ -14,7 +15,7 @@ def raise_user_rule_param_wrong_arity(rule_name: str, rule: Any) -> NoReturn:
     """
 
     # 1. Prepare data
-    callable_desc = getattr(rule, "__name__", repr(rule))
+    callable_desc = getattr(rule, "__name__", safe_repr(rule))
 
     # 2. Build and raise the exception
     raise ParamError(

@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsType(Rule):
@@ -44,7 +45,7 @@ class IsType(Rule):
     ) -> Exception:
 
         # 1. Prepare data
-        problem = f"Value {value!r} is an instance of '{type(value).__name__}', not a class object itself."
+        problem = f"Value {safe_repr(value)} is an instance of '{type(value).__name__}', not a class object itself."
         how_to_fix = "Provide a class object (type), not an instance."
         exception_type = TypeError
 

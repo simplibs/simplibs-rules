@@ -1,5 +1,6 @@
 """Tests for the LessThan comparison rule."""
 
+from simplibs.exception import ParamError
 from decimal import Decimal
 from typing import Any
 import pytest
@@ -81,3 +82,12 @@ def test_nan_never_satisfies_the_comparison(value: Any) -> None:
     card = rule.build_exception(value)
     assert card.error_name == "RULES_LESS_THAN_ERROR"
     assert isinstance(card, ValueError)
+
+
+@pytest.mark.parametrize("threshold", [float("nan"), Decimal("NaN"), Decimal("sNaN")])
+def test_less_than_nan_threshold_raises(threshold: Any) -> None:
+    """A NaN threshold is rejected when the rule is built."""
+    with pytest.raises(ParamError) as info:
+        LessThan(threshold)
+
+    assert info.value.error_name == "RULES_NAN_BOUND_ERROR"

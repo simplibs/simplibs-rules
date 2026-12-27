@@ -1,8 +1,9 @@
+import math
 from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
-from .._helpers import is_non_negative_integer
+from .._helpers import get_length, is_non_negative_integer
 from .._init_validators import (
     raise_param_not_non_negative_integer_error,
     raise_param_min_max_bounds_inverted_error,
@@ -10,6 +11,7 @@ from .._init_validators import (
     raise_has_length_param_conflict_error,
 )
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr, safe_str
 
 
 class HasLength(Rule):
@@ -76,7 +78,7 @@ class HasLength(Rule):
 
         # 1. Evaluate the object's length
         try:
-            length = len(value)
+            length = get_length(value)
         except TypeError:
             return False
 
@@ -102,18 +104,18 @@ class HasLength(Rule):
 
         # 1. Exact length
         if self.length is not None:
-            return f"length {self.length}"
+            return f"length {safe_str(self.length)}"
 
         # 2. Range with both boundaries
         if self.min_length is not None and self.max_length is not None:
-            return f"length between {self.min_length} and {self.max_length}"
+            return f"length between {safe_str(self.min_length)} and {safe_str(self.max_length)}"
 
         # 3. Only a lower boundary
         if self.min_length is not None:
-            return f"length at least {self.min_length}"
+            return f"length at least {safe_str(self.min_length)}"
 
         # 4. Only an upper boundary
-        return f"length at most {self.max_length}"
+        return f"length at most {safe_str(self.max_length)}"
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -130,12 +132,13 @@ class HasLength(Rule):
         # 1. Prepare data
         # 1.1 When value has no defined length (is not Sized)
         try:
-            length = len(value)
-            problem = f"Value has length {length}, expected {expected}."
+            length = get_length(value)
+            shown = "above sys.maxsize" if length == math.inf else length
+            problem = f"Value has length {shown}, expected {expected}."
             how_to_fix = f"Provide a value with {expected}."
             exception_type = ValueError
         except TypeError:
-            problem = f"Value {value!r} of type '{type(value).__name__}' has no len()."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' has no len()."
             how_to_fix = f"Provide a sized collection (e.g. list, str, tuple) with {expected}."
             exception_type = TypeError
 

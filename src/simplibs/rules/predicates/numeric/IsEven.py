@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsEven(Rule):
@@ -50,13 +51,13 @@ class IsEven(Rule):
         # 1. Prepare data
         # 1.1 When value is not an integer (or is a bool)
         if not isinstance(value, int) or isinstance(value, bool):
-            problem = f"Value {value!r} of type '{type(value).__name__}' is not an integer."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not an integer."
             how_to_fix = "Provide an integer value (booleans like True/False are excluded)."
             exception_type = TypeError
 
         # 1.2 When the integer is odd
         else:
-            problem = f"Value {value!r} is an odd integer."
+            problem = f"Value {safe_repr(value)} is an odd integer."
             how_to_fix = "Provide an even integer (e.g. -2, 0, 4)."
             exception_type = ValueError
 

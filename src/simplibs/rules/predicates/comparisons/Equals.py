@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class Equals(Rule):
@@ -29,7 +30,12 @@ class Equals(Rule):
     def is_valid(self, value: Any) -> bool:
 
         # 1. Evaluate equality
-        return value == self.expected_value
+        try:
+            return value == self.expected_value
+
+        # 2. A signaling Decimal NaN raises instead of answering
+        except ArithmeticError:
+            return False
 
     # ----------------------------------------------------------------------
     # Description definition
@@ -37,7 +43,7 @@ class Equals(Rule):
     def describe(self) -> str:
 
         # 1. Phrase built from the rule's parameters
-        return f"equal to {self.expected_value!r}"
+        return f"equal to {safe_repr(self.expected_value)}"
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -50,15 +56,15 @@ class Equals(Rule):
     ) -> Exception:
 
         # 1. Prepare data
-        problem = f"Value {value!r} is not equal to expected {self.expected_value!r}."
-        how_to_fix = f"Provide a value equal to {self.expected_value!r}."
+        problem = f"Value {safe_repr(value)} is not equal to expected {safe_repr(self.expected_value)}."
+        how_to_fix = f"Provide a value equal to {safe_repr(self.expected_value)}."
         exception_type = ValueError
 
         # 2. Build the exception
         return ValidationError(
             error_name="RULES_EQUALS_ERROR",
             label=value_name,
-            expected=f"{self.expected_value!r}",
+            expected=f"{safe_repr(self.expected_value)}",
             value=value,
             problem=problem,
             context=context,
@@ -101,4 +107,11 @@ expected target value.
 `describe()` returns "equal to 'active'" — the relation and the target value. A short fragment that containers and
 the typing layer compose into larger texts ("not ...", "... | ..."); the failure
 card keeps its own `expected` sentence.
+
+---
+
+## Signaling Decimal NaN
+
+Comparing `Decimal("sNaN")` raises `decimal.InvalidOperation`. `is_valid`
+answers `False`: a value that cannot be compared does not satisfy the rule.
 """

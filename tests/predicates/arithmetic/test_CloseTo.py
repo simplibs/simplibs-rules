@@ -1,5 +1,6 @@
 """Tests for the CloseTo arithmetic rule."""
 
+from simplibs.exception import ParamError
 import math
 from typing import Any
 import pytest
@@ -115,3 +116,41 @@ def test_close_to_describe() -> None:
     """Verify the description phrase built from target parameter."""
     assert CloseTo(10.0).describe() == "close to 10.0"
     assert CloseTo(3.14).describe() == "close to 3.14"
+
+
+@pytest.mark.parametrize("param", ["target", "rel_tol", "abs_tol"])
+def test_close_to_nan_parameter_raises(param: str) -> None:
+    """A NaN target or tolerance is rejected when the rule is built."""
+    params = {"target": 1.0, param: float("nan")}
+
+    with pytest.raises(ParamError) as info:
+        CloseTo(**params)
+
+    assert info.value.error_name == "RULES_NAN_BOUND_ERROR"
+
+
+@pytest.mark.parametrize("param", ["rel_tol", "abs_tol"])
+def test_close_to_negative_tolerance_raises(param: str) -> None:
+    with pytest.raises(ParamError) as info:
+        CloseTo(1.0, **{param: -1})
+
+    assert info.value.error_name == "RULES_NEGATIVE_TOLERANCE_ERROR"
+
+
+@pytest.mark.parametrize("value", [10**400, -(10**400)])
+def test_close_to_huge_int_is_rejected(value: int) -> None:
+    """An int too large for a float fails the rule without leaking OverflowError."""
+    rule = CloseTo(1.0)
+
+    assert not rule.is_valid(value)
+    assert rule.build_exception(value).error_name == "RULES_CLOSE_TO_ERROR"
+
+
+@pytest.mark.parametrize("param", ["target", "rel_tol", "abs_tol"])
+def test_close_to_oversized_parameter_raises(param: str) -> None:
+    params = {"target": 1.0, param: 10**400}
+
+    with pytest.raises(ParamError) as info:
+        CloseTo(**params)
+
+    assert info.value.error_name == "RULES_PARAM_TOO_LARGE_ERROR"

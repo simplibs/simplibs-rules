@@ -110,3 +110,12 @@ def test_has_length_describe() -> None:
     assert HasLength(min_length=2, max_length=4).describe() == "length between 2 and 4"
     assert HasLength(min_length=3).describe() == "length at least 3"
     assert HasLength(max_length=10).describe() == "length at most 10"
+
+
+def test_has_length_huge_range() -> None:
+    value = range(10**400)
+
+    assert HasLength(min_length=1).is_valid(value)
+    assert not HasLength(max_length=5).is_valid(value)
+    assert not HasLength(3).is_valid(value)
+    assert HasLength(3).build_exception(value).error_name == "RULES_HAS_LENGTH_ERROR"

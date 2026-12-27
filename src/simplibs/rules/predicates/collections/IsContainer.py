@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsContainer(Rule):
@@ -54,7 +55,7 @@ class IsContainer(Rule):
             label=value_name,
             expected="a container collection (list, tuple, set, dict)",
             value=value,
-            problem=f"Value {value!r} of type '{type(value).__name__}' is not a container.",
+            problem=f"Value {safe_repr(value)} of type '{type(value).__name__}' is not a container.",
             context=context,
             how_to_fix="Provide a valid container collection.",
             exception=(SimplibsRulesError, TypeError),

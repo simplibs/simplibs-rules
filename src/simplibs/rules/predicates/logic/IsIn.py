@@ -1,3 +1,4 @@
+from contextlib import suppress
 from typing import Any, Container
 from simplibs.exception import ValidationError
 # Outers
@@ -6,6 +7,7 @@ from ..collections import is_container
 from .._init_validators import raise_is_in_param_empty_error, raise_param_not_container_error
 from .._helpers import format_container
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsIn(Rule):
@@ -59,6 +61,14 @@ class IsIn(Rule):
         except TypeError:
             return False
 
+        # 4. The container refuses the value (e.g. -1 in a bytearray): it is not in it
+        except ValueError:
+            return False
+
+        # 5. A signaling Decimal NaN raises instead of answering
+        except ArithmeticError:
+            return False
+
     # ----------------------------------------------------------------------
     # Description definition
     # ----------------------------------------------------------------------
@@ -93,17 +103,19 @@ class IsIn(Rule):
         # 2. Prepare data
         try:
             # Test whether the value can even be looked up in the collection
-            _ = value in self.options
+            # (a signaling NaN or a refused value raises here, yet the type is fine)
+            with suppress(ArithmeticError, ValueError):
+                _ = value in self.options
 
             # 2.1 When the value is lookup-able, but missing (or failing strict type comparison)
-            problem = f"Value {value!r} is not one of {opts_repr}."
+            problem = f"Value {safe_repr(value)} is not one of {opts_repr}."
             how_to_fix = f"Provide a value contained in {opts_repr}."
             exception_type = ValueError
 
         except TypeError:
             # 2.2 When the value is unhashable (e.g. a list in a set/dict)
             problem = (
-                f"Value {value!r} of type '{type(value).__name__}' cannot be looked up "
+                f"Value {safe_repr(value)} of type '{type(value).__name__}' cannot be looked up "
                 f"in container '{type(self.options).__name__}'."
             )
             how_to_fix = "Provide a hashable value (e.g. tuple instead of list) or a compatible container."
@@ -174,4 +186,11 @@ specific set or sequence of allowed options.
 `build_exception` shares: deterministic ordering for sets, and abbreviation to
 "type(size=N)" past 60 characters, so long option lists never make a composed
 description unreadable.
+
+---
+
+## Signaling Decimal NaN
+
+Comparing `Decimal("sNaN")` raises `decimal.InvalidOperation`. `is_valid`
+answers `False`: a value that cannot be compared does not satisfy the rule.
 """

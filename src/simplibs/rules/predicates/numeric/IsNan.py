@@ -4,6 +4,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsNan(Rule):
@@ -54,13 +55,13 @@ class IsNan(Rule):
         # 1. Prepare data
         # 1.1 When it's not a float
         if not isinstance(value, float):
-            problem = f"Value {value!r} is of type '{type(value).__name__}', expected float."
+            problem = f"Value {safe_repr(value)} is of type '{type(value).__name__}', expected float."
             how_to_fix = "Provide float('nan')."
             exception_type = TypeError
             expected = "float('nan')"
         else:
             # 1.2 When it's a float, but not NaN
-            problem = f"Value {value!r} is a regular (non-NaN) float."
+            problem = f"Value {safe_repr(value)} is a regular (non-NaN) float."
             how_to_fix = "Provide float('nan')."
             exception_type = ValueError
             expected = "float('nan')"

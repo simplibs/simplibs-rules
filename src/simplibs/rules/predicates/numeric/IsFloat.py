@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsFloat(Rule):
@@ -44,7 +45,7 @@ class IsFloat(Rule):
     ) -> Exception:
 
         # 1. Prepare data
-        problem = f"Value {value!r} of type '{type(value).__name__}' is not a float."
+        problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not a float."
         how_to_fix = "Provide a float value (e.g. 10.5)."
         exception_type = TypeError
 

@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsHashable(Rule):
@@ -50,7 +51,7 @@ class IsHashable(Rule):
     ) -> Exception:
 
         # 1. Prepare data
-        problem = f"Value {value!r} of type '{type(value).__name__}' is not hashable."
+        problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not hashable."
         how_to_fix = (
             "Provide a hashable value (e.g. immutable types like int, str, tuple; avoid list, dict, set)."
         )

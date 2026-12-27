@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsTrue(Rule):
@@ -44,7 +45,7 @@ class IsTrue(Rule):
     ) -> Exception:
 
         # 1. Prepare data
-        problem = f"Value is not True (got {value!r})."
+        problem = f"Value is not True (got {safe_repr(value)})."
         how_to_fix = "Provide the literal boolean value True."
         exception_type = ValueError
 

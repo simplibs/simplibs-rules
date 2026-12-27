@@ -69,7 +69,10 @@ validate(value, Equals("active"))
 **Under the hood** *(`is_valid`)*:
 ```python
 def is_valid(self, value: Any) -> bool:
-    return value == self.expected_value
+    try:
+        return value == self.expected_value
+    except ArithmeticError:  # signaling Decimal NaN
+        return False
 ```
 
 **Description:** `"equal to 'active'"`.
@@ -96,7 +99,10 @@ validate(value, NotEquals(0))
 **Under the hood** *(`is_valid`)*:
 ```python
 def is_valid(self, value: Any) -> bool:
-    return value != self.forbidden
+    try:
+        return value != self.forbidden
+    except ArithmeticError:  # signaling Decimal NaN
+        return False
 ```
 
 **Description:** `"not equal to 0"`.
@@ -114,6 +120,7 @@ Value must be strictly greater than (`>`) a given threshold.
 
 **Raises:**
 * `ValidationError` (`RULES_GREATER_THAN_ERROR`): The value fails the check — value must be strictly greater than the given threshold.
+* `ParamError` (`RULES_NAN_BOUND_ERROR`): The threshold is NaN.
 
 **Example usage:**
 ```python
@@ -144,6 +151,7 @@ Value must be greater than or equal to (`>=`) a given threshold.
 
 **Raises:**
 * `ValidationError` (`RULES_GREATER_OR_EQUAL_ERROR`): The value fails the check — value must be greater than or equal to the given threshold.
+* `ParamError` (`RULES_NAN_BOUND_ERROR`): The threshold is NaN.
 
 **Example usage:**
 ```python
@@ -174,6 +182,7 @@ Value must be strictly less than (`<`) a given threshold.
 
 **Raises:**
 * `ValidationError` (`RULES_LESS_THAN_ERROR`): The value fails the check — value must be strictly less than the given threshold.
+* `ParamError` (`RULES_NAN_BOUND_ERROR`): The threshold is NaN.
 
 **Example usage:**
 ```python
@@ -204,6 +213,7 @@ Value must be less than or equal to (`<=`) a given threshold.
 
 **Raises:**
 * `ValidationError` (`RULES_LESS_OR_EQUAL_ERROR`): The value fails the check — value must be less than or equal to the given threshold.
+* `ParamError` (`RULES_NAN_BOUND_ERROR`): The threshold is NaN.
 
 **Example usage:**
 ```python
@@ -231,7 +241,8 @@ Value must fall within an inclusive or exclusive range, with each boundary's
 inclusivity independently configurable. Rejects an inverted range (`min_val >
 max_val`) at construction — and, if the two boundary values can't even be compared to
 each other, reports that as its own distinct construction-time error rather than
-letting an unrelated `TypeError` surface. `NaN` is rejected by every range.
+letting an unrelated `TypeError` surface. `NaN` is rejected by every range,
+both as a value and as a boundary; `inf` and `-inf` are valid boundaries.
 
 **Parameters:**
 * `min_val` (*Any*): The lower boundary.
@@ -241,6 +252,7 @@ letting an unrelated `TypeError` surface. `NaN` is rejected by every range.
 
 **Raises:**
 * `ValidationError` (`RULES_IN_RANGE_ERROR`): The value fails the check — value must fall within the specified numerical or ordinal range.
+* `ParamError` (`RULES_NAN_BOUND_ERROR`): A boundary is NaN.
 * `ParamError` (`RULES_BOUNDS_INVERTED_ERROR`): A lower bound is greater than the upper bound.
 * `ParamError` (`RULES_INCOMPARABLE_RANGE_BOUNDS_ERROR`): The bounds of a range cannot be compared with each other.
 

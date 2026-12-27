@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsNot(Rule):
@@ -37,7 +38,7 @@ class IsNot(Rule):
     def describe(self) -> str:
 
         # 1. Negated identity with the forbidden object
-        return f"not identical to {self.forbidden!r}"
+        return f"not identical to {safe_repr(self.forbidden)}"
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -50,15 +51,15 @@ class IsNot(Rule):
     ) -> Exception:
 
         # 1. Prepare data
-        problem = f"Value is identical to forbidden object {self.forbidden!r}."
-        how_to_fix = f"Provide any object reference other than {self.forbidden!r}."
+        problem = f"Value is identical to forbidden object {safe_repr(self.forbidden)}."
+        how_to_fix = f"Provide any object reference other than {safe_repr(self.forbidden)}."
         exception_type = ValueError
 
         # 2. Build the exception
         return ValidationError(
             error_name="RULES_IS_NOT_ERROR",
             label=value_name,
-            expected=f"value not identical to {self.forbidden!r}",
+            expected=f"value not identical to {safe_repr(self.forbidden)}",
             value=value,
             problem=problem,
             context=context,

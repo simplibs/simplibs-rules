@@ -4,6 +4,7 @@ from simplibs.exception import ValidationError
 from ...base_class import Rule
 from .._init_validators import raise_param_not_string_error
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class StartsWith(Rule):
@@ -51,7 +52,7 @@ class StartsWith(Rule):
     def describe(self) -> str:
 
         # 1. Phrase built from the rule's parameter
-        return f"string starting with {self.prefix!r}"
+        return f"string starting with {safe_repr(self.prefix)}"
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -66,21 +67,21 @@ class StartsWith(Rule):
         # 1. Prepare data
         # 1.1 When value is not a string
         if not isinstance(value, str):
-            problem = f"Value {value!r} of type '{type(value).__name__}' is not a string."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not a string."
             how_to_fix = "Provide a string value."
             exception_type = TypeError
 
         # 1.2 When the string does not start with the required prefix
         else:
-            problem = f"Value {value!r} does not start with {self.prefix!r}."
-            how_to_fix = f"Provide a string starting with {self.prefix!r}."
+            problem = f"Value {safe_repr(value)} does not start with {safe_repr(self.prefix)}."
+            how_to_fix = f"Provide a string starting with {safe_repr(self.prefix)}."
             exception_type = ValueError
 
         # 2. Build the exception
         return ValidationError(
             error_name="RULES_STARTS_WITH_ERROR",
             label=value_name,
-            expected=f"string starting with {self.prefix!r}",
+            expected=f"string starting with {safe_repr(self.prefix)}",
             value=value,
             problem=problem,
             context=context,

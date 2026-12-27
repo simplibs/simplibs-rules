@@ -3,7 +3,10 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from .._helpers import is_nan_value
+from .._init_validators import raise_param_nan_error
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class LessThan(Rule):
@@ -22,6 +25,12 @@ class LessThan(Rule):
     # Constructor initialization
     # ----------------------------------------------------------------------
     def __init__(self, threshold: Any) -> None:
+
+        # 1. A NaN threshold would reject every value
+        if is_nan_value(threshold):
+            raise_param_nan_error("LessThan", "threshold", threshold)
+
+        # 2. Store parameters
         self.threshold = threshold
 
     # ----------------------------------------------------------------------
@@ -43,7 +52,7 @@ class LessThan(Rule):
     def describe(self) -> str:
 
         # 1. Phrase built from the rule's parameters
-        return f"< {self.threshold!r}"
+        return f"< {safe_repr(self.threshold)}"
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -63,13 +72,13 @@ class LessThan(Rule):
                 _ = value < self.threshold
 
             # 1.1 When the types are comparable, but the value doesn't satisfy the relation
-            problem = f"Value {value!r} is not less than {self.threshold!r}."
-            how_to_fix = f"Provide a value strictly less than {self.threshold!r}."
+            problem = f"Value {safe_repr(value)} is not less than {safe_repr(self.threshold)}."
+            how_to_fix = f"Provide a value strictly less than {safe_repr(self.threshold)}."
             exception_type = ValueError
 
         except TypeError:
             # 1.2 When the types cannot be compared with each other
-            problem = f"Cannot compare '{type(value).__name__}' ({value!r}) with '{type(self.threshold).__name__}' ({self.threshold!r})."
+            problem = f"Cannot compare '{type(value).__name__}' ({safe_repr(value)}) with '{type(self.threshold).__name__}' ({safe_repr(self.threshold)})."
             how_to_fix = f"Provide a value of a type comparable with '{type(self.threshold).__name__}'."
             exception_type = TypeError
 
@@ -77,7 +86,7 @@ class LessThan(Rule):
         return ValidationError(
             error_name="RULES_LESS_THAN_ERROR",
             label=value_name,
-            expected=f"value less than {self.threshold!r}",
+            expected=f"value less than {safe_repr(self.threshold)}",
             value=value,
             problem=problem,
             context=context,
@@ -123,6 +132,13 @@ The `LessThan` rule validates that an input value is strictly less than
 `describe()` returns "< 100" — the operator itself, the shortest faithful spelling. A short fragment that containers and
 the typing layer compose into larger texts ("not ...", "... | ..."); the failure
 card keeps its own `expected` sentence.
+
+---
+
+## 4. NaN Parameters
+
+A NaN `threshold` is rejected when the rule is built (`RULES_NAN_BOUND_ERROR`).
+`inf` and `-inf` stay valid.
 
 ---
 

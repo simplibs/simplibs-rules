@@ -1,3 +1,4 @@
+from contextlib import suppress
 from typing import Any, Container
 from simplibs.exception import ValidationError
 # Outers
@@ -6,6 +7,7 @@ from ...exceptions import SimplibsRulesError
 from ..collections import is_container
 from .._init_validators import raise_param_not_container_error
 from .._helpers import format_container
+from ..._helpers import safe_repr
 
 
 class NotIn(Rule):
@@ -55,6 +57,14 @@ class NotIn(Rule):
         except TypeError:
             return True
 
+        # 4. The container refuses the value (e.g. -1 in a bytearray): it is not in it
+        except ValueError:
+            return True
+
+        # 5. A signaling Decimal NaN raises instead of answering
+        except ArithmeticError:
+            return False
+
     # ----------------------------------------------------------------------
     # Description definition
     # ----------------------------------------------------------------------
@@ -89,17 +99,19 @@ class NotIn(Rule):
         # 2. Prepare data
         try:
             # Test comparability/hashability
-            _ = value in self.options
+            # (a signaling NaN or a refused value raises here, yet the type is fine)
+            with suppress(ArithmeticError, ValueError):
+                _ = value in self.options
 
             # 2.1 The value IS in the collection (or matches both value and type in strict mode)
-            problem = f"Value {value!r} is forbidden — it appears in {opts_repr}."
+            problem = f"Value {safe_repr(value)} is forbidden — it appears in {opts_repr}."
             how_to_fix = f"Provide a value that is not present in {opts_repr}."
             exception_type = ValueError
 
         except TypeError:
             # 2.2 The value is unhashable
             problem = (
-                f"Value {value!r} of type '{type(value).__name__}' cannot be checked "
+                f"Value {safe_repr(value)} of type '{type(value).__name__}' cannot be checked "
                 f"against container '{type(self.options).__name__}'."
             )
             how_to_fix = "Provide a hashable value or a compatible container."
@@ -166,4 +178,11 @@ within a collection of forbidden options.
 `describe()` returns "not one of (...)". The collection text comes from
 `_format_options()`, which `build_exception` shares (deterministic ordering for
 sets, abbreviation to "type(size=N)" past 60 characters).
+
+---
+
+## Signaling Decimal NaN
+
+Comparing `Decimal("sNaN")` raises `decimal.InvalidOperation`. `is_valid`
+answers `False`: a value that cannot be compared does not satisfy the rule.
 """

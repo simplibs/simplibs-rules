@@ -69,3 +69,8 @@ def test_is_empty_no_len_support_exception(subtests: Any) -> None:
 def test_is_empty_describe() -> None:
     """Verify the description phrase."""
     assert IsEmpty().describe() == "empty"
+
+
+def test_is_empty_huge_range() -> None:
+    assert not IsEmpty().is_valid(range(10**400))
+    assert IsEmpty().build_exception(range(10**400)).error_name == "RULES_IS_EMPTY_ERROR"

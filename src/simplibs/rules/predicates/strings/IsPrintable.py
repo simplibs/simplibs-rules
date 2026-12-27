@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsPrintable(Rule):
@@ -53,13 +54,13 @@ class IsPrintable(Rule):
         # 1. Prepare data
         # 1.1 When value is not a string
         if not isinstance(value, str):
-            problem = f"Value {value!r} of type '{type(value).__name__}' is not a string."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not a string."
             how_to_fix = "Provide a string value."
             exception_type = TypeError
 
         # 1.2 When the string contains unprintable characters
         else:
-            problem = f"Value {value!r} contains unprintable or control characters."
+            problem = f"Value {safe_repr(value)} contains unprintable or control characters."
             how_to_fix = "Provide a string containing only printable characters."
             exception_type = ValueError
 

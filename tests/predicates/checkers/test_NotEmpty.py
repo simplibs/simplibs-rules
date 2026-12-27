@@ -69,3 +69,7 @@ def test_not_empty_no_len_support_exception(subtests: Any) -> None:
 def test_not_empty_describe() -> None:
     """Verify the description phrase."""
     assert NotEmpty().describe() == "non-empty"
+
+
+def test_not_empty_huge_range() -> None:
+    assert NotEmpty().is_valid(range(10**400))

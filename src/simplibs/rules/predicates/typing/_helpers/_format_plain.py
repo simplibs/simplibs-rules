@@ -1,6 +1,7 @@
 from typing import Any
 # Outers
 from ....base_class import Rule
+from ...._helpers import safe_repr
 
 
 def _format_plain(annotation: Any) -> str:
@@ -20,7 +21,7 @@ def _format_plain(annotation: Any) -> str:
         return name
 
     # 4. Anything else
-    return repr(annotation)
+    return safe_repr(annotation)
 
 
 _DESIGN_NOTES = """

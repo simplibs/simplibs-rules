@@ -4,6 +4,7 @@ from simplibs.exception import ValidationError
 from ...base_class import Rule
 from .._init_validators import raise_param_not_string_error
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class HasAttribute(Rule):
@@ -43,7 +44,7 @@ class HasAttribute(Rule):
     def describe(self) -> str:
 
         # 1. Same phrase the failure card uses as `expected`
-        return f"object with attribute {self.attr_name!r}"
+        return f"object with attribute {safe_repr(self.attr_name)}"
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -56,15 +57,15 @@ class HasAttribute(Rule):
     ) -> Exception:
 
         # 1. Prepare data
-        problem = f"Object of type '{type(value).__name__}' does not have attribute {self.attr_name!r}."
-        how_to_fix = f"Provide an object that supports the {self.attr_name!r} attribute or method."
+        problem = f"Object of type '{type(value).__name__}' does not have attribute {safe_repr(self.attr_name)}."
+        how_to_fix = f"Provide an object that supports the {safe_repr(self.attr_name)} attribute or method."
         exception_type = AttributeError
 
         # 2. Build the exception
         return ValidationError(
             error_name="RULES_ATTRIBUTE_ERROR",
             label=value_name,
-            expected=f"object with attribute {self.attr_name!r}",
+            expected=f"object with attribute {safe_repr(self.attr_name)}",
             value=value,
             problem=problem,
             context=context,

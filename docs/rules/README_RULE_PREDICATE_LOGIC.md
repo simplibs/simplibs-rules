@@ -33,6 +33,9 @@ different types. This mirrors the same `bool`/`int` equality overlap this librar
 already documents elsewhere (e.g. the `Literal` builder in `rules/typing/`) — `strict`
 exists specifically so a caller who needs to draw that distinction can.
 
+A signaling NaN (`Decimal("sNaN")`) cannot be compared at all, so it satisfies
+neither `IsIn` nor `NotIn`.
+
 ## A note on descriptions
 
 Every rule here overrides [`Rule.describe()`](README_RULE_CLASS.md#describe) with a short
@@ -138,13 +141,16 @@ def is_valid(self, value: Any) -> bool:
     try:
         if not self.strict:
             return value in self.options
-
         target_type = type(value)
         return any(
             type(opt) is target_type and opt == value
             for opt in self.options
         )
     except TypeError:
+        return False
+    except ValueError:
+        return False
+    except ArithmeticError:
         return False
 ```
 
@@ -186,7 +192,6 @@ def is_valid(self, value: Any) -> bool:
     try:
         if not self.strict:
             return value not in self.options
-
         target_type = type(value)
         return all(
             type(opt) is not target_type or opt != value
@@ -194,6 +199,10 @@ def is_valid(self, value: Any) -> bool:
         )
     except TypeError:
         return True
+    except ValueError:
+        return True
+    except ArithmeticError:
+        return False
 ```
 
 Note the fallback direction is reversed from `IsIn`: an unhashable/incomparable value

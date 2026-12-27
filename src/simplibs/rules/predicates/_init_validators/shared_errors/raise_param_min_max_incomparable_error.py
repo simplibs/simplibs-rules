@@ -2,6 +2,7 @@ from typing import Any, NoReturn
 from simplibs.exception import ParamError
 # Outers
 from ....exceptions import SimplibsRulesError
+from ...._helpers import safe_repr
 
 _PARAM_CONFIG: dict[str, dict[str, str]] = {
     "InRange": {
@@ -38,7 +39,7 @@ def raise_param_min_max_incomparable_error(
         label=f"{rule_name}.{min_label}/{max_label}",
         expected="comparable boundary types",
         value=(min_val, max_val),
-        problem=f"Cannot compare boundary types '{type(min_val).__name__}' ({min_val!r}) and '{type(max_val).__name__}' ({max_val!r}).",
+        problem=f"Cannot compare boundary types '{type(min_val).__name__}' ({safe_repr(min_val)}) and '{type(max_val).__name__}' ({safe_repr(max_val)}).",
         how_to_fix=(
             f"Provide '{min_label}' and '{max_label}' of comparable types.",
             f"Example: {config['example']}",

@@ -2,8 +2,10 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from .._helpers import is_found, is_searchable
 from .._init_validators import raise_param_missing_error
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class HasKeys(Rule):
@@ -36,14 +38,19 @@ class HasKeys(Rule):
     def is_valid(self, value: Any) -> bool:
 
         # 1. Evaluate whether the value supports the 'in' operator and contains all required keys
-        return (
+        try:
+            return (
 
-            # 1.1 Check that the value supports the __contains__ method
-            hasattr(value, "__contains__")
+                # 1.1 Check that the value supports the __contains__ method
+                hasattr(value, "__contains__")
 
-            # 1.2 Check that the value contains all keys
-            and all(key in value for key in self.keys)
-        )
+                # 1.2 Check that the value contains all keys
+                and all(key in value for key in self.keys)
+            )
+
+        # 2. The item cannot be searched for in this value (e.g. 1 in "abc", 300 in bytes, sNaN)
+        except (TypeError, ValueError, ArithmeticError):
+            return False
 
     # ----------------------------------------------------------------------
     # Description definition
@@ -51,7 +58,7 @@ class HasKeys(Rule):
     def describe(self) -> str:
 
         # 1. Phrase built from the rule's parameters
-        return f"mapping with keys {self.keys!r}"
+        return f"mapping with keys {safe_repr(self.keys)}"
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -66,22 +73,28 @@ class HasKeys(Rule):
         # 1. Prepare data
         # 1.1 When value does not support membership (the 'in' operator)
         if not hasattr(value, "__contains__"):
-            problem = f"Value {value!r} of type '{type(value).__name__}' does not support key lookup."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' does not support key lookup."
             how_to_fix = "Provide a mapping or container that supports the 'in' operator."
             exception_type = TypeError
 
-        # 1.2 When value does not contain all required keys
+        # 1.2 When a key cannot be searched for in this value
+        elif not all(is_searchable(value, key) for key in self.keys):
+            problem = f"Value of type '{type(value).__name__}' cannot be searched for keys {safe_repr(self.keys)}."
+            how_to_fix = f"Provide a mapping that can be searched for {safe_repr(self.keys)}."
+            exception_type = TypeError
+
+        # 1.3 When value does not contain all required keys
         else:
-            missing = [key for key in self.keys if key not in value]
-            problem = f"Value is missing key(s): {missing!r}."
-            how_to_fix = f"Provide a mapping containing key(s): {missing!r}."
+            missing = [key for key in self.keys if not is_found(value, key)]
+            problem = f"Value is missing key(s): {safe_repr(missing)}."
+            how_to_fix = f"Provide a mapping containing key(s): {safe_repr(missing)}."
             exception_type = KeyError
 
         # 2. Build the exception
         return ValidationError(
             error_name="RULES_HAS_KEYS_ERROR",
             label=value_name,
-            expected=f"mapping with keys {self.keys!r}",
+            expected=f"mapping with keys {safe_repr(self.keys)}",
             value=value,
             problem=problem,
             context=context,

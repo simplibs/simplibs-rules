@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsPrimitiveNumber(Rule):
@@ -47,7 +48,7 @@ class IsPrimitiveNumber(Rule):
     ) -> Exception:
 
         # 1. Prepare data
-        problem = f"Value {value!r} of type '{type(value).__name__}' is not a primitive number (int, float)."
+        problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not a primitive number (int, float)."
         how_to_fix = "Provide a primitive numeric value (int or float; booleans excluded)."
         exception_type = TypeError
 

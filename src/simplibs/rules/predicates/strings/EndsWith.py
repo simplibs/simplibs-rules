@@ -4,6 +4,7 @@ from simplibs.exception import ValidationError
 from ...base_class import Rule
 from .._init_validators import raise_param_not_string_error
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class EndsWith(Rule):
@@ -51,7 +52,7 @@ class EndsWith(Rule):
     def describe(self) -> str:
 
         # 1. Phrase built from the rule's parameter
-        return f"string ending with {self.suffix!r}"
+        return f"string ending with {safe_repr(self.suffix)}"
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -66,21 +67,21 @@ class EndsWith(Rule):
         # 1. Prepare data
         # 1.1 When value is not a string
         if not isinstance(value, str):
-            problem = f"Value {value!r} of type '{type(value).__name__}' is not a string."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not a string."
             how_to_fix = "Provide a string value."
             exception_type = TypeError
 
         # 1.2 When the string does not end with the required suffix
         else:
-            problem = f"Value {value!r} does not end with {self.suffix!r}."
-            how_to_fix = f"Provide a string ending with {self.suffix!r}."
+            problem = f"Value {safe_repr(value)} does not end with {safe_repr(self.suffix)}."
+            how_to_fix = f"Provide a string ending with {safe_repr(self.suffix)}."
             exception_type = ValueError
 
         # 2. Build the exception
         return ValidationError(
             error_name="RULES_ENDS_WITH_ERROR",
             label=value_name,
-            expected=f"string ending with {self.suffix!r}",
+            expected=f"string ending with {safe_repr(self.suffix)}",
             value=value,
             problem=problem,
             context=context,

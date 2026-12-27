@@ -9,6 +9,7 @@ from .._init_validators import (
     validate_param_remainder_in_range,
 )
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr, safe_str
 
 
 class HasRemainder(Rule):
@@ -66,7 +67,7 @@ class HasRemainder(Rule):
     def describe(self) -> str:
 
         # 1. Phrase built from the rule's parameters
-        return f"remainder {self.remainder} when divided by {self.divisor}"
+        return f"remainder {safe_str(self.remainder)} when divided by {safe_str(self.divisor)}"
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -81,7 +82,7 @@ class HasRemainder(Rule):
         # 1. Prepare data
         # 1.1 When value is not a number
         if not is_integer(value):
-            problem = f"Value {value!r} of type '{type(value).__name__}' is not an integer."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not an integer."
             how_to_fix = "Provide an integer value."
             exception_type = TypeError
 
@@ -89,12 +90,12 @@ class HasRemainder(Rule):
         else:
             actual_remainder = value % self.divisor
             problem = (
-                f"Value {value!r} has remainder {actual_remainder} "
-                f"when divided by {self.divisor}, but expected {self.remainder}."
+                f"Value {safe_repr(value)} has remainder {safe_str(actual_remainder)} "
+                f"when divided by {safe_str(self.divisor)}, but expected {safe_str(self.remainder)}."
             )
             how_to_fix = (
-                f"Provide an integer 'n' where n % {self.divisor} == {self.remainder} "
-                f"(e.g., {self.remainder}, {self.remainder + abs(self.divisor)})."
+                f"Provide an integer 'n' where n % {safe_str(self.divisor)} == {safe_str(self.remainder)} "
+                f"(e.g., {safe_str(self.remainder)}, {safe_str(self.remainder + abs(self.divisor))})."
             )
             exception_type = ValueError
 
@@ -102,7 +103,7 @@ class HasRemainder(Rule):
         return ValidationError(
             error_name="RULES_HAS_REMAINDER_ERROR",
             label=value_name,
-            expected=f"remainder {self.remainder} when divided by {self.divisor}",
+            expected=f"remainder {safe_str(self.remainder)} when divided by {safe_str(self.divisor)}",
             value=value,
             problem=problem,
             context=context,

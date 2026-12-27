@@ -2,6 +2,7 @@ from typing import Any, NoReturn
 from simplibs.exception import ParamError
 # Outers
 from ....exceptions import SimplibsRulesError
+from ...._helpers import safe_str
 
 _PARAM_CONFIG: dict[str, dict[str, str]] = {
     "HasLength.length": {
@@ -51,7 +52,7 @@ def raise_param_not_non_negative_integer_error(
         exc_type = TypeError
     else:
         expected_desc = "integer greater than or equal to 0"
-        problem_desc = f"Parameter '{param_name}' must be non-negative (>= 0), got {value}."
+        problem_desc = f"Parameter '{param_name}' must be non-negative (>= 0), got {safe_str(value)}."
         exc_type = ValueError
 
     # 3. Raise the exception

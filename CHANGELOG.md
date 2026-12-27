@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.2.0] - 2026-12-27
+
+Rules now answer with their own result or error card for unusual input, instead of letting a raw Python
+exception through.
+
+### ⚠️ Changed
+
+Some rules that could be built before now raise `ParamError` when they are built. None of them worked correctly.
+
+* A NaN boundary, threshold, target or tolerance (`in_range`, `greater_than`, `greater_or_equal`, `less_than`,
+  `less_or_equal`, `close_to`): `RULES_NAN_BOUND_ERROR`. Before, `in_range` silently switched that side of the
+  range off (`float` NaN) or raised `decimal.InvalidOperation` (`Decimal` NaN); the other rules rejected
+  every value.
+* A negative tolerance in `close_to`: `RULES_NEGATIVE_TOLERANCE_ERROR`.
+* A target or tolerance too large for a `float` in `close_to`: `RULES_PARAM_TOO_LARGE_ERROR`.
+* An unhashable item in the reference of `is_subset_of` and `is_superset_of`:
+  `RULES_PARAM_UNHASHABLE_ITEM_ERROR`.
+
+### 🐛 Fixed
+
+* Descriptions and error cards no longer fail when `repr()` of a value or parameter fails (a broken
+  `__repr__`, an int with more than 4300 digits). A marker is shown in its place.
+* `equals`, `not_equals`, `is_in`, `not_in`, `has_item`, `has_key`, `has_keys`, `is_zero` and `all_unique` let
+  `decimal.InvalidOperation` out for a signaling NaN. The value now fails the rule.
+* `has_item`, `has_key`, `has_keys` let `TypeError` out when the item cannot be searched for (`1` in `"abc"`).
+  The value now fails the rule.
+* The same three rules let `ValueError` out when the value refuses the item (`300` in `bytes`).
+* `is_in` and `not_in` let `ValueError` out when the container refuses the value (`-1` in a `bytearray`).
+* `close_to` let `OverflowError` out for an int too large for a `float`. The value now fails the rule.
+* `is_finite` let `OverflowError` out for such an int. It now accepts it, as every `int` is finite.
+* `is_empty`, `not_empty` and `has_length` let `OverflowError` out for objects longer than `sys.maxsize`, such as
+  `range(10**400)`. `all_unique` no longer builds the items of a `range`.
+
+---
+
 ## [1.1.0] - 2026-12-26
 
 ### ✨ Added

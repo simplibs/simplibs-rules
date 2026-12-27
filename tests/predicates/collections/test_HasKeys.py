@@ -1,5 +1,6 @@
 """Tests for the HasKeys collection rule."""
 
+from decimal import Decimal
 from typing import Any
 import pytest
 
@@ -104,3 +105,19 @@ def test_has_keys_single_and_multiple_arguments() -> None:
 def test_has_keys_describe() -> None:
     """Verify the description phrase."""
     assert HasKeys("id", "name").describe() == "mapping with keys ('id', 'name')"
+
+
+@pytest.mark.parametrize("value", ["abc", b"abc", [Decimal("sNaN")]])
+def test_has_keys_unsearchable_value_is_rejected(value: object) -> None:
+    """A value that cannot be searched fails the rule without leaking an error."""
+    rule = HasKeys(1)
+
+    assert not rule.is_valid(value)
+    assert rule.build_exception(value).error_name == "RULES_HAS_KEYS_ERROR"
+
+
+def test_has_keys_item_refused_by_bytes() -> None:
+    rule = HasKeys(300)
+
+    assert not rule.is_valid(b"abc")
+    assert rule.build_exception(b"abc").error_name == "RULES_HAS_KEYS_ERROR"

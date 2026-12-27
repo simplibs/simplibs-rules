@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class NotBlank(Rule):
@@ -53,13 +54,13 @@ class NotBlank(Rule):
         # 1. Prepare data
         # 1.1 When value is not a string
         if not isinstance(value, str):
-            problem = f"Value {value!r} of type '{type(value).__name__}' is not a string."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not a string."
             how_to_fix = "Provide a string with at least one non-whitespace character."
             exception_type = TypeError
 
         # 1.2 When the string is empty or contains only whitespace
         else:
-            problem = f"Value {value!r} is empty or contains only whitespace."
+            problem = f"Value {safe_repr(value)} is empty or contains only whitespace."
             how_to_fix = "Provide a string with at least one non-whitespace character."
             exception_type = ValueError
 

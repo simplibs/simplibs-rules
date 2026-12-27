@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsIdentifier(Rule):
@@ -53,13 +54,13 @@ class IsIdentifier(Rule):
         # 1. Prepare data
         # 1.1 When value is not a string
         if not isinstance(value, str):
-            problem = f"Value {value!r} of type '{type(value).__name__}' is not a string."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not a string."
             how_to_fix = "Provide a string value."
             exception_type = TypeError
 
         # 1.2 When the string is not a valid Python identifier
         else:
-            problem = f"Value {value!r} is not a valid Python identifier."
+            problem = f"Value {safe_repr(value)} is not a valid Python identifier."
             how_to_fix = "Provide a valid Python identifier string (e.g. 'my_var', 'foo1')."
             exception_type = ValueError
 

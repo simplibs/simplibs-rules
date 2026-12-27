@@ -154,7 +154,7 @@ validate(value, is_empty)     # equivalent, via the pre-instantiated shortcut
 def is_valid(self, value: Any) -> bool:
     return (
         hasattr(value, "__len__")
-        and len(value) == 0
+        and get_length(value) == 0
     )
 ```
 
@@ -191,7 +191,7 @@ validate(value, not_empty)     # equivalent, via the pre-instantiated shortcut
 def is_valid(self, value: Any) -> bool:
     return (
         hasattr(value, "__len__")
-        and len(value) > 0
+        and get_length(value) > 0
     )
 ```
 

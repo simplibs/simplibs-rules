@@ -6,6 +6,7 @@ from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
 # Inners
 from .IsNumber import is_number
+from ..._helpers import safe_repr
 
 
 class IsZero(Rule):
@@ -26,15 +27,20 @@ class IsZero(Rule):
     def is_valid(self, value: Any) -> bool:
 
         # 1. Evaluate the numeric type and the value 0
-        return (
+        try:
+            return (
 
-            # 1.1 Check that the value is numeric (excluding bool)
-            isinstance(value, (int, float, Decimal, complex))
-            and not isinstance(value, bool)
+                # 1.1 Check that the value is numeric (excluding bool)
+                isinstance(value, (int, float, Decimal, complex))
+                and not isinstance(value, bool)
 
-            # 1.2 Check that the value equals 0
-            and value == 0
-        )
+                # 1.2 Check that the value equals 0
+                and value == 0
+            )
+
+        # 2. A signaling Decimal NaN raises instead of answering
+        except ArithmeticError:
+            return False
 
     # ----------------------------------------------------------------------
     # Description definition
@@ -57,13 +63,13 @@ class IsZero(Rule):
         # 1. Prepare data
         # 1.1 When it's not a numeric type
         if not is_number(value):
-            problem = f"Value {value!r} of type '{type(value).__name__}' is not a numeric value."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not a numeric value."
             how_to_fix = "Provide a numeric value equal to 0 (int, float, Decimal, or complex)."
             exception_type = TypeError
             expected = "numeric zero"
         else:
             # 1.2 When it's a number, but it's not 0
-            problem = f"Value {value!r} is not zero."
+            problem = f"Value {safe_repr(value)} is not zero."
             how_to_fix = "Provide a numeric value equal to 0."
             exception_type = ValueError
             expected = "zero"

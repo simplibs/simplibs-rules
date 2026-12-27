@@ -70,3 +70,8 @@ def test_is_zero_exception_value_error(subtests: Any) -> None:
 def test_is_zero_describe() -> None:
     """Verify the description phrase."""
     assert IsZero().describe() == "zero"
+
+
+def test_is_zero_signaling_nan_is_rejected() -> None:
+    assert not IsZero().is_valid(Decimal("sNaN"))
+    assert IsZero().build_exception(Decimal("sNaN")).error_name == "RULES_IS_ZERO_ERROR"

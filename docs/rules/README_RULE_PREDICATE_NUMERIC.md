@@ -260,11 +260,14 @@ validate(value, IsZero())
 **Under the hood** *(`is_valid`)*:
 ```python
 def is_valid(self, value: Any) -> bool:
-    return (
-        isinstance(value, (int, float, Decimal, complex))
-        and not isinstance(value, bool)
-        and value == 0
-    )
+    try:
+        return (
+            isinstance(value, (int, float, Decimal, complex))
+            and not isinstance(value, bool)
+            and value == 0
+        )
+    except ArithmeticError:
+        return False
 ```
 
 **Description:** `"zero"`.
@@ -447,7 +450,7 @@ def is_valid(self, value: Any) -> bool:
     return (
         isinstance(value, (int, float))
         and not isinstance(value, bool)
-        and math.isfinite(value)
+        and (isinstance(value, int) or math.isfinite(value))  # an int is always finite
     )
 ```
 

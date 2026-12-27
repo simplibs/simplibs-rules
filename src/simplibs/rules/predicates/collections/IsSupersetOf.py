@@ -4,9 +4,10 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ..collections.IsContainer import is_container
-from .._init_validators import raise_param_not_container_error
+from .._init_validators import raise_param_not_container_error, raise_param_unhashable_item_error
 from .._helpers import format_container
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsSupersetOf(Rule):
@@ -31,7 +32,10 @@ class IsSupersetOf(Rule):
             raise_param_not_container_error("IsSupersetOf", "reference", reference)
 
         # 2. Store a precomputed set for O(1) lookups
-        self.reference = set(reference)
+        try:
+            self.reference = set(reference)
+        except TypeError:
+            raise_param_unhashable_item_error("IsSupersetOf", "reference", reference)
 
     # ----------------------------------------------------------------------
     # Rule definition
@@ -83,7 +87,7 @@ class IsSupersetOf(Rule):
         # 1. Prepare data
         # 1.1 When value is not iterable
         if not isinstance(value, Iterable):
-            problem = f"Value {value!r} of type '{type(value).__name__}' is not iterable."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not iterable."
             how_to_fix = "Provide an iterable container (e.g., list, tuple, set)."
             exception_type = TypeError
 
@@ -104,7 +108,7 @@ class IsSupersetOf(Rule):
                 problem = f"Value is missing required element(s): {missing_str}."
                 how_to_fix = f"Include element(s): {missing_str}."
             except TypeError:
-                problem = f"Value {value!r} contains unhashable elements that cannot be compared as a set."
+                problem = f"Value {safe_repr(value)} contains unhashable elements that cannot be compared as a set."
                 how_to_fix = "Ensure all elements in the container are hashable (e.g., strings, numbers, tuples)."
 
             exception_type = ValueError

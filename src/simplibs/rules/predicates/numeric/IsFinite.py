@@ -4,6 +4,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsFinite(Rule):
@@ -11,7 +12,7 @@ class IsFinite(Rule):
     neither NaN nor infinite.
 
     Rule:
-        isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+        isinstance(value, (int, float)) and not isinstance(value, bool) and (int or math.isfinite(value))
 
     Example:
         validate(value, IsFinite())
@@ -28,7 +29,8 @@ class IsFinite(Rule):
         return (
             isinstance(value, (int, float))
             and not isinstance(value, bool)
-            and math.isfinite(value)
+            # An int is always finite; math.isfinite() would overflow on a huge one
+            and (isinstance(value, int) or math.isfinite(value))
         )
 
     # ----------------------------------------------------------------------
@@ -52,13 +54,13 @@ class IsFinite(Rule):
         # 1. Prepare data
         # 1.1 When value is not a primitive number
         if not isinstance(value, (int, float)) or isinstance(value, bool):
-            problem = f"Value {value!r} of type '{type(value).__name__}' is not a primitive number (int, float)."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not a primitive number (int, float)."
             how_to_fix = "Provide a primitive numeric value (int or float; booleans excluded)."
             exception_type = TypeError
 
         # 1.2 When the number is NaN or infinite
         else:
-            problem = f"Value {value!r} is not finite (NaN or infinite)."
+            problem = f"Value {safe_repr(value)} is not finite (NaN or infinite)."
             how_to_fix = "Provide a finite numeric value (not NaN, not +/-inf)."
             exception_type = ValueError
 
@@ -97,11 +99,10 @@ The `IsFinite` rule validates that an input value is a primitive number
   `math.isfinite(True)` would itself return `True` (bool coerces to
   `1`), so the explicit `not isinstance(value, bool)` guard runs first —
   same convention as every other rule in this sub-package.
-* **`int` Is Always Finite; `math.isfinite` Handles It Directly:**
-  Python's `int` has no NaN/infinity representation, so this rule is only
-  ever meaningfully restrictive for `float` input — `int` values always
-  pass once they clear the type/bool checks, and `math.isfinite` accepts
-  `int` natively (no manual branching needed to special-case it).
+* **`int` Is Always Finite:**
+  Python's `int` has no NaN/infinity representation, so an `int` passes once
+  it clears the type/bool checks. It is not handed to `math.isfinite`, which
+  converts to `float` and raises `OverflowError` for a value like `10**400`.
 
 ---
 

@@ -4,6 +4,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class AllUnique(Rule):
@@ -31,21 +32,30 @@ class AllUnique(Rule):
         if isinstance(value, Iterator):
             return False
 
-        # 3. Convert to a list for repeated inspection
+        # 3. A range never repeats; building it could exhaust memory
+        if isinstance(value, range):
+            return True
+
+        # 4. Convert to a list for repeated inspection
         items = list(value)
 
-        # 4. Evaluate item uniqueness
-        # 4.1 Fast path for hashable items — O(n)
+        # 5. Evaluate item uniqueness
+        # 5.1 Fast path for hashable items — O(n)
         try:
             return len(set(items)) == len(items)
 
-        # 4.2 Fallback for unhashable items — O(n^2)
+        # 5.2 Fallback for unhashable items — O(n^2)
         except TypeError:
             seen: list[Any] = []
-            for item in items:
-                if item in seen:
-                    return False
-                seen.append(item)
+            try:
+                for item in items:
+                    if item in seen:
+                        return False
+                    seen.append(item)
+
+            # 5.3 A signaling Decimal NaN cannot be compared
+            except ArithmeticError:
+                return False
             return True
 
     # ----------------------------------------------------------------------
@@ -69,7 +79,7 @@ class AllUnique(Rule):
         # 1. Prepare data
         # 1.1 When value is not iterable
         if not isinstance(value, Iterable):
-            problem = f"Value {value!r} of type '{type(value).__name__}' is not iterable."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not iterable."
             how_to_fix = "Provide an iterable container (e.g., list, tuple, set)."
             exception_type = TypeError
 
@@ -88,13 +98,17 @@ class AllUnique(Rule):
             duplicates: list[Any] = []
             seen: list[Any] = []
             for item in items:
-                if item in seen and item not in duplicates:
+                # A signaling Decimal NaN raises; such an item is listed itself
+                try:
+                    if item in seen and item not in duplicates:
+                        duplicates.append(item)
+                    else:
+                        seen.append(item)
+                except ArithmeticError:
                     duplicates.append(item)
-                else:
-                    seen.append(item)
 
-            problem = f"Value contains duplicate item(s): {duplicates!r}."
-            how_to_fix = f"Remove duplicate item(s): {duplicates!r}."
+            problem = f"Value contains duplicate item(s): {safe_repr(duplicates)}."
+            how_to_fix = f"Remove duplicate item(s): {safe_repr(duplicates)}."
             exception_type = ValueError
 
         # 2. Build the exception

@@ -1,4 +1,5 @@
 from typing import Any, Container
+from ..._helpers import safe_repr
 
 
 def format_container(container: Container[Any]) -> str:
@@ -8,12 +9,12 @@ def format_container(container: Container[Any]) -> str:
     if isinstance(container, (set, frozenset)):
         try:
             sorted_items = sorted(container)
-        except TypeError:
+        except Exception:  # unorderable items must not break a failure card
             sorted_items = list(container)
-        return "{" + ", ".join(repr(x) for x in sorted_items) + "}"
+        return "{" + ", ".join(safe_repr(x) for x in sorted_items) + "}"
 
     # 2. Handling for all other container types (list, tuple, dict, etc.)
-    return repr(container)
+    return safe_repr(container)
 
 
 _DESIGN_NOTES = """

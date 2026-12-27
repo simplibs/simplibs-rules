@@ -78,3 +78,9 @@ def test_is_finite_exception_value_error(subtests: Any) -> None:
 def test_is_finite_describe() -> None:
     """Verify the description phrase."""
     assert IsFinite().describe() == "finite number"
+
+
+def test_is_finite_accepts_huge_int() -> None:
+    """Every int is finite, even one too large for a float."""
+    assert IsFinite().is_valid(10**400)
+    assert IsFinite().is_valid(-(10**400))

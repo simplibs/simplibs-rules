@@ -4,6 +4,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsReiterable(Rule):
@@ -50,7 +51,7 @@ class IsReiterable(Rule):
         # 1. Prepare data
         # 1.1 When value is not iterable at all
         if not isinstance(value, Iterable):
-            problem = f"Value {value!r} of type '{type(value).__name__}' is not iterable."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not iterable."
             how_to_fix = "Provide a re-iterable container (e.g., list, tuple, set)."
 
         # 1.2 When value is a one-shot iterator

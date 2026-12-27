@@ -1,4 +1,6 @@
 from .rule_errors import (
+    raise_close_to_param_negative_tolerance_error,
+    raise_close_to_param_too_large_error,
     raise_has_length_param_conflict_error,
     raise_is_in_param_empty_error,
     raise_regex_param_invalid_pattern_error,
@@ -8,11 +10,13 @@ from .shared_errors import (
     raise_param_min_max_bounds_inverted_error,
     raise_param_min_max_incomparable_error,
     raise_param_missing_error,
+    raise_param_nan_error,
     raise_param_not_container_error,
     raise_param_not_non_negative_integer_error,
     raise_param_not_string_error,
     raise_param_not_type_error,
     raise_param_not_callable_error,
+    raise_param_unhashable_item_error,
 )
 from .shared_validators import (
     validate_param_is_integer,
@@ -35,7 +39,7 @@ happy-path validators.
 
 | Sub-Package          | Description                                                                      |
 | :--------------------- | :----------------------------------------------------------------------------------|
-| `rule_errors`          | `ParamError` guards tailored to a single specific rule (`HasLength`, `IsIn`, `Regex`). |
+| `rule_errors`          | `ParamError` guards tailored to a single specific rule (`CloseTo`, `HasLength`, `IsIn`, `Regex`). |
 | `shared_errors`        | Generic, unconditional `ParamError` guards reused across many rules.            |
 | `shared_validators`    | Generic, happy-path-first checks that delegate to `shared_errors` on failure.   |
 """

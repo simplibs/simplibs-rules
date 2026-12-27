@@ -1,5 +1,6 @@
 """Tests for the NotIn rule."""
 
+from decimal import Decimal
 from typing import Any
 import pytest
 
@@ -113,3 +114,16 @@ def test_not_in_describe() -> None:
     """Verify the description phrase for excluded collections."""
     assert NotIn(["a", "b"]).describe() == "not one of ['a', 'b']"
     assert NotIn(list(range(100))).describe() == "not one of list(size=100)"
+
+
+def test_not_in_signaling_nan_value_is_rejected() -> None:
+    """A signaling NaN fails the rule without leaking InvalidOperation."""
+    rule = NotIn((1, 2))
+
+    assert not rule.is_valid(Decimal("sNaN"))
+    assert rule.build_exception(Decimal("sNaN")).error_name == "RULES_NOT_IN_ERROR"
+
+
+def test_not_in_value_refused_by_container() -> None:
+    """-1 in a bytearray raises ValueError; it is simply not contained."""
+    assert NotIn(bytearray(b"ab")).is_valid(-1) is True

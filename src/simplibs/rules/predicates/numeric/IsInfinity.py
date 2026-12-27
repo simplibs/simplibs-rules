@@ -4,6 +4,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsInfinity(Rule):
@@ -54,13 +55,13 @@ class IsInfinity(Rule):
         # 1. Prepare data
         # 1.1 If it's not a float
         if not isinstance(value, float):
-            problem = f"Value {value!r} is of type '{type(value).__name__}', expected float."
+            problem = f"Value {safe_repr(value)} is of type '{type(value).__name__}', expected float."
             how_to_fix = "Provide a float representing infinity, e.g. float('inf') or float('-inf')."
             exception_type = TypeError
             expected = "float('inf') or float('-inf')"
         else:
             # 1.2 If it's a float, but finite (or NaN)
-            problem = f"Value {value!r} is a finite float."
+            problem = f"Value {safe_repr(value)} is a finite float."
             how_to_fix = "Provide float('inf') or float('-inf')."
             exception_type = ValueError
             expected = "float('inf') or float('-inf')"

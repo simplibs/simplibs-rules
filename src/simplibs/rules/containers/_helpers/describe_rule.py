@@ -1,6 +1,7 @@
 from typing import Any, Callable
 # Outers
 from ...base_class import Rule
+from ..._helpers import safe_repr
 
 
 def describe_rule(
@@ -40,7 +41,7 @@ def describe_rule(
         return text
 
     # 2. Handling for a user-defined rule
-    return getattr(rule, "__name__", repr(rule))
+    return getattr(rule, "__name__", safe_repr(rule))
 
 
 _DESIGN_NOTES = """

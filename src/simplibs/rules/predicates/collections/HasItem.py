@@ -2,7 +2,9 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from .._helpers import is_searchable
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class HasItem(Rule):
@@ -29,14 +31,19 @@ class HasItem(Rule):
     def is_valid(self, value: Any) -> bool:
 
         # 1. Evaluate whether the value supports the 'in' operator and contains the required item
-        return (
+        try:
+            return (
 
-            # 1.1 Check that the value supports the __contains__ method
-            hasattr(value, "__contains__")
+                # 1.1 Check that the value supports the __contains__ method
+                hasattr(value, "__contains__")
 
-            # 1.2 Check that the value contains the required item
-            and self.item in value
-        )
+                # 1.2 Check that the value contains the required item
+                and self.item in value
+            )
+
+        # 2. The item cannot be searched for in this value (e.g. 1 in "abc", 300 in bytes, sNaN)
+        except (TypeError, ValueError, ArithmeticError):
+            return False
 
     # ----------------------------------------------------------------------
     # Description definition
@@ -44,7 +51,7 @@ class HasItem(Rule):
     def describe(self) -> str:
 
         # 1. Phrase built from the rule's parameters
-        return f"container with item {self.item!r}"
+        return f"container with item {safe_repr(self.item)}"
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -59,21 +66,27 @@ class HasItem(Rule):
         # 1. Prepare data
         # 1.1 When value does not support membership (the 'in' operator)
         if not hasattr(value, "__contains__"):
-            problem = f"Value {value!r} of type '{type(value).__name__}' does not support membership testing."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' does not support membership testing."
             how_to_fix = "Provide a container that supports the 'in' operator."
             exception_type = TypeError
 
-        # 1.2 When value does not contain the required item
+        # 1.2 When the item cannot be searched for in this value
+        elif not is_searchable(value, self.item):
+            problem = f"Value of type '{type(value).__name__}' cannot be searched for item {safe_repr(self.item)}."
+            how_to_fix = f"Provide a container that can be searched for {safe_repr(self.item)}."
+            exception_type = TypeError
+
+        # 1.3 When value does not contain the required item
         else:
-            problem = f"Value does not contain item {self.item!r}."
-            how_to_fix = f"Provide a container that includes item {self.item!r}."
+            problem = f"Value does not contain item {safe_repr(self.item)}."
+            how_to_fix = f"Provide a container that includes item {safe_repr(self.item)}."
             exception_type = ValueError
 
         # 2. Build the exception
         return ValidationError(
             error_name="RULES_HAS_ITEM_ERROR",
             label=value_name,
-            expected=f"container with item {self.item!r}",
+            expected=f"container with item {safe_repr(self.item)}",
             value=value,
             problem=problem,
             context=context,

@@ -1,4 +1,5 @@
 from typing import Any
+from ..._helpers import safe_repr
 
 
 def shorten_repr(value: Any, max_length: int = 40) -> str:
@@ -14,7 +15,7 @@ def shorten_repr(value: Any, max_length: int = 40) -> str:
     """
 
     # 1. Take the repr of the value
-    text = repr(value)
+    text = safe_repr(value)
 
     # 2. A short text is returned as it is
     if len(text) <= max_length:

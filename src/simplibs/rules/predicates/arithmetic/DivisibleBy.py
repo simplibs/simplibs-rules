@@ -8,6 +8,7 @@ from .._init_validators import (
     validate_param_is_not_zero
 )
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr, safe_str
 
 class DivisibleBy(Rule):
     """Value must be evenly divisible by the given divisor.
@@ -59,7 +60,7 @@ class DivisibleBy(Rule):
     def describe(self) -> str:
 
         # 1. Phrase built from the rule's parameters
-        return f"multiple of {self.divisor}"
+        return f"multiple of {safe_str(self.divisor)}"
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -74,21 +75,21 @@ class DivisibleBy(Rule):
         # 1. Prepare data
         # 1.1 When value is not a number
         if not is_integer(value):
-            problem = f"Value {value!r} of type '{type(value).__name__}' is not an integer."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not an integer."
             how_to_fix = "Provide an integer value."
             exception_type = TypeError
 
         # 1.2 When value is not divisible
         else:
-            problem = f"Value {value!r} is not divisible by {self.divisor}."
-            how_to_fix = f"Provide a multiple of {self.divisor} (e.g., {self.divisor}, {self.divisor * 2})."
+            problem = f"Value {safe_repr(value)} is not divisible by {safe_str(self.divisor)}."
+            how_to_fix = f"Provide a multiple of {safe_str(self.divisor)} (e.g., {safe_str(self.divisor)}, {safe_str(self.divisor * 2)})."
             exception_type = ValueError
 
         # 2. Build the exception
         return ValidationError(
             error_name="RULES_DIVISIBLE_BY_ERROR",
             label=value_name,
-            expected=f"multiple of {self.divisor}",
+            expected=f"multiple of {safe_str(self.divisor)}",
             value=value,
             problem=problem,
             context=context,

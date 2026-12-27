@@ -4,6 +4,7 @@ from typing import Annotated, Any, Literal, Tuple, Union, get_args, get_origin
 from ._describe_metadata import _describe_metadata
 from ._format_plain import _format_plain
 from .is_validating_metadata import is_validating_metadata
+from ...._helpers import safe_repr
 
 
 def format_annotation(annotation: Any) -> str:
@@ -47,7 +48,7 @@ def format_annotation(annotation: Any) -> str:
 
     # 5. Literal — values, not nested annotations
     if origin is Literal:
-        return "Literal[" + ", ".join(repr(value) for value in get_args(annotation)) + "]"
+        return "Literal[" + ", ".join(safe_repr(value) for value in get_args(annotation)) + "]"
 
     # 6. Annotated — the underlying type plus only the metadata that acts as a rule
     if origin is Annotated:
@@ -68,7 +69,7 @@ def format_annotation(annotation: Any) -> str:
         return f"Annotated[{base}, {', '.join(parts)}]" if parts else base
 
     # 7. Any other generic — list[int], dict[str, int], Callable[[int], str], ...
-    name = getattr(origin, "__name__", None) or repr(origin)
+    name = getattr(origin, "__name__", None) or safe_repr(origin)
     args = get_args(annotation)
     if not args:
         # 7.1 `tuple[()]` has no args either, but it is not the bare `typing.Tuple`

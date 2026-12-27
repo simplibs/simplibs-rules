@@ -8,6 +8,7 @@ from .._init_validators import (
     raise_regex_param_invalid_pattern_error
 )
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class Regex(Rule):
@@ -83,13 +84,13 @@ class Regex(Rule):
 
         # 1.1 When value is not a string
         if not isinstance(value, str):
-            problem = f"Value {value!r} of type '{type(value).__name__}' is not a string."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not a string."
             how_to_fix = f"Provide a string matching pattern /{self.pattern}/."
             exception_type = TypeError
 
         # 1.2 When the string does not match the regular expression
         else:
-            problem = f"Value {value!r} does not {verb} pattern /{self.pattern}/."
+            problem = f"Value {safe_repr(value)} does not {verb} pattern /{self.pattern}/."
             how_to_fix = (
                 f"Ensure the whole string matches regex pattern /{self.pattern}/."
                 if self.full_match else

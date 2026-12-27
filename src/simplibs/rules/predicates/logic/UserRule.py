@@ -8,6 +8,7 @@ from .._init_validators import (
     raise_user_rule_param_wrong_arity,
     raise_param_not_callable_error
 )
+from ..._helpers import safe_repr
 
 
 class UserRule(Rule):
@@ -57,7 +58,7 @@ class UserRule(Rule):
     def describe(self) -> str:
 
         # 1. The wrapped callable's own name — repr() for unnamed callables
-        return getattr(self.rule, "__name__", repr(self.rule))
+        return getattr(self.rule, "__name__", safe_repr(self.rule))
 
     # ----------------------------------------------------------------------
     # Exception definition

@@ -2,7 +2,9 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from .._helpers import get_length
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class NotEmpty(Rule):
@@ -29,7 +31,7 @@ class NotEmpty(Rule):
             hasattr(value, "__len__")
 
             # 1.2 Check that the object's length is greater than 0
-            and len(value) > 0
+            and get_length(value) > 0
         )
 
     # ----------------------------------------------------------------------
@@ -53,13 +55,13 @@ class NotEmpty(Rule):
         # 1. Prepare data
         # 1.1 When value does not support len()
         if not hasattr(value, "__len__"):
-            problem = f"Value {value!r} of type '{type(value).__name__}' does not support len()."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' does not support len()."
             how_to_fix = "Provide a sized container or collection (e.g., list, dict, str, set)."
             exception_type = TypeError
 
         # 1.2 When value is empty (len == 0)
         else:
-            problem = f"Value {value!r} is empty (length is 0)."
+            problem = f"Value {safe_repr(value)} is empty (length is 0)."
             how_to_fix = "Provide a container or collection with at least one element."
             exception_type = ValueError
 

@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsString(Rule):
@@ -44,7 +45,7 @@ class IsString(Rule):
     ) -> Exception:
 
         # 1. Prepare data
-        problem = f"Value {value!r} of type '{type(value).__name__}' is not a string."
+        problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not a string."
         how_to_fix = "Provide a str value."
         exception_type = TypeError
 

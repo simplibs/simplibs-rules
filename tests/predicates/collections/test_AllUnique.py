@@ -1,5 +1,6 @@
 """Tests for the AllUnique collection rule."""
 
+from decimal import Decimal
 from typing import Any
 import pytest
 
@@ -186,3 +187,14 @@ def test_all_unique_accepts_non_list_reiterable_containers(subtests: Any) -> Non
 def test_all_unique_class_object_is_not_iterable_and_does_not_raise() -> None:
     """Verify a class object (hasattr(list, '__iter__') is True) is rejected instead of raising."""
     assert AllUnique().is_valid(list) is False
+
+
+def test_all_unique_signaling_nan_is_rejected() -> None:
+    value = [Decimal("sNaN"), Decimal("sNaN")]
+
+    assert not AllUnique().is_valid(value)
+    assert AllUnique().build_exception(value).error_name == "RULES_ALL_UNIQUE_ERROR"
+
+
+def test_all_unique_accepts_huge_range() -> None:
+    assert AllUnique().is_valid(range(10**400))

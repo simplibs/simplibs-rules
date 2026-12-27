@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class NotEquals(Rule):
@@ -29,7 +30,12 @@ class NotEquals(Rule):
     def is_valid(self, value: Any) -> bool:
 
         # 1. Evaluate inequality
-        return value != self.forbidden
+        try:
+            return value != self.forbidden
+
+        # 2. A signaling Decimal NaN raises instead of answering
+        except ArithmeticError:
+            return False
 
     # ----------------------------------------------------------------------
     # Description definition
@@ -37,7 +43,7 @@ class NotEquals(Rule):
     def describe(self) -> str:
 
         # 1. Phrase built from the rule's parameters
-        return f"not equal to {self.forbidden!r}"
+        return f"not equal to {safe_repr(self.forbidden)}"
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -50,15 +56,15 @@ class NotEquals(Rule):
     ) -> Exception:
 
         # 1. Prepare data
-        problem = f"Value {value!r} is equal to forbidden value {self.forbidden!r}."
-        how_to_fix = f"Provide a value other than {self.forbidden!r}."
+        problem = f"Value {safe_repr(value)} is equal to forbidden value {safe_repr(self.forbidden)}."
+        how_to_fix = f"Provide a value other than {safe_repr(self.forbidden)}."
         exception_type = ValueError
 
         # 2. Build the exception
         return ValidationError(
             error_name="RULES_NOT_EQUALS_ERROR",
             label=value_name,
-            expected=f"value not equal to {self.forbidden!r}",
+            expected=f"value not equal to {safe_repr(self.forbidden)}",
             value=value,
             problem=problem,
             context=context,
@@ -102,4 +108,11 @@ specific forbidden object or value.
 `describe()` returns "not equal to 0" — the relation and the forbidden value. A short fragment that containers and
 the typing layer compose into larger texts ("not ...", "... | ..."); the failure
 card keeps its own `expected` sentence.
+
+---
+
+## Signaling Decimal NaN
+
+Comparing `Decimal("sNaN")` raises `decimal.InvalidOperation`. `is_valid`
+answers `False`: a value that cannot be compared does not satisfy the rule.
 """

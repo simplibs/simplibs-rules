@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsNone(Rule):
@@ -44,7 +45,7 @@ class IsNone(Rule):
     ) -> Exception:
 
         # 1. Prepare data
-        problem = f"Value is not None (got {value!r})."
+        problem = f"Value is not None (got {safe_repr(value)})."
         how_to_fix = "Provide None."
         exception_type = ValueError
 

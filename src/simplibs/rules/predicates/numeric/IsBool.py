@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsBool(Rule):
@@ -44,7 +45,7 @@ class IsBool(Rule):
     ) -> Exception:
 
         # 1. Prepare data
-        problem = f"Value {value!r} of type '{type(value).__name__}' is not a boolean."
+        problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not a boolean."
         how_to_fix = "Provide a boolean value (True or False)."
         exception_type = TypeError
 

@@ -1,5 +1,6 @@
 """Tests for the IsSupersetOf collection rule."""
 
+from simplibs.exception import ParamError
 from typing import Any
 import pytest
 
@@ -197,3 +198,10 @@ def test_is_superset_of_class_object_is_rejected() -> None:
 def test_is_superset_of_describe_abbreviates_a_long_reference() -> None:
     """Verify a reference too long to read is described by its size, so composed descriptions stay readable."""
     assert IsSupersetOf(set(range(100))).describe() == "superset of set(size=100)"
+
+
+def test_is_superset_of_unhashable_reference_raises() -> None:
+    with pytest.raises(ParamError) as info:
+        IsSupersetOf([[1]])
+
+    assert info.value.error_name == "RULES_PARAM_UNHASHABLE_ITEM_ERROR"

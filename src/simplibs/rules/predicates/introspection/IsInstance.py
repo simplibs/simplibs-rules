@@ -8,6 +8,7 @@ from .._init_validators import (
     raise_param_not_type_error
 )
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 class IsInstance(Rule):
     """Value must be an instance of the given type(s).
@@ -67,7 +68,7 @@ class IsInstance(Rule):
 
         # 1. Prepare data
         names = ", ".join(format_type_name(t) for t in self.types)
-        problem = f"Value {value!r} is of type '{type(value).__name__}', expected instance of ({names})."
+        problem = f"Value {safe_repr(value)} is of type '{type(value).__name__}', expected instance of ({names})."
         how_to_fix = f"Provide an instance of ({names})."
         exception_type = TypeError
 

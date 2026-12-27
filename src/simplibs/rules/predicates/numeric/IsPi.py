@@ -9,6 +9,7 @@ from .._init_validators import raise_param_not_non_negative_integer_error
 from ...exceptions import SimplibsRulesError
 # Inners
 from .IsNumber import is_number
+from ..._helpers import safe_repr, safe_str
 
 
 class IsPi(Rule):
@@ -64,7 +65,7 @@ class IsPi(Rule):
     def describe(self) -> str:
 
         # 1. Precision is the only parameter worth showing
-        return f"pi to {self.decimal_places} decimals"
+        return f"pi to {safe_str(self.decimal_places)} decimals"
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -79,10 +80,10 @@ class IsPi(Rule):
         # 1. Prepare data
         # 1.1 If it's not a number
         if not is_number(value):
-            problem = f"Value {value!r} of type '{type(value).__name__}' is not a numeric value."
-            how_to_fix = f"Provide a numeric value that rounds to {self._rounded_pi!r} at {self.decimal_places} decimal places."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not a numeric value."
+            how_to_fix = f"Provide a numeric value that rounds to {safe_repr(self._rounded_pi)} at {safe_str(self.decimal_places)} decimal places."
             exception_type = TypeError
-            expected = f"{self._rounded_pi!r} (math.pi to {self.decimal_places} decimals)"
+            expected = f"{safe_repr(self._rounded_pi)} (math.pi to {safe_str(self.decimal_places)} decimals)"
         else:
             # 1.2 If it's a number, but doesn't match Pi after rounding
             try:
@@ -90,10 +91,10 @@ class IsPi(Rule):
             except (TypeError, OverflowError, ValueError):
                 rounded_val = value
 
-            problem = f"Value {value!r} rounds to {rounded_val!r}, expected {self._rounded_pi!r}."
-            how_to_fix = f"Provide a value that rounds to {self._rounded_pi!r} at {self.decimal_places} decimal places."
+            problem = f"Value {safe_repr(value)} rounds to {safe_repr(rounded_val)}, expected {safe_repr(self._rounded_pi)}."
+            how_to_fix = f"Provide a value that rounds to {safe_repr(self._rounded_pi)} at {safe_str(self.decimal_places)} decimal places."
             exception_type = ValueError
-            expected = f"{self._rounded_pi!r} (math.pi to {self.decimal_places} decimals)"
+            expected = f"{safe_repr(self._rounded_pi)} (math.pi to {safe_str(self.decimal_places)} decimals)"
 
         # 2. Build the exception
         return ValidationError(

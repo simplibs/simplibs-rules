@@ -49,6 +49,9 @@ pitfalls (`0.1 + 0.2 != 0.3`). Built directly on Python's own `math.isclose`.
 **Raises:**
 * `ValidationError` (`RULES_CLOSE_TO_ERROR`): The value fails the check — numeric value must be close to target within relative/absolute tolerance.
 * `ParamError` (`RULES_PARAM_NOT_TYPE_ERROR`): A parameter is not an `int` or `float` (a `bool` does not count).
+* `ParamError` (`RULES_NAN_BOUND_ERROR`): The target or a tolerance is NaN.
+* `ParamError` (`RULES_NEGATIVE_TOLERANCE_ERROR`): A tolerance is negative.
+* `ParamError` (`RULES_PARAM_TOO_LARGE_ERROR`): The target or a tolerance does not fit into a `float`.
 
 **Example usage:**
 ```python
@@ -58,11 +61,14 @@ validate(value, CloseTo(math.pi, rel_tol=0.001))
 **Under the hood** *(`is_valid`)*:
 ```python
 def is_valid(self, value: Any) -> bool:
-    return (
-        isinstance(value, (int, float))
-        and not isinstance(value, bool)
-        and math.isclose(value, self.target, rel_tol=self.rel_tol, abs_tol=self.abs_tol)
-    )
+    try:
+        return (
+            isinstance(value, (int, float))
+            and not isinstance(value, bool)
+            and math.isclose(value, self.target, rel_tol=self.rel_tol, abs_tol=self.abs_tol)
+        )
+    except OverflowError:  # an int too large for a float
+        return False
 ```
 
 On failure, the reported diagnostic distinguishes "this isn't a primitive number at

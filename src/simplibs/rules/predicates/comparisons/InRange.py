@@ -3,19 +3,22 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from .._helpers import is_nan_value
 from .._init_validators import (
+    raise_param_nan_error,
     raise_param_min_max_bounds_inverted_error,
     raise_param_min_max_incomparable_error
 )
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class InRange(Rule):
     """Value must fall within the specified numerical or ordinal range.
 
     Rule:
-        min_val < value > max_val
-        min_val <= value >= max_val
+        min_val <= value <= max_val
+        min_val < value < max_val    (exclusive boundaries)
 
     Example:
         validate(value, InRange(1, 10))
@@ -35,14 +38,21 @@ class InRange(Rule):
         include_max: bool = True,
     ) -> None:
 
-        # 1. Handle inverted-order and incomparable-boundary errors
+        # 1. A NaN boundary would silently switch off its side of the range.
+        #    Checked first, because ordering a Decimal NaN raises
+        if is_nan_value(min_val):
+            raise_param_nan_error("InRange", "min_val", min_val)
+        if is_nan_value(max_val):
+            raise_param_nan_error("InRange", "max_val", max_val)
+
+        # 2. Handle inverted-order and incomparable-boundary errors
         try:
             if min_val > max_val:
                 raise_param_min_max_bounds_inverted_error("InRange", min_val, max_val)
         except TypeError:
             raise_param_min_max_incomparable_error("InRange", min_val, max_val)
 
-        # 2. Store parameters
+        # 3. Store parameters
         self.min_val = min_val
         self.max_val = max_val
         self.include_min = include_min
@@ -105,7 +115,7 @@ class InRange(Rule):
         right_bracket = "]" if self.include_max else ")"
 
         # 2. Interval notation: [1, 10], [0.0, 1.0)
-        return f"{left_bracket}{self.min_val!r}, {self.max_val!r}{right_bracket}"
+        return f"{left_bracket}{safe_repr(self.min_val)}, {safe_repr(self.max_val)}{right_bracket}"
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -127,15 +137,15 @@ class InRange(Rule):
             # 1.1 When the types are comparable, but the value lies outside the range
             expected_range = self._format_range()
 
-            problem = f"Value {value!r} falls outside the expected range {expected_range}."
+            problem = f"Value {safe_repr(value)} falls outside the expected range {expected_range}."
             how_to_fix = f"Provide a value within the range {expected_range}."
             exception_type = ValueError
 
         except TypeError:
             # 1.2 When the value's type cannot be compared with the range boundaries
             problem = (
-                f"Cannot compare '{type(value).__name__}' ({value!r}) with range bounds "
-                f"'{type(self.min_val).__name__}' ({self.min_val!r}) and '{type(self.max_val).__name__}' ({self.max_val!r})."
+                f"Cannot compare '{type(value).__name__}' ({safe_repr(value)}) with range bounds "
+                f"'{type(self.min_val).__name__}' ({safe_repr(self.min_val)}) and '{type(self.max_val).__name__}' ({safe_repr(self.max_val)})."
             )
             how_to_fix = f"Provide a value of a type comparable with '{type(self.min_val).__name__}'."
             exception_type = TypeError
@@ -144,7 +154,7 @@ class InRange(Rule):
         return ValidationError(
             error_name="RULES_IN_RANGE_ERROR",
             label=value_name,
-            expected=f"value in range {self.min_val!r} to {self.max_val!r}",
+            expected=f"value in range {safe_repr(self.min_val)} to {safe_repr(self.max_val)}",
             value=value,
             problem=problem,
             context=context,
@@ -201,6 +211,13 @@ inclusivity via `include_min` and `include_max`.
 notation that honors `include_min` / `include_max`. `_format_range()` is
 shared with `build_exception`, so the bracketed range in the failure card and
 the summary used by containers can never drift apart.
+
+---
+
+## 4. NaN Parameters
+
+A NaN `min_val` or `max_val` is rejected when the rule is built (`RULES_NAN_BOUND_ERROR`).
+`inf` and `-inf` stay valid.
 
 ---
 

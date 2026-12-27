@@ -6,6 +6,7 @@ from ..exceptions import SimplibsRulesError
 # Inners
 from ._helpers import as_predicate, build_child_exception, describe_rule
 from ._init_validators import validate_compose_param_is_callable
+from .._helpers import safe_str
 
 
 class Compose(Rule):
@@ -82,7 +83,7 @@ class Compose(Rule):
                 value=value,
                 problem=(
                     f"Transformation by '{transformer_name}' failed with "
-                    f"{type(transform_error).__name__}: {transform_error}"
+                    f"{type(transform_error).__name__}: {safe_str(transform_error)}"
                 ),
                 context=context,
                 how_to_fix=(

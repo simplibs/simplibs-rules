@@ -3,6 +3,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsCallable(Rule):
@@ -44,7 +45,7 @@ class IsCallable(Rule):
     ) -> Exception:
 
         # 1. Prepare data
-        problem = f"Value {value!r} of type '{type(value).__name__}' is not callable."
+        problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not callable."
         how_to_fix = "Provide a callable (function, method, lambda, or object implementing __call__)."
         exception_type = TypeError
 

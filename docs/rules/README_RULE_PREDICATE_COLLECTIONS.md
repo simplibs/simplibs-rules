@@ -74,19 +74,24 @@ validate(value, all_unique)     # equivalent, via the pre-instantiated shortcut
 **Under the hood** *(`is_valid`)*:
 ```python
 def is_valid(self, value: Any) -> bool:
-    if not hasattr(value, "__iter__"):
+    if not isinstance(value, Iterable):
         return False
-
+    if isinstance(value, Iterator):
+        return False
+    if isinstance(value, range):
+        return True
     items = list(value)
     try:
         return len(set(items)) == len(items)
     except TypeError:
-        # Unhashable items fall back to an O(n²) manual comparison
         seen: list[Any] = []
-        for item in items:
-            if item in seen:
-                return False
-            seen.append(item)
+        try:
+            for item in items:
+                if item in seen:
+                    return False
+                seen.append(item)
+        except ArithmeticError:
+            return False
         return True
 ```
 
@@ -121,10 +126,13 @@ validate(value, HasItem("admin"))
 **Under the hood** *(`is_valid`)*:
 ```python
 def is_valid(self, value: Any) -> bool:
-    return (
-        hasattr(value, "__contains__")
-        and self.item in value
-    )
+    try:
+        return (
+            hasattr(value, "__contains__")
+            and self.item in value
+        )
+    except (TypeError, ValueError, ArithmeticError):
+        return False
 ```
 
 **Description:** `"container with item 'admin'"`.
@@ -151,10 +159,13 @@ validate(value, HasKey("id"))
 **Under the hood** *(`is_valid`)*:
 ```python
 def is_valid(self, value: Any) -> bool:
-    return (
-        hasattr(value, "__contains__")
-        and self.key in value
-    )
+    try:
+        return (
+            hasattr(value, "__contains__")
+            and self.key in value
+        )
+    except (TypeError, ValueError, ArithmeticError):
+        return False
 ```
 
 On failure, a value that doesn't support membership at all is reported as a `TypeError`
@@ -189,10 +200,13 @@ validate(value, HasKeys("id", "name"))
 **Under the hood** *(`is_valid`)*:
 ```python
 def is_valid(self, value: Any) -> bool:
-    return (
-        hasattr(value, "__contains__")
-        and all(key in value for key in self.keys)
-    )
+    try:
+        return (
+            hasattr(value, "__contains__")
+            and all(key in value for key in self.keys)
+        )
+    except (TypeError, ValueError, ArithmeticError):
+        return False
 ```
 
 On failure, the reported diagnostic lists exactly which keys are missing, not just that
@@ -251,6 +265,7 @@ for `O(1)` membership checks on every subsequent validation.
   belong to.
 
 **Raises:**
+* `ParamError` (`RULES_PARAM_UNHASHABLE_ITEM_ERROR`): The reference holds an unhashable item.
 * `ValidationError` (`RULES_IS_SUBSET_OF_ERROR`): The value fails the check — value (as a set) must be a subset of the given reference collection.
 * `ParamError` (`RULES_PARAM_NOT_CONTAINER_ERROR`): A parameter is not a container (a collection that is not a string).
 
@@ -297,6 +312,7 @@ strategy.
   the value.
 
 **Raises:**
+* `ParamError` (`RULES_PARAM_UNHASHABLE_ITEM_ERROR`): The reference holds an unhashable item.
 * `ValidationError` (`RULES_IS_SUPERSET_OF_ERROR`): The value fails the check — value (as a set) must be a superset of the given reference collection.
 * `ParamError` (`RULES_PARAM_NOT_CONTAINER_ERROR`): A parameter is not a container (a collection that is not a string).
 

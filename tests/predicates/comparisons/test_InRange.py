@@ -1,5 +1,6 @@
 """Tests for the InRange comparison rule."""
 
+from simplibs.exception import ParamError
 from decimal import Decimal
 from typing import Any
 import pytest
@@ -116,3 +117,20 @@ def test_in_range_rejects_nan(value: Any, inclusive: bool) -> None:
 
     assert not rule.is_valid(value)
     assert rule.build_exception(value).error_name == "RULES_IN_RANGE_ERROR"
+
+
+@pytest.mark.parametrize("nan", [float("nan"), Decimal("NaN"), Decimal("sNaN")])
+@pytest.mark.parametrize("side", ["min_val", "max_val"])
+def test_in_range_nan_boundary_raises(nan: Any, side: str) -> None:
+    """A NaN boundary is rejected when the rule is built."""
+    bounds = {"min_val": 0, "max_val": 10, side: nan}
+
+    with pytest.raises(ParamError) as info:
+        InRange(**bounds)
+
+    assert info.value.error_name == "RULES_NAN_BOUND_ERROR"
+    assert info.value.label == f"InRange.{side}"
+
+
+def test_in_range_infinite_boundaries_stay_valid() -> None:
+    assert InRange(float("-inf"), float("inf")).is_valid(0)

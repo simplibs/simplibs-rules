@@ -2,6 +2,7 @@ from typing import Any, NoReturn
 from simplibs.exception import ParamError
 # Outers
 from ....exceptions import SimplibsRulesError
+from ...._helpers import safe_repr
 
 
 def raise_unsupported_annotation_error(annotation: Any) -> NoReturn:
@@ -18,7 +19,7 @@ def raise_unsupported_annotation_error(annotation: Any) -> NoReturn:
         label="annotation",
         expected="A supported type or typing annotation",
         value=annotation,
-        problem=f"Annotation {annotation!r} is not a recognized type or typing construct.",
+        problem=f"Annotation {safe_repr(annotation)} is not a recognized type or typing construct.",
         how_to_fix=(
             "Use a plain class (e.g. int, str, CustomClass).",
             "Use standard generics (list[T], set[T], dict[K, V], tuple[...]).",

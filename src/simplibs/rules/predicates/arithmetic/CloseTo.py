@@ -3,9 +3,16 @@ from typing import Any
 from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
+from .._helpers import is_nan_value
 from ..numeric import is_primitive_number
-from .._init_validators import validate_param_is_primitive_number
+from .._init_validators import (
+    raise_close_to_param_negative_tolerance_error,
+    raise_close_to_param_too_large_error,
+    raise_param_nan_error,
+    validate_param_is_primitive_number,
+)
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class CloseTo(Rule):
@@ -41,10 +48,21 @@ class CloseTo(Rule):
             validate_param_is_primitive_number("CloseTo", "rel_tol", rel_tol)
             validate_param_is_primitive_number("CloseTo", "abs_tol", abs_tol)
 
-        # 2. Parameter assignment
-        self.target = float(target)
-        self.rel_tol = float(rel_tol)
-        self.abs_tol = float(abs_tol)
+        # 2. NaN and negative tolerances build a rule that cannot work
+        for param_name, param in (("target", target), ("rel_tol", rel_tol), ("abs_tol", abs_tol)):
+            if is_nan_value(param):
+                raise_param_nan_error("CloseTo", param_name, param)
+        if rel_tol < 0:
+            raise_close_to_param_negative_tolerance_error("rel_tol", rel_tol)
+        if abs_tol < 0:
+            raise_close_to_param_negative_tolerance_error("abs_tol", abs_tol)
+
+        # 3. Parameter assignment
+        for param_name, param in (("target", target), ("rel_tol", rel_tol), ("abs_tol", abs_tol)):
+            try:
+                setattr(self, param_name, float(param))
+            except OverflowError:
+                raise_close_to_param_too_large_error(param_name, param)
 
     # ----------------------------------------------------------------------
     # Rule definition
@@ -52,20 +70,25 @@ class CloseTo(Rule):
     def is_valid(self, value: Any) -> bool:
 
         # 1. Evaluate whether the value is numeric and falls within the allowed tolerance
-        return (
+        try:
+            return (
 
-            # 1.1 Check that the value is numeric (excluding bool)
-            isinstance(value, (int, float))
-            and not isinstance(value, bool)
+                # 1.1 Check that the value is numeric (excluding bool)
+                isinstance(value, (int, float))
+                and not isinstance(value, bool)
 
-            # 1.2 Check that the value falls within the allowed tolerance
-            and math.isclose(
-                value,
-                self.target,
-                rel_tol=self.rel_tol,
-                abs_tol=self.abs_tol,
+                # 1.2 Check that the value falls within the allowed tolerance
+                and math.isclose(
+                    value,
+                    self.target,
+                    rel_tol=self.rel_tol,
+                    abs_tol=self.abs_tol,
+                )
             )
-        )
+
+        # 2. An int too large for a float cannot be close to the target
+        except OverflowError:
+            return False
 
     # ----------------------------------------------------------------------
     # Description definition
@@ -73,7 +96,7 @@ class CloseTo(Rule):
     def describe(self) -> str:
 
         # 1. Phrase built from the rule's parameters
-        return f"close to {self.target!r}"
+        return f"close to {safe_repr(self.target)}"
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -88,7 +111,7 @@ class CloseTo(Rule):
         # 1. Prepare data
         # 1.1 When value is not a number
         if not is_primitive_number(value):
-            problem = f"Value {value!r} of type '{type(value).__name__}' is not a primitive number."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not a primitive number."
             how_to_fix = "Provide a primitive numeric value (int or float)."
             exception_type = TypeError
 
@@ -99,15 +122,15 @@ class CloseTo(Rule):
                 if self.abs_tol > 0.0
                 else f"rel={self.rel_tol}"
             )
-            problem = f"Value {value!r} is not close to {self.target!r} (tolerance: {tolerance})."
-            how_to_fix = f"Provide a value approximately equal to {self.target!r}."
+            problem = f"Value {safe_repr(value)} is not close to {safe_repr(self.target)} (tolerance: {tolerance})."
+            how_to_fix = f"Provide a value approximately equal to {safe_repr(self.target)}."
             exception_type = ValueError
 
         # 2. Build the exception
         return ValidationError(
             error_name="RULES_CLOSE_TO_ERROR",
             label=value_name,
-            expected=f"value close to {self.target!r}",
+            expected=f"value close to {safe_repr(self.target)}",
             value=value,
             problem=problem,
             context=context,
@@ -163,4 +186,11 @@ equal to a target float/int using Python's standard `math.isclose()`.
 `describe()` returns "close to 3.14159" — the target only; the tolerances stay in the failure card. A short fragment that containers and
 the typing layer compose into larger texts ("not ...", "... | ..."); the failure
 card keeps its own `expected` sentence.
+
+---
+
+## Huge Integers
+
+`math.isclose` converts its arguments to `float`, so an int such as `10**400`
+raises `OverflowError`. `is_valid` answers `False`.
 """

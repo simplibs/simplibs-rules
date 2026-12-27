@@ -390,18 +390,15 @@ validate(value, HasLength(min_length=1, max_length=10))
 ```python
 def is_valid(self, value: Any) -> bool:
     try:
-        length = len(value)
+        length = get_length(value)
     except TypeError:
         return False
-
     if self.length is not None:
         return length == self.length
-
     if self.min_length is not None and length < self.min_length:
         return False
     if self.max_length is not None and length > self.max_length:
         return False
-
     return True
 ```
 

@@ -1,5 +1,6 @@
 """Tests for the NotEquals equality rule."""
 
+from decimal import Decimal
 from typing import Any
 import pytest
 
@@ -49,3 +50,11 @@ def test_not_equals_exception(subtests: Any) -> None:
 def test_not_equals_describe() -> None:
     """Verify the description phrase."""
     assert NotEquals(0).describe() == "not equal to 0"
+
+
+def test_not_equals_signaling_nan_value_is_rejected() -> None:
+    """A signaling NaN fails the rule without leaking InvalidOperation."""
+    rule = NotEquals(5)
+
+    assert not rule.is_valid(Decimal("sNaN"))
+    assert rule.build_exception(Decimal("sNaN")).error_name == "RULES_NOT_EQUALS_ERROR"

@@ -2,6 +2,7 @@ from typing import Any, NoReturn
 from simplibs.exception import ParamError
 # Outers
 from ....exceptions import SimplibsRulesError
+from ...._helpers import safe_repr
 
 _PARAM_CONFIG: dict[str, dict[str, str]] = {
     "HasLength": {
@@ -47,9 +48,9 @@ def raise_param_min_max_bounds_inverted_error(
     raise ParamError(
         error_name="RULES_BOUNDS_INVERTED_ERROR",
         label=f"{rule_name}.{min_label}",
-        expected=f"{config['expected']} ({min_label}={min_val!r}, {max_label}={max_val!r})",
+        expected=f"{config['expected']} ({min_label}={safe_repr(min_val)}, {max_label}={safe_repr(max_val)})",
         value=(min_val, max_val),
-        problem=f"Parameter '{min_label}' ({min_val!r}) cannot be greater than '{max_label}' ({max_val!r}).",
+        problem=f"Parameter '{min_label}' ({safe_repr(min_val)}) cannot be greater than '{max_label}' ({safe_repr(max_val)}).",
         how_to_fix=(
             config["fix"],
             f"Example: {config['example']}",

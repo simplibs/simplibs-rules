@@ -4,6 +4,7 @@ from simplibs.exception import ValidationError
 # Outers
 from ...base_class import Rule
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsDataclass(Rule):
@@ -45,7 +46,7 @@ class IsDataclass(Rule):
     ) -> Exception:
 
         # 1. Prepare data
-        problem = f"Value {value!r} of type '{type(value).__name__}' is not a dataclass."
+        problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not a dataclass."
         how_to_fix = "Provide an instance of, or a class decorated with, @dataclass."
         exception_type = TypeError
 

@@ -4,6 +4,7 @@ from simplibs.exception import ValidationError
 from ...base_class import Rule
 from .._init_validators import raise_param_not_string_error
 from ...exceptions import SimplibsRulesError
+from ..._helpers import safe_repr
 
 
 class IsSubstringOf(Rule):
@@ -51,7 +52,7 @@ class IsSubstringOf(Rule):
     def describe(self) -> str:
 
         # 1. Phrase built from the rule's parameter
-        return f"substring of {self.target_string!r}"
+        return f"substring of {safe_repr(self.target_string)}"
 
     # ----------------------------------------------------------------------
     # Exception definition
@@ -66,21 +67,21 @@ class IsSubstringOf(Rule):
         # 1. Prepare data
         # 1.1 When value is not a string
         if not isinstance(value, str):
-            problem = f"Value {value!r} of type '{type(value).__name__}' is not a string."
+            problem = f"Value {safe_repr(value)} of type '{type(value).__name__}' is not a string."
             how_to_fix = "Provide a string value."
             exception_type = TypeError
 
         # 1.2 When the string is not a substring of target_string
         else:
-            problem = f"Value {value!r} is not a substring of {self.target_string!r}."
-            how_to_fix = f"Provide a string that is contained within {self.target_string!r}."
+            problem = f"Value {safe_repr(value)} is not a substring of {safe_repr(self.target_string)}."
+            how_to_fix = f"Provide a string that is contained within {safe_repr(self.target_string)}."
             exception_type = ValueError
 
         # 2. Build the exception
         return ValidationError(
             error_name="RULES_IS_SUBSTRING_OF_ERROR",
             label=value_name,
-            expected=f"substring of {self.target_string!r}",
+            expected=f"substring of {safe_repr(self.target_string)}",
             value=value,
             problem=problem,
             context=context,

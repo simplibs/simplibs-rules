@@ -1,6 +1,7 @@
 from simplibs.exception import ParamError
 # Outers
 from ....exceptions import SimplibsRulesError
+from ...._helpers import safe_str
 
 _PARAM_CONFIG: dict[str, dict[str, str]] = {
     "remainder": {
@@ -29,9 +30,9 @@ def validate_param_remainder_in_range(
     raise ParamError(
         error_name="RULES_REMAINDER_OUT_OF_RANGE_ERROR",
         label=f"{rule_name}.remainder",
-        expected=f"0 <= remainder < {abs(divisor)}",
+        expected=f"0 <= remainder < {safe_str(abs(divisor))}",
         value=remainder,
-        problem=f"Parameter 'remainder' ({remainder}) must be between 0 and {abs(divisor) - 1} for divisor {divisor}.",
+        problem=f"Parameter 'remainder' ({safe_str(remainder)}) must be between 0 and {safe_str(abs(divisor) - 1)} for divisor {safe_str(divisor)}.",
         how_to_fix=(
             config["fix"],
             f"Example: {config['example']}",
